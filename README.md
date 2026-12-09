@@ -47,7 +47,9 @@ thật vì xóa cả danh sách khách đăng ký.
 
 ## Quản trị nội dung
 
-Mở `/admin/login` sau khi tạo tài khoản đầu tiên bằng lệnh tương tác:
+Mở `/admin/login`. Để tạo tài khoản quản trị đầu tiên tự động khi khởi động/seed, đặt `ADMIN_SEED_EMAIL` và `ADMIN_SEED_PASSWORD` trong `.env` trước khi chạy `docker compose up -d --build`. Nếu thiếu một trong hai giá trị, seeder sẽ bỏ qua; chạy lại seeder không thay đổi tài khoản hoặc mật khẩu đã có. Sau lần tạo đầu tiên, có thể xóa hai biến khỏi `.env` và đổi mật khẩu trong trang quản trị.
+
+Nếu muốn tạo tài khoản thủ công, dùng lệnh tương tác:
 
 ```powershell
 docker compose exec web php artisan admin:create admin@example.com "Quản trị viên"

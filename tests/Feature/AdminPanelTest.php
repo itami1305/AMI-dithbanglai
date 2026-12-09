@@ -8,6 +8,7 @@ use App\Models\LicenseClass;
 use App\Models\Question;
 use App\Models\SiteSetting;
 use App\Services\QuestionBank;
+use Database\Seeders\AdminUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,6 +17,39 @@ class AdminPanelTest extends TestCase
     use RefreshDatabase;
 
     protected bool $seed = true;
+
+    public function test_admin_seed_creates_login_once_without_overwriting_existing_credentials(): void
+    {
+        config()->set('admin.seed.email', 'seed-admin@example.test');
+        config()->set('admin.seed.password', 'initial-secret');
+
+        $this->seed(AdminUserSeeder::class);
+        $admin = AdminUser::where('email', 'seed-admin@example.test')->firstOrFail();
+        $this->assertTrue($admin->is_active);
+        $this->post('/admin/login', ['email' => $admin->email, 'password' => 'initial-secret'])->assertRedirect();
+
+        $admin->update(['name' => 'Đã chỉnh sửa', 'password' => 'changed-secret', 'is_active' => false]);
+        config()->set('admin.seed.password', 'another-secret');
+        $this->seed(AdminUserSeeder::class);
+
+        $this->assertSame(1, AdminUser::where('email', $admin->email)->count());
+        $this->assertSame('Đã chỉnh sửa', $admin->fresh()->name);
+        $this->assertFalse($admin->fresh()->is_active);
+        $this->assertTrue(password_verify('changed-secret', $admin->fresh()->password));
+    }
+
+    public function test_admin_seed_skips_missing_or_invalid_credentials(): void
+    {
+        config()->set('admin.seed.email', 'seed-admin@example.test');
+        config()->set('admin.seed.password', null);
+        $this->seed(AdminUserSeeder::class);
+
+        config()->set('admin.seed.email', 'invalid-email');
+        config()->set('admin.seed.password', 'initial-secret');
+        $this->seed(AdminUserSeeder::class);
+
+        $this->assertDatabaseCount('admin_users', 0);
+    }
 
     public function test_login_requires_active_account_and_protects_content(): void
     {

@@ -9,6 +9,10 @@ use App\Models\QuestionSet;
 use App\Models\SiteSetting;
 
 return [
+    'seed' => [
+        'email' => env('ADMIN_SEED_EMAIL'),
+        'password' => env('ADMIN_SEED_PASSWORD'),
+    ],
     'site' => [
         'label' => 'Thông tin website', 'model' => SiteSetting::class, 'key' => 'key',
         'fields' => ['key' => 'required|string|max:50', 'value' => 'required|json'], 'json' => ['value'],
