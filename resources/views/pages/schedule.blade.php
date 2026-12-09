@@ -11,7 +11,6 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 class="text-3xl font-extrabold text-gray-900">Lịch Thi Sát Hạch</h1>
         <p class="mt-2 text-gray-600">Tra cứu địa điểm thi theo hạng thi, tháng và tỉnh/thành.</p>
-        <p class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 border border-amber-200">Dữ liệu bên dưới chỉ để minh họa giao diện, không phải lịch thi chính thức. Vui lòng xác nhận với đơn vị tổ chức trước khi đăng ký.</p>
 
         <form id="schedule-filters" method="get" action="{{ route('schedule') }}" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
             <div>
@@ -41,7 +40,7 @@
             </div>
         </form>
 
-        <p role="status" class="mt-6 text-sm font-semibold text-gray-600">{{ $items->count() }} lịch thi minh họa phù hợp</p>
+        <p role="status" class="mt-6 text-sm font-semibold text-gray-600">{{ $items->count() }} lịch thi phù hợp</p>
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-5">
             @foreach ($items as $item)
                 <article class="rounded-2xl bg-white border border-gray-100 p-6 shadow-sm">
@@ -53,6 +52,23 @@
         @if ($items->isEmpty())
             <p class="mt-4 bg-white p-6 rounded-xl text-gray-600">Không có lịch thi phù hợp. Hãy thử hạng, tháng hoặc tỉnh/thành khác.</p>
         @endif
+
+        <section class="mt-12" aria-labelledby="exam-schools-title">
+            <h2 id="exam-schools-title" class="text-2xl font-bold text-gray-900">Trường thi {{ $filters['tinh'] !== '' ? 'tại '.$filters['tinh'] : 'theo tỉnh/thành' }}</h2>
+            <p class="mt-2 text-sm text-gray-600">Danh sách trường thi tham khảo; vui lòng xác nhận lịch và địa điểm với đơn vị tổ chức.</p>
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+                @forelse ($schools as $school)
+                    <article class="rounded-2xl bg-white border border-gray-100 p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-900">{{ $school->name }}</h3>
+                        <p class="mt-2 text-sm text-gray-600">{{ $school->province }} · {{ $school->address }}</p>
+                        @if ($school->phone)<p class="mt-1 text-sm text-gray-600">Điện thoại: {{ $school->phone }}</p>@endif
+                    </article>
+                @empty
+                    <p class="rounded-2xl bg-white p-6 text-gray-600">Chưa có trường thi phù hợp.</p>
+                @endforelse
+            </div>
+            <div class="mt-6">{{ $schools->links() }}</div>
+        </section>
     </div>
 </section>
 @endsection

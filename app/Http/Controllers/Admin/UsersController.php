@@ -13,7 +13,17 @@ class UsersController extends Controller
 {
     public function index(): View
     {
-        return view('admin.users', ['users' => AdminUser::orderBy('name')->get()]);
+        return view('admin.users', ['users' => AdminUser::orderBy('name')->paginate(20)]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.user-form', ['user' => null]);
+    }
+
+    public function edit(AdminUser $user): View
+    {
+        return view('admin.user-form', compact('user'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -26,7 +36,7 @@ class UsersController extends Controller
         unset($data['password_confirmation']);
         AdminUser::create($data);
 
-        return back()->with('status', 'Đã tạo tài khoản quản trị.');
+        return redirect()->route('admin.users.index')->with('status', 'Đã tạo tài khoản quản trị.');
     }
 
     public function update(Request $request, AdminUser $user): RedirectResponse
@@ -48,6 +58,6 @@ class UsersController extends Controller
         }
         $user->update($data);
 
-        return back()->with('status', 'Đã cập nhật tài khoản.');
+        return redirect()->route('admin.users.index')->with('status', 'Đã cập nhật tài khoản.');
     }
 }

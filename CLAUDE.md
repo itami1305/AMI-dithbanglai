@@ -94,3 +94,11 @@
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Admin interface standards
+
+- When changing the admin UI, inspect the actual page in a browser and use visual review (including screenshots) to identify layout or usability issues. Iterate on the implementation and review again until the result is satisfactory; do not claim visual verification if it was not performed.
+- Admin CRUD lists must fit the available viewport without requiring horizontal scrolling. Show only fields useful for scanning and managing records; omit internal or low-value fields from the list while keeping them available in the detail/edit form. A column may stack multiple related values of the same kind on separate lines to use space efficiently. Keep typography readable and use clear pagination rather than making a long list scroll inside a constrained container.
+- Create, edit, and detail views must open in an iframe modal from their list page where the workflow permits. Preserve a direct URL fallback for accessibility and errors.
+- Use purpose-built form controls for special data: searchable select (`select-filter`), searchable multi-select (`multiselect-filter`), file upload (`uploadfile`), and rich HTML text editing (`text-area`/HTML editor). Keep server-side validation authoritative and preserve existing data formats.
+- Before finalizing an admin UI change, run the relevant tests and inspect the rendered pages at desktop and mobile widths. Report blockers (such as unavailable database drivers) rather than marking tests as passed.

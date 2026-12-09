@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
             LicenseClassSeeder::class,
             CourseSeeder::class,
             QuestionSeeder::class,
-            ExamScheduleSeeder::class,
         ]);
     }
 }

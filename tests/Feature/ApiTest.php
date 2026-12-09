@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Course;
 use App\Models\CoursePackage;
+use App\Models\ExamSchedule;
+use App\Models\ExamSchool;
 use App\Models\Lead;
 use App\Models\Question;
 use App\Services\CriticalQuestions;
@@ -91,10 +93,16 @@ class ApiTest extends TestCase
         }
     }
 
-    public function test_exam_schedules_can_be_filtered(): void
+    public function test_exam_schedules_use_current_school_data_and_can_be_filtered(): void
     {
-        $this->getJson('/v1/exam-schedules?license_class=C1&month=2027-01')->assertOk()
-            ->assertJsonCount(1, 'data')->assertJsonCount(4, 'meta.filters.provinces');
+        $school = ExamSchool::create(['code' => 'HN01', 'name' => 'Trường Hà Nội', 'province' => 'Hà Nội', 'address' => 'Đường A']);
+        ExamSchedule::create(['exam_school_id' => $school->id, 'date' => '2027-01-09', 'license_classes' => ['B', 'C1']]);
+        $school->update(['name' => 'Trường mới', 'address' => 'Đường B']);
+
+        $this->getJson('/v1/exam-schedules?license_class=C1&month=2027-01&province=Hà Nội')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.center', 'Trường mới')
+            ->assertJsonPath('data.0.address', 'Đường B')->assertJsonCount(1, 'meta.filters.provinces');
+        $this->getJson('/v1/exam-schedules?province=Đà Nẵng')->assertOk()->assertJsonCount(0, 'data');
     }
 
     public function test_lead_is_stored_once_per_idempotency_key(): void

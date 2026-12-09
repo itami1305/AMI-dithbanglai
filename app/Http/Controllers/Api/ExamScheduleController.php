@@ -22,26 +22,26 @@ class ExamScheduleController extends ApiController
             ]);
 
             // Lịch thi ít bản ghi nên lọc trong bộ nhớ, đồng thời dựng danh sách bộ lọc.
-            $all = ExamSchedule::orderBy('date')->orderBy('province')->get();
+            $all = ExamSchedule::with('school')->orderBy('date')->get()->sortBy(fn (ExamSchedule $item) => [$item->date->format('Y-m-d'), $item->school->province])->values();
 
             $items = $all
                 ->when(isset($input['license_class']), fn ($c) => $c->filter(fn ($i) => in_array($input['license_class'], $i->license_classes, true)))
                 ->when(isset($input['month']), fn ($c) => $c->filter(fn ($i) => $i->date->format('Y-m') === $input['month']))
-                ->when(isset($input['province']), fn ($c) => $c->where('province', $input['province']))
+                ->when(isset($input['province']), fn ($c) => $c->filter(fn ($i) => $i->school->province === $input['province']))
                 ->values();
 
             return response()->json([
                 'data' => $items->map(fn (ExamSchedule $item) => [
                     'date' => $item->date->format('Y-m-d'),
-                    'province' => $item->province,
-                    'center' => $item->center,
-                    'address' => $item->address,
+                    'province' => $item->school->province,
+                    'center' => $item->school->name,
+                    'address' => $item->school->address,
                     'license_classes' => $item->license_classes,
                 ]),
                 'meta' => ['filters' => [
                     'license_classes' => $all->pluck('license_classes')->flatten()->unique()->sort(SORT_NATURAL)->values(),
                     'months' => $all->map(fn ($i) => $i->date->format('Y-m'))->unique()->sort()->values(),
-                    'provinces' => $all->pluck('province')->unique()->sort()->values(),
+                    'provinces' => $all->map(fn ($item) => $item->school->province)->unique()->sort()->values(),
                 ]],
             ]);
         });

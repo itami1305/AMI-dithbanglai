@@ -2,13 +2,15 @@
 <html lang="vi">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="robots" content="noindex,nofollow"><title>Đăng nhập quản trị — AMI</title>
-    <link rel="stylesheet" href="{{ asset('admin.css') }}">
+    <meta name="robots" content="noindex,nofollow"><title>Đăng nhập - AMI Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('admin-demo.css') }}?v={{ filemtime(public_path('admin-demo.css')) }}">
 </head>
 <body class="login-page">
-    <main class="login-card panel">
-        <div class="login-brand"><span class="brand-mark">AMI</span><span>AMI Admin<small>TRUNG TÂM QUẢN TRỊ</small></span></div>
-        <h1>Chào mừng trở lại</h1><p>Đăng nhập để quản lý nội dung và dữ liệu website.</p>
+    <main class="card login-card">
+        <x-admin.brand />
+        <h1>Chào mừng trở lại</h1><p class="muted">Đăng nhập để quản lý nội dung và dữ liệu website.</p>
         @if($errors->any())<div class="error-box" role="alert">{{ $errors->first() }}</div>@endif
         <form class="admin-form" method="post" action="{{ route('admin.login.submit') }}">@csrf
             <label>Email<input type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus></label>

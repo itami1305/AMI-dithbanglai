@@ -12,7 +12,7 @@
                     <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>
                     <span>Chuẩn chương trình sát hạch mới nhất</span>
                 </div>
-                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">Người bạn đồng hành an tâm cầm lái.</h1>
+                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">Người bạn đồng hành <br/> An tâm cầm lái.</h1>
                 <div class="flex flex-wrap gap-3 pt-2">
                     <a href="#home-schools" class="bg-white text-red-700 font-bold px-7 py-3.5 rounded-full shadow-lg hover:bg-gray-100 transition transform hover:-translate-y-0.5">Xem các trường gần bạn</a>
                     <a href="{{ route('quiz.show') }}" class="border-2 border-white/80 text-white font-bold px-7 py-3.5 rounded-full hover:bg-white/15 transition">Thi thử</a>

@@ -1,4 +1,4 @@
-@extends('layouts.app', ['scripts' => ['resources/js/home.js']])
+@extends('layouts.app')
 
 @section('content')
     @include('pages.home.hero')

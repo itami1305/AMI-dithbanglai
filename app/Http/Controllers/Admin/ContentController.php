@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\CoursePackage;
+use App\Models\ExamSchool;
 use App\Models\LicenseClass;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +32,8 @@ class ContentController extends Controller
         return view('admin.content', [
             'section' => $section,
             'definition' => $definition,
-            'records' => $model::query()->paginate(25),
+            'records' => $model::query()->when($section === 'courses', fn ($query) => $query->with('packages'))->when($section === 'schedules', fn ($query) => $query->with('school'))->paginate(25),
+            'schools' => $section === 'schedules' ? ExamSchool::orderBy('province')->orderBy('name')->get() : collect(),
             'record' => null,
         ]);
     }
@@ -44,8 +47,29 @@ class ContentController extends Controller
             'section' => $section,
             'definition' => $definition,
             'records' => $model::query()->paginate(25),
+            'schools' => $section === 'schedules' ? ExamSchool::orderBy('province')->orderBy('name')->get() : collect(),
             'record' => $model::findOrFail($id),
         ]);
+    }
+
+    public function editCoursePackage(Course $course, CoursePackage $package): View
+    {
+        abort_unless($package->course_id === $course->id, 404);
+
+        return view('admin.course-package-edit', compact('course', 'package'));
+    }
+
+    public function updateCoursePackage(Request $request, Course $course, CoursePackage $package): RedirectResponse
+    {
+        abort_unless($package->course_id === $course->id, 404);
+
+        $data = $request->validate([
+            'amount' => 'required|integer|min:0|max:4294967295',
+            'description' => 'required|string|max:500',
+        ]);
+        $package->update($data);
+
+        return redirect()->route('admin.content.index', 'courses')->with('status', 'Đã lưu gói học.');
     }
 
     public function store(Request $request, string $section): RedirectResponse

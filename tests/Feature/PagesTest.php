@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\ExamSchedule;
+use App\Models\ExamSchool;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -44,8 +46,13 @@ class PagesTest extends TestCase
 
     public function test_schedule_filters_on_server(): void
     {
-        $this->get('/lich-thi?tinh=Cần Thơ')->assertOk()->assertSee('1 lịch thi minh họa phù hợp');
+        $school = ExamSchool::create(['code' => 'CT01', 'name' => 'Trường Cần Thơ', 'province' => 'Cần Thơ', 'address' => 'Đường C']);
+        ExamSchedule::create(['exam_school_id' => $school->id, 'date' => '2027-01-23', 'license_classes' => ['A1']]);
+
+        $this->get('/lich-thi?tinh=Cần Thơ&hang=A1')->assertOk()->assertSee('1 lịch thi phù hợp')->assertSee('Trường Cần Thơ');
         $this->get('/lich-thi?hang[]=x')->assertOk();
+        $school->delete();
+        $this->assertDatabaseCount('exam_schedules', 0);
     }
 
     public function test_lead_is_saved(): void

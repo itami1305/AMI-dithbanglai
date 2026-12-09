@@ -4,6 +4,7 @@ use App\Models\Chapter;
 use App\Models\Course;
 use App\Models\CoursePackage;
 use App\Models\ExamSchedule;
+use App\Models\ExamSchool;
 use App\Models\LicenseClass;
 use App\Models\QuestionSet;
 use App\Models\SiteSetting;
@@ -40,9 +41,13 @@ return [
         'label' => 'Chương', 'model' => Chapter::class, 'key' => 'number',
         'fields' => ['number' => 'required|integer|min:1|max:255', 'name' => 'required|string|max:200'],
     ],
+    'schools' => [
+        'label' => 'Trường thi', 'model' => ExamSchool::class,
+        'fields' => ['code' => 'required|string|max:50', 'name' => 'required|string|max:200', 'province' => 'required|string|max:100', 'address' => 'required|string|max:300', 'phone' => 'nullable|string|max:30'],
+    ],
     'schedules' => [
         'label' => 'Lịch thi', 'model' => ExamSchedule::class,
-        'fields' => ['date' => 'required|date_format:Y-m-d', 'province' => 'required|string|max:100', 'center' => 'required|string|max:200', 'address' => 'required|string|max:300', 'license_classes' => 'required|json'],
+        'fields' => ['exam_school_id' => 'required|integer|exists:exam_schools,id', 'date' => 'required|date_format:Y-m-d', 'license_classes' => 'required|json'],
         'json' => ['license_classes'],
     ],
 ];

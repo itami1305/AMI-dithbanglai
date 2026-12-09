@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Sửa câu hỏi '.$question->number)
 @section('content')
-<h1>Sửa câu hỏi {{ $question->number }}</h1>
+<div class="top"><h1>Sửa câu hỏi {{ $question->number }}</h1></div><div class="card">
 @if ($errors->any())<div class="error-box" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <form class="admin-form" method="post" action="{{ route('admin.questions.update', $question) }}">
 @csrf @method('PUT')
@@ -20,5 +20,5 @@
 <label><input type="checkbox" name="critical_sets[]" value="{{ $set->id }}" @checked(in_array($set->id, old('critical_sets', $question->sets->filter(fn ($item) => $item->pivot->is_critical)->pluck('id')->all())))> Điểm liệt</label>
 @endforeach</fieldset>
 <button class="btn" type="submit">Lưu câu hỏi</button>
-</form>
+</form></div>
 @endsection

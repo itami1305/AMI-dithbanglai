@@ -3,12 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ExamSchedule extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['date', 'province', 'center', 'address', 'license_classes'];
+    protected $fillable = ['exam_school_id', 'date', 'license_classes'];
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(ExamSchool::class, 'exam_school_id');
+    }
 
     protected function casts(): array
     {
