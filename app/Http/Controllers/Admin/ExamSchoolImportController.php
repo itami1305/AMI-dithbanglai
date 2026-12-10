@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ExamSchool;
+use App\Support\VietnamAddress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,8 +32,10 @@ class ExamSchoolImportController extends Controller
             throw ValidationException::withMessages(['file' => 'Không đọc được file Excel.']);
         }
 
-        if (count($rows) < 2 || array_map('trim', array_map('strval', array_slice($rows[0], 0, 5))) !== ['Mã trường', 'Tên trường', 'Tỉnh/thành', 'Địa chỉ', 'Số điện thoại']) {
-            throw ValidationException::withMessages(['file' => 'File cần có hàng tiêu đề: Mã trường, Tên trường, Tỉnh/thành, Địa chỉ, Số điện thoại; tối đa 5000 dòng.']);
+        $headers = array_map(fn ($value) => trim((string) $value), $rows[0] ?? []);
+        $withWard = ($headers[5] ?? '') === 'Xã/phường';
+        if (count($rows) < 2 || array_slice($headers, 0, 5) !== ['Mã trường', 'Tên trường', 'Tỉnh/thành', 'Địa chỉ', 'Số điện thoại']) {
+            throw ValidationException::withMessages(['file' => 'File cần có hàng tiêu đề: Mã trường, Tên trường, Tỉnh/thành, Địa chỉ, Số điện thoại (thêm cột Xã/phường nếu có); tối đa 5000 dòng.']);
         }
 
         $records = [];
@@ -42,31 +45,55 @@ class ExamSchoolImportController extends Controller
             if (count(array_filter($row, fn ($value) => trim((string) $value) !== '')) === 0) {
                 continue;
             }
-            $data = array_combine(['code', 'name', 'province', 'address', 'phone'], array_map(fn ($value) => trim((string) $value), array_pad(array_slice($row, 0, 5), 5, '')));
+            $line = $offset + 2;
+            $data = array_combine(['code', 'name', 'province', 'address', 'phone', 'ward'], array_map(fn ($value) => trim((string) $value), array_pad(array_slice($row, 0, 6), 6, '')));
             $validator = Validator::make($data, [
                 'code' => 'required|string|max:50',
                 'name' => 'required|string|max:200',
                 'province' => 'required|string|max:100',
-                'address' => 'required|string|max:300',
+                'address' => 'required|string|max:255',
                 'phone' => 'nullable|string|max:30',
             ]);
-            $line = $offset + 2;
-            if ($validator->fails() || isset($seen[$data['code']])) {
-                $errors[] = $line;
+            if ($validator->fails()) {
+                $errors[] = "dòng {$line}: thiếu hoặc sai dữ liệu";
+
+                continue;
+            }
+            if (isset($seen[$data['code']])) {
+                $errors[] = "dòng {$line}: mã trường {$data['code']} bị trùng";
+
+                continue;
+            }
+            $provinceCode = VietnamAddress::provinceCodeFromName($data['province']);
+            if ($provinceCode === null) {
+                $errors[] = "dòng {$line}: không nhận ra tỉnh/thành \"{$data['province']}\"";
+
+                continue;
+            }
+            $wardId = $withWard && $data['ward'] !== '' ? VietnamAddress::wardIdFromName($data['ward'], $provinceCode) : null;
+            if ($withWard && $data['ward'] !== '' && $wardId === null) {
+                $errors[] = "dòng {$line}: xã/phường \"{$data['ward']}\" không thuộc ".VietnamAddress::provinceName($provinceCode);
 
                 continue;
             }
             $seen[$data['code']] = true;
-            $data['phone'] = $data['phone'] ?: null;
-            $records[] = $data;
+            $records[] = [
+                'code' => $data['code'],
+                'name' => $data['name'],
+                ...VietnamAddress::attributes(['province_code' => $provinceCode, 'ward_id' => $wardId, 'address_detail' => $data['address']]),
+                'phone' => $data['phone'] ?: null,
+            ];
         }
 
         if ($errors || ! $records) {
-            throw ValidationException::withMessages(['file' => 'Dữ liệu không hợp lệ hoặc mã trùng trong file tại dòng: '.implode(', ', array_slice($errors, 0, 20)).'.']);
+            $more = count($errors) > 20 ? ' (và '.(count($errors) - 20).' lỗi khác)' : '';
+            throw ValidationException::withMessages(['file' => $errors
+                ? 'Không nhập file vì có lỗi — '.implode('; ', array_slice($errors, 0, 20)).$more.'.'
+                : 'File không có dòng dữ liệu nào.']);
         }
 
-        DB::transaction(fn () => ExamSchool::upsert($records, ['code'], ['name', 'province', 'address', 'phone']));
+        DB::transaction(fn () => ExamSchool::upsert($records, ['code'], ['name', 'province', 'province_code', 'ward_id', 'ward_name', 'address_detail', 'phone']));
 
-        return redirect()->route('admin.content.index', 'schools')->with('status', 'Đã nhập '.count($records).' trường thi.');
+        return redirect()->route('admin.schools.index')->with('status', 'Đã nhập '.count($records).' trường thi.');
     }
 }

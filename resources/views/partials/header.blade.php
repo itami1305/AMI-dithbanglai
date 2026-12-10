@@ -1,36 +1,56 @@
 @php
-    $menu = [
-        ['route' => 'courses.index', 'active' => 'courses.*', 'icon' => 'graduation-cap', 'label' => 'Khóa Học'],
-        ['route' => 'schedule', 'active' => 'schedule', 'icon' => 'calendar-days', 'label' => 'Lịch Thi'],
-        ['route' => 'quiz.show', 'active' => 'quiz.*', 'icon' => 'clipboard-check', 'label' => 'Thi Thử'],
+    // Bố cục header đồng bộ với sodepami.vn: thanh thông tin xám, hàng biểu tượng thương hiệu, thanh menu tối.
+    $brands = [
+        ['route' => 'courses.index', 'active' => 'courses.*', 'icon' => 'graduation-cap', 'label' => 'Khóa học'],
+        ['route' => 'schedule', 'active' => 'schedule', 'icon' => 'calendar-days', 'label' => 'Lịch thi'],
+        ['route' => 'schools', 'active' => 'schools', 'icon' => 'location-dot', 'label' => 'Trường thi'],
+        ['route' => 'quiz.show', 'active' => 'quiz.*', 'icon' => 'clipboard-check', 'label' => 'Thi thử'],
     ];
+    $menu = [
+        ['route' => 'home', 'active' => 'home', 'label' => 'Trang chủ'],
+        ['route' => 'courses.index', 'active' => 'courses.*', 'label' => 'Khóa học'],
+        ['route' => 'schedule', 'active' => 'schedule', 'label' => 'Lịch thi'],
+        ['route' => 'schools', 'active' => 'schools', 'label' => 'Trường thi'],
+        ['route' => 'quiz.show', 'active' => 'quiz.*', 'label' => 'Thi thử 600 câu'],
+        ['route' => 'critical.index', 'active' => 'critical.*', 'label' => '60 câu điểm liệt'],
+        ['route' => 'tips', 'active' => 'tips', 'label' => 'Mẹo thi'],
+        ['route' => 'contact', 'active' => 'contact', 'label' => 'Liên hệ'],
+    ];
+    $hotline = config('site.hotline');
 @endphp
-<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-2 h-20">
-            <a href="{{ route('home') }}" aria-label="Về trang chủ" class="shrink-0">
-                <img src="{{ asset('images/logo-ami.webp') }}" alt="{{ config('site.name') }}" width="60" height="60" class="h-[60px] w-[60px]">
-            </a>
-
-            <nav aria-label="Điều hướng chính" class="hidden md:flex items-center gap-6 text-[15px] font-medium text-gray-700">
-                @foreach ($menu as $item)
-                    <a href="{{ route($item['route']) }}" @class(['nav-link hover:text-red-600 transition', 'active' => request()->routeIs($item['active'])])>
-                        <x-icon :name="$item['icon']" class="mr-2" />{{ $item['label'] }}
-                    </a>
-                @endforeach
-            </nav>
-
-            <nav aria-label="Điều hướng di động" class="md:hidden flex min-w-0 flex-1 justify-end text-[11px] font-medium text-gray-700">
-                @foreach ($menu as $item)
-                    <div class="mobile-nav-item flex-1 text-center">
-                        <a href="{{ route($item['route']) }}" @class(['nav-link block w-full rounded-lg px-1 py-1', 'active' => request()->routeIs($item['active'])])>
-                            <x-icon :name="$item['icon']" class="block mx-auto text-2xl mb-1" />{{ $item['label'] }}
-                        </a>
-                    </div>
-                @endforeach
-            </nav>
-
-            <a href="{{ route('courses.index') }}" class="hidden md:block bg-red-gradient text-white font-semibold text-sm px-6 py-2.5 rounded-full shadow-md hover:shadow-lg hover:opacity-95 transition transform active:scale-95">Đăng Ký Ngay</a>
+<header class="ami-header">
+    <div class="ami-topbar hidden lg:block">
+        <div class="ami-container ami-topbar__in">
+            <span><x-icon name="location-dot" class="ami-topbar__icon" />{{ config('site.company') }}</span>
+            <span class="text-center"><x-icon name="clock" class="ami-topbar__icon" />{{ config('site.short_hours') }}</span>
+            <span class="text-right">
+                <a href="tel:{{ preg_replace('/\D/', '', $hotline) }}"><x-icon name="phone" class="ami-topbar__icon" />Hotline: {{ $hotline }}</a>
+                <span class="mx-1 text-gray-400">|</span>
+                <a href="{{ config('site.brand_url') }}" target="_blank" rel="noopener">Thương hiệu AMI</a>
+            </span>
         </div>
     </div>
+
+    <div class="ami-container">
+        <nav aria-label="Danh mục chính" class="ami-brands">
+            <a href="{{ route('home') }}" @class(['ami-brand', 'is-active' => request()->routeIs('home')])>
+                <img src="{{ asset('images/logo-ami.webp') }}" alt="{{ config('site.name') }}" width="65" height="65" class="ami-brand__logo">
+                <span class="ami-brand__text">Thương hiệu</span>
+            </a>
+            @foreach ($brands as $item)
+                <a href="{{ route($item['route']) }}" @class(['ami-brand', 'is-active' => request()->routeIs($item['active'])])>
+                    <span class="ami-brand__icon"><x-icon :name="$item['icon']" /></span>
+                    <span class="ami-brand__text">{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        </nav>
+    </div>
 </header>
+
+<nav aria-label="Điều hướng chính" class="ami-menu">
+    <ul class="ami-container ami-menu__list">
+        @foreach ($menu as $item)
+            <li><a href="{{ route($item['route']) }}" @class(['is-active' => request()->routeIs($item['active'])]) @if (request()->routeIs($item['active'])) aria-current="page" @endif>{{ $item['label'] }}</a></li>
+        @endforeach
+    </ul>
+</nav>

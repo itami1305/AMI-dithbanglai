@@ -14,7 +14,7 @@ class SeoController extends Controller
             $urls[] = route('courses.show', $slug);
         }
 
-        array_push($urls, route('schedule'), route('quiz.show'), route('tips'), route('contact'));
+        array_push($urls, route('schedule'), route('schools'), route('quiz.show'), route('tips'), route('contact'));
 
         $urls[] = route('critical.index');
 

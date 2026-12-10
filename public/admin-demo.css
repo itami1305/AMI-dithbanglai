@@ -1179,6 +1179,52 @@ td {
     width: 104px
 }
 
+.settings-table th:first-child {
+    width: 21%
+}
+
+.settings-table th:nth-child(2) {
+    width: 22%
+}
+
+.settings-table th:last-child {
+    width: 90px
+}
+
+.settings-table .setting-value {
+    color: var(--mu)
+}
+
+.settings-table .setting-key {
+    display: none
+}
+
+@media(max-width:760px) {
+    .settings-table th:first-child,
+    .settings-table td:first-child {
+        display: none
+    }
+
+    .settings-table th:nth-child(2) {
+        width: 36%
+    }
+
+    .settings-table th:last-child {
+        width: 72px
+    }
+
+    .settings-table .btn {
+        white-space: nowrap
+    }
+
+    .settings-table .setting-key {
+        display: block;
+        margin-top: 4px;
+        color: var(--mu);
+        font-size: 11px
+    }
+}
+
 .row-actions {
     display: flex;
     flex-flow: row nowrap;
@@ -1247,4 +1293,508 @@ td {
     display: block;
     margin-top: 24px;
     color: var(--p)
+}
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap
+}
+
+.t-n {
+    background: var(--bg);
+    color: var(--tx);
+    border: 1px solid var(--bd)
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 13px;
+    font-weight: 600
+}
+
+.chip b {
+    color: var(--mu);
+    font-weight: 600
+}
+
+.chip.on {
+    background: var(--p);
+    border-color: var(--p);
+    color: var(--side-ink)
+}
+
+.chip.on b {
+    color: inherit
+}
+
+.leads-table td .tag {
+    margin-top: 4px
+}
+
+.leads-table th:nth-child(1) {
+    width: 30%
+}
+
+.leads-table th:nth-child(3) {
+    width: 17%
+}
+
+.leads-table th:nth-child(4) {
+    width: 15%
+}
+
+.leads-table th:last-child {
+    width: 84px
+}
+
+.students-table th:last-child {
+    width: 120px
+}
+
+.warn-box {
+    background: var(--warn-bg);
+    color: var(--warn);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 18px
+}
+
+.warn-box ul {
+    padding-left: 20px
+}
+
+.warn-box a {
+    text-decoration: underline
+}
+
+.lead-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 18px;
+    align-items: start
+}
+
+.lead-layout .card+.card {
+    margin-top: 18px
+}
+
+.detail-list .wide {
+    grid-column: 1 / -1
+}
+
+.note-form {
+    margin-bottom: 18px
+}
+
+.timeline {
+    list-style: none;
+    display: grid;
+    gap: 0;
+    border-left: 2px solid var(--bd);
+    padding-left: 16px
+}
+
+.timeline li {
+    position: relative;
+    padding-bottom: 14px
+}
+
+.timeline li::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 7px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bd)
+}
+
+.timeline li.is-note::before {
+    background: var(--p)
+}
+
+.timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 10px
+}
+
+.timeline p {
+    white-space: pre-line;
+    overflow-wrap: anywhere
+}
+
+@media(max-width:900px) {
+    .lead-layout {
+        grid-template-columns: 1fr
+    }
+}
+
+@media(max-width:760px) {
+    .leads-table thead,
+    .students-table thead {
+        display: none
+    }
+
+    .leads-table,
+    .leads-table tbody,
+    .leads-table tr,
+    .leads-table td,
+    .students-table,
+    .students-table tbody,
+    .students-table tr,
+    .students-table td {
+        display: block;
+        width: 100%
+    }
+
+    .leads-table tr,
+    .students-table tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--bd)
+    }
+
+    .leads-table td,
+    .students-table td {
+        border: 0;
+        padding: 3px 0
+    }
+}
+
+.lead-form .form-grid {
+    align-items: start
+}
+
+.lead-layout .card>p,
+.lead-layout .card form>p {
+    margin-bottom: 12px
+}
+
+/* Searchable select (data-select-filter) */
+.sf {
+    position: relative
+}
+
+.sf-native {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none
+}
+
+.sf-toggle {
+    width: 100%;
+    padding: 10px 36px 10px 12px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+    color: var(--tx);
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.sf-toggle.is-placeholder {
+    color: var(--mu)
+}
+
+.sf-toggle:focus-visible,
+.sf-toggle[aria-expanded=true] {
+    outline: 2px solid var(--pl);
+    border-color: var(--p)
+}
+
+.sf-toggle.is-invalid {
+    border-color: var(--p)
+}
+
+.sf-panel {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    padding: 8px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: 0 12px 32px #10162324
+}
+
+.sf-search {
+    width: 100%;
+    margin-bottom: 6px
+}
+
+.sf-list {
+    list-style: none;
+    max-height: 240px;
+    overflow-y: auto
+}
+
+.sf-list li {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 400
+}
+
+.sf-list li.is-active {
+    background: var(--bg)
+}
+
+.sf-list li[aria-selected=true] {
+    color: var(--p);
+    font-weight: 600
+}
+
+.sf-list .sf-empty {
+    color: var(--mu);
+    cursor: default
+}
+
+.sf-toggle:disabled {
+    background-color: var(--bg);
+    color: var(--mu);
+    cursor: not-allowed
+}
+
+/* Searchable multi-select (data-multiselect-filter) */
+.msf-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 42px;
+    white-space: normal
+}
+
+.msf-chip {
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--pl);
+    color: var(--p);
+    font-size: 13px;
+    font-weight: 600
+}
+
+.msf-option {
+    position: relative;
+    padding-left: 34px !important
+}
+
+.msf-option::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border: 1.5px solid var(--bd);
+    border-radius: 3px;
+    background: var(--card)
+}
+
+.msf-option[aria-selected=true]::before {
+    border-color: var(--p);
+    background: var(--p) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center/10px
+}
+
+/* File upload (data-uploadfile) */
+.uploadfile {
+    display: grid;
+    gap: 8px
+}
+
+.admin-form .uploadfile-zone {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1.5px dashed var(--bd);
+    border-radius: 8px;
+    background: var(--bg);
+    cursor: pointer
+}
+
+.uploadfile-zone input[type=file] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer
+}
+
+.uploadfile-zone:focus-within,
+.uploadfile.is-dragging .uploadfile-zone {
+    border-color: var(--p);
+    background: var(--pl)
+}
+
+.uploadfile-text {
+    font-weight: 500;
+    overflow-wrap: anywhere
+}
+
+.uploadfile.has-file .uploadfile-text {
+    color: var(--p)
+}
+
+.uploadfile-current {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    font-size: 14px
+}
+
+/* Schools admin */
+.school-form fieldset[hidden] {
+    display: none
+}
+
+.school-form .form-grid {
+    align-items: start
+}
+
+.school-form legend {
+    font-size: 15px
+}
+
+.schools-table td .tag {
+    margin-top: 4px;
+    white-space: normal
+}
+
+.schools-table th:nth-child(1) {
+    width: 32%
+}
+
+.schools-table th:nth-child(3) {
+    width: 16%
+}
+
+.schools-table th:nth-child(4) {
+    width: 22%
+}
+
+.schools-table th:last-child {
+    width: 88px
+}
+
+.schools-table .row-actions {
+    flex-direction: column;
+    align-items: stretch
+}
+
+.schools-table .row-actions .btn {
+    width: 100%;
+    justify-content: center;
+    white-space: nowrap
+}
+
+@media(max-width:760px) {
+    .schools-table thead {
+        display: none
+    }
+
+    .schools-table,
+    .schools-table tbody,
+    .schools-table tr,
+    .schools-table td {
+        display: block;
+        width: 100%
+    }
+
+    .schools-table tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--bd)
+    }
+
+    .schools-table td {
+        border: 0;
+        padding: 3px 0
+    }
+}
+
+.bar .sf {
+    min-width: 180px
+}
+
+@media(max-width:760px) {
+    .bar .sf {
+        flex-basis: 100%
+    }
+}
+
+.bar {
+    flex-wrap: wrap
+}
+
+.bar input {
+    min-width: 220px
+}
+
+.benefit-groups {
+    display: grid;
+    gap: 12px
+}
+
+.benefit-groups__head h3 {
+    margin: 0 0 4px
+}
+
+.benefit-groups__head p {
+    margin: 0
+}
+
+.benefit-groups__list {
+    display: grid;
+    gap: 12px
+}
+
+.admin-form .benefit-group {
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 14px 16px 16px;
+    margin: 0;
+    background: #fafafa
+}
+
+.admin-form .benefit-group legend {
+    padding: 0 6px
+}
+
+.benefit-group__remove,
+.benefit-groups [data-benefit-add] {
+    justify-self: start
+}
+
+.benefit-groups [hidden] {
+    display: none
 }

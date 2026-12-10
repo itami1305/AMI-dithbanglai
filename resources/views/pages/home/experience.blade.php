@@ -5,19 +5,18 @@
         ['comments', 'Đánh giá của học viên', 'Các nhận xét có nguồn, hạng bằng, khu vực và thời điểm học sẽ được hiển thị tại đây.'],
     ];
 @endphp
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="max-w-3xl">
-        <span class="text-red-600 font-bold text-sm uppercase tracking-wider">Trải nghiệm học &amp; thi</span>
-        <h2 class="text-3xl font-extrabold text-gray-900 mt-2">Xem hành trình thực tế trước khi quyết định</h2>
-        <p class="text-gray-600 mt-3">Tìm hiểu buổi học thực hành, cách ôn thi và cả trải nghiệm sau khi đỗ hoặc trượt. Video, hình ảnh và đánh giá của học viên sẽ được đăng khi đã xác minh và được đồng ý chia sẻ.</p>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
+<section class="ami-container pb-12" aria-labelledby="home-experience-title">
+    <h2 id="home-experience-title" class="ami-title">4) Trải nghiệm học &amp; thi</h2>
+    <p class="max-w-3xl text-[15px] text-gray-700">Tìm hiểu buổi học thực hành, cách ôn thi và cả trải nghiệm sau khi đỗ hoặc trượt. Video, hình ảnh và đánh giá của học viên sẽ được đăng khi đã xác minh và được đồng ý chia sẻ.</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
         @foreach ($stories as [$icon, $title, $text])
-            <div class="rounded-2xl border border-gray-200 p-6 bg-white">
-                <x-icon :name="$icon" class="text-2xl text-red-600" />
-                <h3 class="font-bold text-lg mt-3">{{ $title }}</h3>
-                <p class="text-sm text-gray-600 mt-2">{{ $text }}</p>
+            <div class="ami-card">
+                <div class="p-5">
+                    <x-icon :name="$icon" class="text-2xl text-[#ad0909]" />
+                    <p class="mt-3 text-sm text-gray-700">{{ $text }}</p>
+                </div>
+                <h3 class="ami-card__foot">{{ $title }}</h3>
             </div>
         @endforeach
     </div>
-</div>
+</section>

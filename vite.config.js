@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/home.js',
                 'resources/js/schedule.js',
+                'resources/js/schools.js',
                 'resources/js/exam/main.js',
             ],
             refresh: true,

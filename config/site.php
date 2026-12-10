@@ -11,6 +11,11 @@ return [
     'website' => 'www.amidithibanglai.vn',
     'address' => 'Số 188 Đường Nguyễn Văn Linh, Quận Hải Châu / Chi nhánh Toàn Quốc',
     'hours' => '07:30 – 21:00 (Tất cả các ngày trong tuần, kể cả T7 & CN)',
+    'short_hours' => 'Thứ Hai - Chủ Nhật: 07:30 - 21:00',
+
+    // Thanh thông tin trên cùng, đồng bộ với website thương hiệu sodepami.vn.
+    'company' => 'Công ty TNHH MTV ĐẠI LONG - AMI',
+    'brand_url' => 'https://sodepami.vn',
 
     'ga_id' => env('GA_MEASUREMENT_ID'),
     'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),

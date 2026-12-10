@@ -1,24 +1,21 @@
 @php
     $reasons = [
-        ['hand-holding-dollar', 'Học phí trọn gói - Không phát sinh', 'Cam kết minh bạch bằng hợp đồng pháp lý. Đã bao gồm lệ phí hồ sơ, xăng xe, sân bãi, giáo viên và lệ phí thi tốt nghiệp.'],
-        ['calendar-check', 'Tự chọn lịch học cả Thứ 7 & CN', 'Học viên chủ động đặt lịch thực hành 1 thầy 1 trò theo khung giờ rảnh cá nhân mà không mất thêm phụ phí cuối tuần.'],
-        ['laptop-code', 'Công nghệ ôn luyện thông minh', 'Hệ thống thi thử trực tuyến 600 câu hỏi, chấm điểm tự động và kho mẹo ghi nhớ độc quyền giúp bạn tự tin 100%.'],
+        ['hand-holding-dollar', 'Học phí trọn gói - Không phát sinh', 'Cam kết minh bạch bằng hợp đồng. Đã bao gồm lệ phí hồ sơ, xăng xe, sân bãi, giáo viên và lệ phí thi tốt nghiệp.'],
+        ['calendar-check', 'Tự chọn lịch học cả Thứ 7 & CN', 'Học viên chủ động đặt lịch thực hành 1 thầy 1 trò theo khung giờ rảnh mà không mất thêm phụ phí cuối tuần.'],
+        ['laptop-code', 'Công nghệ ôn luyện thông minh', 'Thi thử trực tuyến 600 câu hỏi, chấm điểm tự động và kho mẹo ghi nhớ giúp bạn tự tin bước vào kỳ thi.'],
     ];
 @endphp
-<div class="bg-gray-50 py-16 border-t border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-            <span class="text-red-600 font-bold text-sm uppercase tracking-wider">Giá trị khác biệt</span>
-            <h2 class="text-3xl font-extrabold text-gray-900 mt-2">Tại sao nên chọn {{ config('site.name') }}?</h2>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @foreach ($reasons as [$icon, $title, $text])
-                <div class="bg-white p-7 rounded-2xl shadow-sm border border-gray-100">
-                    <div class="w-12 h-12 rounded-xl bg-red-gradient text-white flex items-center justify-center text-xl mb-5"><x-icon :name="$icon" /></div>
-                    <h3 class="font-bold text-lg text-gray-900 mb-2">{{ $title }}</h3>
-                    <p class="text-sm text-gray-600 leading-relaxed">{{ $text }}</p>
+<section class="ami-container pb-10" aria-labelledby="home-reasons-title">
+    <h2 id="home-reasons-title" class="ami-title">3) Tại sao nên chọn AMI?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        @foreach ($reasons as [$icon, $title, $text])
+            <div class="rounded-xl bg-white p-6 shadow-sm border-t-4 border-[#ad0909]">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#ad0909] text-xl text-white"><x-icon :name="$icon" /></span>
+                    <h3 class="font-bold text-[15px] uppercase text-gray-900">{{ $title }}</h3>
                 </div>
-            @endforeach
-        </div>
+                <p class="mt-3 text-sm leading-relaxed text-gray-700">{{ $text }}</p>
+            </div>
+        @endforeach
     </div>
-</div>
+</section>

@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\SchoolStatus;
+use App\Models\AdminUser;
 use App\Models\ExamSchedule;
 use App\Models\ExamSchool;
+use App\Models\Lead;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -14,7 +17,7 @@ class PagesTest extends TestCase
 
     public static function pages(): array
     {
-        return [['/'], ['/khoa-hoc'], ['/khoa-hoc/hang-a1'], ['/khoa-hoc/hang-b'], ['/khoa-hoc/hang-c1-c'], ['/lich-thi'], ['/thi-thu'], ['/meo-thi'], ['/lien-he']];
+        return [['/'], ['/khoa-hoc'], ['/khoa-hoc/hang-a1'], ['/khoa-hoc/hang-b'], ['/khoa-hoc/hang-c1-c'], ['/lich-thi'], ['/truong-thi'], ['/thi-thu'], ['/meo-thi'], ['/lien-he']];
     }
 
     #[DataProvider('pages')]
@@ -46,7 +49,7 @@ class PagesTest extends TestCase
 
     public function test_schedule_filters_on_server(): void
     {
-        $school = ExamSchool::create(['code' => 'CT01', 'name' => 'Trường Cần Thơ', 'province' => 'Cần Thơ', 'address' => 'Đường C']);
+        $school = ExamSchool::create(['code' => 'CT01', 'name' => 'Trường Cần Thơ', 'province' => 'Cần Thơ', 'address_detail' => 'Đường C']);
         ExamSchedule::create(['exam_school_id' => $school->id, 'date' => '2027-01-23', 'license_classes' => ['A1']]);
 
         $this->get('/lich-thi?tinh=Cần Thơ&hang=A1')->assertOk()->assertSee('1 lịch thi phù hợp')->assertSee('Trường Cần Thơ');
@@ -61,6 +64,55 @@ class PagesTest extends TestCase
             ->assertSessionHas('lead_sent');
 
         $this->assertDatabaseHas('leads', ['name' => 'Học viên thử']);
+    }
+
+    public function test_school_page_lists_active_schools_by_province(): void
+    {
+        $hanoi = ExamSchool::factory()->create(['name' => 'Trường Hà Nội']);
+        $danang = ExamSchool::factory()->create(['name' => 'Trường Đà Nẵng', 'province_code' => '13', 'province' => 'Đà Nẵng']);
+        ExamSchool::factory()->create(['name' => 'Trường Đình Chỉ', 'status' => SchoolStatus::Suspended]);
+
+        $this->get('/truong-thi?tinh=Thành phố Hà Nội')->assertOk()
+            ->assertSee('1 trường tại Hà Nội')
+            ->assertSee('data-school-id="'.$hanoi->id.'"', false)
+            ->assertDontSee($danang->name)
+            ->assertDontSee('Trường Đình Chỉ');
+        // Without JavaScript the card link reloads the page with the popup open and the school filled in.
+        $this->get('/truong-thi?truong='.$hanoi->id)->assertOk()
+            ->assertSee('name="exam_school_id" value="'.$hanoi->id.'"', false)
+            ->assertSee('justify-center p-4"', false);
+        $this->get('/truong-thi')->assertOk()->assertDontSee('justify-center p-4"', false);
+        $this->get('/lich-thi')->assertOk()->assertDontSee('Trường Hà Nội');
+    }
+
+    public function test_school_registration_is_saved_with_chosen_school(): void
+    {
+        $school = ExamSchool::factory()->create();
+
+        $this->post('/dang-ky-tu-van', ['name' => 'Học viên', 'phone' => '0900000000', 'source' => 'school', 'exam_school_id' => $school->id])
+            ->assertSessionHasNoErrors()->assertSessionHas('lead_sent', 'school');
+
+        $lead = Lead::sole();
+        $this->assertSame(['school', $school->id], [$lead->source, $lead->exam_school_id]);
+
+        $admin = AdminUser::create(['name' => 'Admin', 'email' => 'lead@example.test', 'password' => 'password-long', 'is_active' => true]);
+        $this->actingAs($admin, 'admin')->get(route('admin.leads.show', $lead))->assertOk()
+            ->assertSee('Trường đăng ký')->assertSee($school->name)->assertSee('Form đăng ký trường');
+    }
+
+    public function test_school_registration_requires_an_active_school(): void
+    {
+        $suspended = ExamSchool::factory()->create(['status' => SchoolStatus::Suspended]);
+
+        $this->post('/dang-ky-tu-van', ['name' => 'A', 'phone' => '0900000000', 'source' => 'school'])
+            ->assertSessionHasErrorsIn('lead', 'exam_school_id');
+        $this->post('/dang-ky-tu-van', ['name' => 'A', 'phone' => '0900000000', 'source' => 'school', 'exam_school_id' => $suspended->id])
+            ->assertSessionHasErrorsIn('lead', 'exam_school_id');
+        $this->post('/dang-ky-tu-van', ['name' => 'B', 'phone' => '0900000000', 'source' => 'contact', 'exam_school_id' => $suspended->id])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('leads', ['name' => 'B', 'exam_school_id' => null]);
+        $this->assertDatabaseCount('leads', 1);
     }
 
     public function test_bad_phone_and_bot_are_not_saved(): void

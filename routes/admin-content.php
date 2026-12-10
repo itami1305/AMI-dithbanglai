@@ -1,9 +1,21 @@
 <?php
 
 use App\Http\Controllers\Admin\ContentController;
+use App\Http\Controllers\Admin\ExamSchoolController;
 use App\Http\Controllers\Admin\ExamSchoolImportController;
 use App\Http\Middleware\EnsureAdminActive;
 use Illuminate\Support\Facades\Route;
+
+// Registered before the generic /{section} routes so /admin/content/schools reaches the dedicated controller.
+Route::prefix('admin/content/schools')->name('admin.schools.')->middleware(['auth:admin', EnsureAdminActive::class])->group(function () {
+    Route::get('/', [ExamSchoolController::class, 'index'])->name('index');
+    Route::get('/create', [ExamSchoolController::class, 'create'])->name('create');
+    Route::post('/', [ExamSchoolController::class, 'store'])->name('store');
+    Route::get('/{school}/edit', [ExamSchoolController::class, 'edit'])->name('edit');
+    Route::put('/{school}', [ExamSchoolController::class, 'update'])->name('update');
+    Route::post('/{school}/approve', [ExamSchoolController::class, 'approve'])->name('approve');
+    Route::get('/{school}/files/{kind}', [ExamSchoolController::class, 'file'])->name('file');
+});
 
 Route::prefix('admin/content')->name('admin.content.')->middleware(['auth:admin', EnsureAdminActive::class])->group(function () {
     Route::get('/courses/{course}/packages/{package}/edit', [ContentController::class, 'editCoursePackage'])->name('courses.packages.edit');

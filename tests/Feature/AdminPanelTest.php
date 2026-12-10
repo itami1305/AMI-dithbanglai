@@ -96,10 +96,27 @@ class AdminPanelTest extends TestCase
             ->assertSee('href="'.$editUrl.'"', false);
         $this->get($editUrl)->assertOk()->assertSee($package->name)->assertSee('name="amount"', false)
             ->assertSee('name="description"', false)->assertDontSee('name="course_id"', false);
-        $this->put($updateUrl, ['amount' => 125000, 'description' => 'Mô tả mới'])->assertRedirect(route('admin.content.index', 'courses'));
+        $this->get($editUrl)->assertSee('name="benefit_groups[0][label]"', false)
+            ->assertSee(e($package->benefit_groups[0]['items'][0]), false);
+        $this->put($updateUrl, [
+            'amount' => 125000,
+            'description' => 'Mô tả mới',
+            'benefit_groups' => [
+                ['label' => '  QUYỀN LỢI MỚI ', 'items' => "Quyền lợi A\r\n\r\n  Quyền lợi B  \n"],
+                'n5' => ['label' => 'ĐẶC QUYỀN', 'items' => 'Quyền lợi C'],
+            ],
+        ])->assertRedirect(route('admin.content.index', 'courses'));
         $this->assertSame(125000, $package->fresh()->amount);
         $this->assertSame('Mô tả mới', $package->fresh()->description);
-        $this->put($updateUrl, ['amount' => -1, 'description' => ''])->assertSessionHasErrors(['amount', 'description']);
+        $this->assertSame([
+            ['label' => 'QUYỀN LỢI MỚI', 'items' => ['Quyền lợi A', 'Quyền lợi B']],
+            ['label' => 'ĐẶC QUYỀN', 'items' => ['Quyền lợi C']],
+        ], $package->fresh()->benefit_groups);
+        $this->get(route('courses.show', $course->slug))->assertOk()
+            ->assertSee('QUYỀN LỢI MỚI')->assertSee('Quyền lợi B')->assertSee('ĐẶC QUYỀN');
+        $this->put($updateUrl, ['amount' => -1, 'description' => ''])->assertSessionHasErrors(['amount', 'description', 'benefit_groups']);
+        $this->put($updateUrl, ['amount' => 1, 'description' => 'x', 'benefit_groups' => [['label' => '', 'items' => "  \n "]]])
+            ->assertSessionHasErrors(['benefit_groups.0.label', 'benefit_groups.0.items']);
         $this->assertSame(125000, $package->fresh()->amount);
         $otherCourse = Course::whereKeyNot($course->id)->firstOrFail();
         $this->get(route('admin.content.courses.packages.edit', [$otherCourse, $package]))->assertNotFound();
@@ -182,7 +199,7 @@ class AdminPanelTest extends TestCase
     public function test_schedule_requires_existing_school_and_displays_updated_school(): void
     {
         $admin = AdminUser::create(['name' => 'Admin', 'email' => 'school-schedule@example.test', 'password' => 'long-secret-password', 'is_active' => true]);
-        $school = ExamSchool::create(['code' => 'HN02', 'name' => 'Trường cũ', 'province' => 'Hà Nội', 'address' => 'Đường A']);
+        $school = ExamSchool::create(['code' => 'HN02', 'name' => 'Trường cũ', 'province' => 'Hà Nội', 'address_detail' => 'Đường A']);
         $this->actingAs($admin, 'admin');
         $this->from(route('admin.content.index', ['schedules', 'create' => 1]))
             ->post(route('admin.content.store', 'schedules'), ['exam_school_id' => 99999, 'date' => '2027-01-09', 'license_classes' => '["A1"]'])
@@ -199,7 +216,7 @@ class AdminPanelTest extends TestCase
 
     public function test_schedule_list_uses_equally_sized_icon_actions(): void
     {
-        $school = ExamSchool::create(['code' => 'HN01', 'name' => 'Trường Hà Nội', 'province' => 'Hà Nội', 'address' => 'Đường A']);
+        $school = ExamSchool::create(['code' => 'HN01', 'name' => 'Trường Hà Nội', 'province' => 'Hà Nội', 'address_detail' => 'Đường A']);
         ExamSchedule::create(['exam_school_id' => $school->id, 'date' => '2027-01-09', 'license_classes' => ['A1']]);
         $admin = AdminUser::create(['name' => 'Quản trị', 'email' => 'admin@example.test', 'password' => 'long-secret-password', 'is_active' => true]);
         $this->actingAs($admin, 'admin')->get(route('admin.content.index', 'schedules'))->assertOk()
@@ -218,5 +235,20 @@ class AdminPanelTest extends TestCase
         $setting = SiteSetting::firstOrFail();
         $this->actingAs($admin, 'admin')->put('/admin/content/site/'.$setting->key, ['value' => json_encode(['test' => 'value'])])->assertRedirect();
         $this->assertSame(['test' => 'value'], $setting->fresh()->value);
+    }
+
+    public function test_site_settings_list_shows_key_vietnamese_label_and_value_preview(): void
+    {
+        $admin = AdminUser::create(['name' => 'Quản trị', 'email' => 'admin@example.test', 'password' => 'long-secret-password', 'is_active' => true]);
+        SiteSetting::updateOrCreate(['key' => 'hotline'], ['value' => '0900.111.222']);
+        SiteSetting::updateOrCreate(['key' => 'stats'], ['value' => [['value' => '98%', 'label' => 'Tỉ lệ đậu']]]);
+        SiteSetting::updateOrCreate(['key' => 'description'], ['value' => str_repeat('Mô tả dài ', 40)]);
+
+        $this->actingAs($admin, 'admin')->get('/admin/content/site')->assertOk()
+            ->assertSeeInOrder(['Mã', 'Tên hiển thị', 'Giá trị'])
+            ->assertSee('Số hotline')
+            ->assertSee('0900.111.222')
+            ->assertSee('98% Tỉ lệ đậu')
+            ->assertDontSee(str_repeat('Mô tả dài ', 40));
     }
 }

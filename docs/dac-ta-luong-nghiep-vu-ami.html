@@ -1,0 +1,1926 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luồng nghiệp vụ AMI</title>
+<!--
+  Trình xem trực quan cho docs/dac-ta-luong-nghiep-vu-ami.md.
+  Nội dung Markdown được nhúng trong thẻ #md-source bên dưới.
+  Sau khi sửa file .md, chạy: node scripts/build-flow-viewer.mjs  (hoặc npm run docs:flow)
+-->
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#fff;--text:#1d2330;--muted:#5d6678;--line:#e1e4ea;
+  --accent:#2457c5;--accent-soft:#e8eefc;--accent-text:#fff;
+  --done:#1f7a4d;--done-bg:#e3f4ea;--part:#2563a8;--part-bg:#e3eefa;
+  --plan:#8a5a00;--plan-bg:#fbf1dc;--open:#b42318;--open-bg:#fde8e6;
+  --hl:#fff3b8;--code:#eef0f4;--shadow:0 1px 2px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151b;--panel:#1a1f27;--text:#e6e9ef;--muted:#9aa3b2;--line:#2b323d;
+    --accent:#7aa2ff;--accent-soft:#1e2a44;--accent-text:#0d1220;
+    --done:#5fd39a;--done-bg:#16301f;--part:#7db6f0;--part-bg:#16263a;
+    --plan:#f0c060;--plan-bg:#33290f;--open:#ff8a80;--open-bg:#3a1714;
+    --hl:#3d3512;--code:#242a34;--shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151b;--panel:#1a1f27;--text:#e6e9ef;--muted:#9aa3b2;--line:#2b323d;
+  --accent:#7aa2ff;--accent-soft:#1e2a44;--accent-text:#0d1220;
+  --done:#5fd39a;--done-bg:#16301f;--part:#7db6f0;--part-bg:#16263a;
+  --plan:#f0c060;--plan-bg:#33290f;--open:#ff8a80;--open-bg:#3a1714;
+  --hl:#3d3512;--code:#242a34;--shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:16px 14px 40px}
+main{padding:28px 36px 80px;min-width:0}
+.content{max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.brand b{font-size:16px}
+.brand .home{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.search{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+.icon-btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.icon-btn:hover{border-color:var(--accent)}
+.nav-toggle{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin:4px 2px 14px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.dot.done{background:var(--done)}.dot.partial{background:var(--part)}.dot.plan{background:var(--plan)}.dot.open{background:var(--open)}
+.group{margin:10px 0}
+.group>summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 4px;list-style:none;display:flex;justify-content:space-between}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary::after{content:"▾";font-size:11px}
+.group:not([open])>summary::after{content:"▸"}
+.actor-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px}
+.actor-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px;cursor:pointer;text-align:left;font-size:13px;line-height:1.3;min-width:0}
+.actor-btn:hover{border-color:var(--accent)}
+.actor-btn.active{border-color:var(--accent);background:var(--accent-soft)}
+.actor-btn span:last-child{overflow:hidden;text-overflow:ellipsis}
+.avatar{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--accent);color:var(--accent-text)}
+.avatar.lg{width:48px;height:48px;font-size:16px}
+.sub{font-size:12px;font-weight:600;color:var(--muted);margin:8px 6px 2px;display:flex;align-items:center;gap:6px}
+.nav-btn{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.35}
+.nav-btn .dot{margin-top:5px}
+.nav-btn:hover{background:var(--accent-soft)}
+.nav-btn.active{background:var(--accent);color:var(--accent-text)}
+.nav-btn .id{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;opacity:.8;white-space:nowrap}
+.nav-btn .t{display:block}
+.hidden{display:none!important}
+/* main */
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumb button{border:0;background:none;color:var(--accent);cursor:pointer;padding:0}
+h1{font-size:26px;line-height:1.25;margin:0 0 8px}
+h1 .id{font-family:ui-monospace,Consolas,monospace;font-size:.7em;color:var(--muted);display:block;font-weight:600;margin-bottom:2px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px}
+.badge.done{background:var(--done-bg);color:var(--done)}.badge.partial{background:var(--part-bg);color:var(--part)}
+.badge.plan{background:var(--plan-bg);color:var(--plan)}.badge.open{background:var(--open-bg);color:var(--open)}
+.badge.raw{background:var(--code);color:var(--muted);font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 18px;box-shadow:var(--shadow)}
+.card>h2:first-child,.card>h3:first-child{margin-top:0}
+.card h2{font-size:17px;margin:0 0 10px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
+.chip{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent);text-decoration:none;white-space:nowrap;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.k-open{background:var(--open-bg);color:var(--open)}
+.chip.k-br{background:var(--code);color:var(--text)}
+.chip.k-st{background:var(--part-bg);color:var(--part)}
+.chip.k-actor{background:var(--done-bg);color:var(--done)}
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.uc-card{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;cursor:pointer}
+.uc-card:hover{border-color:var(--accent)}
+.uc-card .id{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.uc-card b{font-weight:600;font-size:14px;line-height:1.35}
+.home-actors{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.home-actor{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px;cursor:pointer;box-shadow:var(--shadow)}
+.home-actor:hover{border-color:var(--accent)}
+.home-actor b{display:block;font-size:15px}
+.home-actor small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block;margin-top:2px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.pager button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;cursor:pointer;text-align:left;max-width:48%;font-size:13.5px}
+.pager button:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--muted);font-size:12px}
+/* markdown */
+.md h2{font-size:19px;margin:26px 0 10px}
+.md h3{font-size:16.5px;margin:22px 0 8px}
+.md p,.md ul,.md ol{margin:8px 0}
+.md blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0}
+.md code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em;font-family:ui-monospace,Consolas,monospace}
+.md pre{background:var(--code);padding:12px;border-radius:8px;overflow:auto}
+.md pre code{background:none;padding:0}
+.md hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.table-wrap{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:8px}
+.md table{border-collapse:collapse;width:100%;font-size:13.5px}
+.md th,.md td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--bg);font-weight:600}
+.md tr:last-child td{border-bottom:0}
+.md tr.hl td{background:var(--hl)}
+/* diagrams */
+.diagram{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:34px 12px 12px;margin:14px 0;overflow:auto}
+.diagram .dtools{position:absolute;top:6px;right:8px;display:flex;gap:6px}
+.diagram .dtools button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
+.diagram .dtitle{position:absolute;top:8px;left:12px;font-size:12px;color:var(--muted);font-weight:600}
+.mmd{text-align:center;min-height:40px}
+.mmd svg{max-width:100%;height:auto}
+.mmd .loading{color:var(--muted);font-size:13px;padding:20px}
+.mmd .err{color:var(--open);text-align:left;white-space:pre-wrap;font-size:12px}
+.mmd .clickable{cursor:pointer}
+.mmd .clickable:hover rect,.mmd .clickable:hover polygon,.mmd .clickable:hover path.basic,.mmd .clickable:hover circle{filter:brightness(1.08);stroke-width:2.5px!important}
+/* zoom */
+.zoom{position:fixed;inset:0;background:rgba(5,8,15,.6);z-index:40;display:none}
+.zoom.on{display:block}
+.zoom .box{position:absolute;inset:20px;background:var(--panel);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.zoom .bar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.zoom .bar .sp{flex:1}
+.zoom .stage{flex:1;overflow:auto;padding:16px;text-align:center}
+.zoom .stage svg{max-width:none!important;height:auto}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px}
+  .nav-toggle{display:inline-block}
+  #nav{display:none}
+  aside.open #nav{display:block}
+  main{padding:18px 16px 60px}
+  h1{font-size:22px}
+  .zoom .box{inset:8px}
+  .pager button{max-width:50%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="aside">
+    <div class="brand">
+      <button class="home" id="homeBtn" title="Trang tổng quan"><b>Luồng nghiệp vụ AMI</b><br><small style="color:var(--muted)">Đặc tả use case &amp; biểu đồ</small></button>
+    </div>
+    <div class="tools">
+      <input class="search" id="search" type="search" placeholder="Tìm use case, mã, từ khóa…" aria-label="Tìm kiếm">
+      <button class="icon-btn" id="themeBtn" title="Đổi giao diện sáng/tối">Tự động</button>
+      <button class="icon-btn nav-toggle" id="navToggle" aria-expanded="false">Danh mục</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot done"></i>Đã làm</span><span><i class="dot partial"></i>Một phần</span>
+      <span><i class="dot plan"></i>Kế hoạch</span><span><i class="dot open"></i>Chưa chốt</span>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
+  <main><div class="content" id="view"></div></main>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Phóng to biểu đồ">
+  <div class="box">
+    <div class="bar">
+      <b id="zoomTitle">Biểu đồ</b><span class="sp"></span>
+      <button class="icon-btn" data-z="-">−</button>
+      <span id="zoomPct" style="font-size:13px;min-width:44px;text-align:center">100%</span>
+      <button class="icon-btn" data-z="+">+</button>
+      <button class="icon-btn" data-z="fit">Vừa khung</button>
+      <button class="icon-btn" data-z="close">Đóng ✕</button>
+    </div>
+    <div class="stage" id="zoomStage"></div>
+  </div>
+</div>
+
+<script type="text/markdown" id="md-source">
+# Đặc tả luồng nghiệp vụ & use case — Nền tảng quản lý học viên AMI
+
+> **Loại tài liệu:** đặc tả BA (Business Analysis) dạng biểu đồ, dành cho cả người đọc và AI thực thi.
+> **Nguồn gốc:** suy ra từ [Kế hoạch triển khai nghiệp vụ AMI](ke-hoach-trien-khai-nghiep-vu-ami.md) (cập nhật 09/12/2026) và đối chiếu mã nguồn ngày 10/12/2026.
+> **Kênh sử dụng (chốt 10/12/2026):** học viên và giáo viên dùng **app** (MVP xây cả hai), admin dùng admin web; không có web cho học viên/giáo viên. Push thiết kế sẵn, bật gửi khi app ra mắt.
+> **Khi hai tài liệu mâu thuẫn:** tài liệu kế hoạch là nguồn quyết định nghiệp vụ; tài liệu này phải được sửa theo. Khi mã nguồn khác tài liệu, ghi rõ ở mục [14. Truy vết](#14-truy-vết-use-case--đợt--hiện-trạng-mã-nguồn).
+
+---
+
+## 0. Hướng dẫn đọc (bắt buộc đọc trước khi dùng tài liệu)
+
+### 0.1 Quy ước định danh
+
+| Tiền tố | Ý nghĩa | Ví dụ |
+| --- | --- | --- |
+| `ACT-*` | Tác nhân (actor) | `ACT-ADMIN` |
+| `UC-SYS-*`, `UC-ADM-*`, `UC-STU-*`, `UC-TEA-*`, `UC-GST-*` | Use case của Hệ thống / Admin / Học viên / Giáo viên / Khách | `UC-ADM-03` |
+| `ST-*` | Máy trạng thái | `ST-LEAD` |
+| `BR-*` | Quy tắc nghiệp vụ (business rule) | `BR-07` |
+| `OPEN-*` | Câu hỏi **chưa chốt** | `OPEN-3` |
+
+### 0.2 Nhãn trạng thái triển khai
+
+| Nhãn | Ý nghĩa |
+| --- | --- |
+| **[ĐÃ LÀM]** | Đã có trong mã nguồn; mô tả ở đây phản ánh hành vi thực tế. |
+| **[KẾ HOẠCH · Đợt N]** | Quyết định nghiệp vụ đã chốt, chưa có mã nguồn; triển khai ở đợt N. |
+| **[CHƯA CHỐT]** | Phụ thuộc câu hỏi `OPEN-*`; **không được tự quyết**. |
+
+### 0.3 Chỉ dẫn cho AI khi dùng tài liệu này để lập trình
+
+1. Chỉ triển khai use case có nhãn **[ĐÃ LÀM]** (khi sửa) hoặc **[KẾ HOẠCH]** thuộc đợt đang làm. Không triển khai trước đợt sau nếu người dùng không yêu cầu.
+2. Gặp bước gắn `OPEN-*`: **dừng và hỏi người dùng**, hoặc làm sao cho quy tắc đó cấu hình được; không tự chọn một đáp án rồi coi là đã chốt.
+3. Tên bảng ở mục 10 là **nhóm khái niệm**, không bắt buộc; khảo sát migration hiện có trước khi tạo bảng (ví dụ `exam_schools` sẽ được tái sử dụng làm "trường đối tác").
+4. Mọi quy tắc `BR-*` là ràng buộc phải có test hồi quy khi triển khai (xem CLAUDE.md, mục Test Enforcement).
+5. Tuân thủ CLAUDE.md: giao diện admin dùng modal iframe, trường tỉnh/phường dùng `App\Support\VietnamAddress` và partial `admin.partials.address-fields`.
+6. Biểu đồ viết bằng Mermaid. Văn bản bên dưới mỗi biểu đồ là đặc tả chính thức; biểu đồ là minh họa. Nếu hai thứ lệch nhau, **văn bản thắng**.
+7. Học viên và giáo viên chỉ dùng app: làm API `/v1` trước, màn hình app sau; **không** tạo giao diện web (Blade) cho học viên/giáo viên.
+
+---
+
+## 1. Tác nhân
+
+| ID | Tác nhân | Kênh | Xác thực | Mô tả |
+| --- | --- | --- | --- | --- |
+| `ACT-GUEST` | Khách (người quan tâm) | Website AMI, app (qua API) | API key ứng dụng, không có tài khoản | Để lại thông tin liên hệ → tạo lead. |
+| `ACT-ADMIN` | Admin AMI | Admin web `/admin` | Guard `admin` (session) **[ĐÃ LÀM]** | Quản lý lead, hồ sơ, tài khoản, trường, tài chính, thi, GPLX. |
+| `ACT-ADMIN-*` | Vai trò admin nội bộ: Quản trị (`ACT-ADMIN-SUPER`), Tư vấn (`ACT-ADMIN-SALES`), Kế toán (`ACT-ADMIN-ACC`) | Admin web | Guard `admin` + vai trò **[KẾ HOẠCH · Đợt 1]** | Hiện `admin_users` chỉ có `is_active`, chưa có vai trò. |
+| `ACT-STUDENT` | Học viên | **App học viên** (iOS/Android) qua API `/v1` | Token cá nhân loại học viên (đề xuất Sanctum) **[KẾ HOẠCH · Đợt 1]** | Xem hồ sơ/tiến độ, đặt ca, xem học phí, thi, GPLX. |
+| `ACT-TEACHER` | Giáo viên (thuộc trường đối tác) | **App giáo viên** (iOS/Android) qua API `/v1` | Token cá nhân loại giáo viên (đề xuất Sanctum) **[KẾ HOẠCH · Đợt 1]** | Khai ca, xác nhận lượt đặt, điểm danh/tiến độ. |
+| `ACT-SCHOOL` | Trường đối tác (đào tạo + thi) | **Ngoài hệ thống trong MVP** | Không có tài khoản | Cung cấp thông tin, xác minh giáo viên, nhận báo cáo do admin xuất. |
+| `ACT-SYSTEM` | Hệ thống (scheduler, queue, ràng buộc DB) | Nội bộ | — | Kiểm tra trùng, ghi nhật ký, gửi thông báo, nhắc lịch, tính công nợ. |
+
+---
+
+## 2. Bối cảnh hệ thống
+
+```mermaid
+flowchart LR
+    GUEST(["Khách<br/>ACT-GUEST"])
+    STU(["Học viên<br/>ACT-STUDENT"])
+    TEA(["Giáo viên<br/>ACT-TEACHER"])
+    ADM(["Admin AMI<br/>ACT-ADMIN"])
+    SCH(["Trường đối tác<br/>ACT-SCHOOL<br/>(ngoài hệ thống)"])
+
+    subgraph AMI["Nền tảng AMI (Laravel)"]
+        WEB["Website công khai"]
+        API["API /v1<br/>API key + token cá nhân"]
+        ADMWEB["Admin web<br/>guard admin"]
+        STUAPP["App học viên<br/>iOS / Android"]
+        TEAAPP["App giáo viên<br/>iOS / Android"]
+        CORE[("CSDL nghiệp vụ<br/>+ nhật ký bất biến")]
+        JOBS["Queue / Scheduler<br/>email, nhắc lịch"]
+    end
+
+    MAIL["Nhà cung cấp email"]
+    PUSH["Push tới app HV / GV<br/>(bật khi app ra mắt)"]
+
+    GUEST --> WEB --> API
+    STU --> STUAPP -->|token học viên| API
+    TEA --> TEAAPP -->|token giáo viên| API
+    ADM --> ADMWEB
+    API --> CORE
+    ADMWEB --> CORE
+    CORE --> JOBS --> MAIL
+    JOBS -.-> PUSH
+    SCH -.->|"thông tin tuyển sinh, lịch thi,<br/>xác minh GV, hoàn thành khóa, kết quả"| ADM
+    ADM -.->|"báo cáo hoạt động GV<br/>(cần thỏa thuận dữ liệu, OPEN-7)"| SCH
+```
+
+**Ranh giới MVP:** có admin web, **app học viên**, **app giáo viên** và API `/v1` dùng chung cho hai app; lưu token thiết bị cho push (chỉ bật gửi khi app ra mắt). Một app hai vai trò hay hai app riêng: `OPEN-9`. **Ngoài MVP:** web cho học viên/giáo viên, webhook/DAT, nhập Excel hàng loạt, Zalo/SMS, ngân hàng, hoàn tiền/hóa đơn, tài khoản trường đối tác, nhiều trung tâm.
+
+---
+
+## 3. Hành trình tổng thể (end-to-end)
+
+Chuỗi giá trị: **lead → học viên → ghi danh → lịch học → học & tiến độ → học phí/công nợ → hoàn thành khóa → thi → kết quả → GPLX**.
+
+```mermaid
+flowchart TD
+    subgraph G["Khách / Admin"]
+        A1["Gửi liên hệ<br/>UC-GST-01 / UC-ADM-01"]
+    end
+    subgraph L["Lead — ST-LEAD"]
+        L1["Tư vấn, hẹn gặp, ghi chú<br/>UC-ADM-02"]
+        L2{"Kết quả?"}
+        L3["Thất bại<br/>(bắt buộc lý do)"]
+        L4["Đã chốt"]
+    end
+    subgraph H["Hồ sơ học viên — ST-STUDENT"]
+        H1["Chuyển lead → hồ sơ<br/>UC-ADM-03"]
+        H2["Bổ sung giấy tờ<br/>UC-ADM-04"]
+        H3["Tạo/duyệt & liên kết tài khoản<br/>UC-ADM-05"]
+        H4["Ghi danh khóa tại trường<br/>UC-ADM-08"]
+        H5["Lập học phí & đợt thu<br/>UC-ADM-10"]
+    end
+    subgraph D["Đào tạo"]
+        D1["GV khai ca<br/>UC-TEA-03"]
+        D2["HV đặt ca<br/>UC-STU-04"]
+        D3["GV xác nhận<br/>UC-TEA-04"]
+        D4["Học, điểm danh, tiến độ<br/>UC-TEA-05"]
+        D5["Trường xác nhận hoàn thành khóa<br/>UC-ADM-11"]
+    end
+    subgraph T["Thi & GPLX"]
+        T1["Ghi nhận đăng ký thi<br/>+ cảnh báo điều kiện<br/>UC-ADM-12"]
+        T2["Nhập kết quả từng phần"]
+        T3{"Đỗ tất cả phần?"}
+        T4["Thi lại phần trượt"]
+        T5["Theo dõi GPLX → giao bằng<br/>UC-ADM-13"]
+    end
+
+    A1 --> L1 --> L2
+    L2 -->|thất bại| L3
+    L2 -->|chốt| L4 --> H1 --> H2 --> H4
+    H1 --> H3
+    H4 --> H5
+    H4 --> D2
+    D1 --> D2 --> D3 --> D4
+    D4 -->|lặp theo định mức buổi| D2
+    D4 --> D5 --> T1 --> T2 --> T3
+    T3 -->|không| T4 --> T2
+    T3 -->|có| T5
+    H5 -. "công nợ: cảnh báo<br/>(có chặn hay không: OPEN-5)" .-> T1
+```
+
+---
+
+## 4. Sơ đồ use case tổng quan
+
+> Mermaid không có ký pháp use case UML; dùng `flowchart`: hình tròn đầu-cuối = tác nhân, hình chữ nhật bo = use case. Mũi tên nét đứt = tác nhân phụ (secondary).
+
+```mermaid
+flowchart LR
+    GUEST(["Khách"])
+    STU(["Học viên"])
+    TEA(["Giáo viên"])
+    ADM(["Admin"])
+    SYS(["Hệ thống"])
+
+    subgraph UCG["Khách"]
+        GST01("UC-GST-01 Gửi liên hệ / đăng ký tư vấn")
+        GST02("UC-GST-02 Xem trường, khóa, lịch thi công khai")
+    end
+    subgraph UCS["Học viên"]
+        STU01("UC-STU-01 Tự đăng ký + xác minh email")
+        STU02("UC-STU-02 Đăng nhập / đăng xuất")
+        STU03("UC-STU-03 Xem hồ sơ & tiến độ")
+        STU04("UC-STU-04 Xem ca trống & đặt ca")
+        STU05("UC-STU-05 Hủy lượt đặt")
+        STU06("UC-STU-06 Xem học phí & công nợ")
+        STU07("UC-STU-07 Xem lịch thi, kết quả, GPLX")
+        STU08("UC-STU-08 Xem thông báo")
+    end
+    subgraph UCT["Giáo viên"]
+        TEA01("UC-TEA-01 Tự đăng ký, chọn trường")
+        TEA02("UC-TEA-02 Đăng nhập app GV")
+        TEA03("UC-TEA-03 Tạo / sửa / xóa ca")
+        TEA04("UC-TEA-04 Xác nhận / từ chối lượt đặt")
+        TEA05("UC-TEA-05 Điểm danh & ghi tiến độ")
+        TEA06("UC-TEA-06 Xem lịch dạy")
+        TEA07("UC-TEA-07 Xem thông báo")
+    end
+    subgraph UCA["Admin"]
+        ADM01("UC-ADM-01 Tạo lead")
+        ADM02("UC-ADM-02 Xử lý & chăm sóc lead")
+        ADM03("UC-ADM-03 Chuyển lead → hồ sơ")
+        ADM04("UC-ADM-04 Quản lý hồ sơ & giấy tờ")
+        ADM05("UC-ADM-05 Tài khoản HV: tạo, đặt lại MK, duyệt, liên kết")
+        ADM06("UC-ADM-06 Duyệt / khóa giáo viên")
+        ADM07("UC-ADM-07 Danh mục trường đối tác")
+        ADM08("UC-ADM-08 Ghi danh khóa tại trường")
+        ADM09("UC-ADM-09 Chuyển trạng thái hồ sơ + ngoại lệ")
+        ADM10("UC-ADM-10 Học phí, thu, điều chỉnh, công nợ")
+        ADM11("UC-ADM-11 Nhập xác nhận hoàn thành khóa")
+        ADM12("UC-ADM-12 Kỳ thi, điều kiện, kết quả")
+        ADM13("UC-ADM-13 Theo dõi & giao GPLX")
+        ADM14("UC-ADM-14 Báo cáo hoạt động GV theo trường")
+        ADM15("UC-ADM-15 Quản lý tài khoản & vai trò admin")
+        ADM16("UC-ADM-16 Theo dõi lịch, điều chỉnh tiến độ")
+    end
+    subgraph UCY["Hệ thống"]
+        SYS01("UC-SYS-01 Chuẩn hóa SĐT & phát hiện trùng")
+        SYS02("UC-SYS-02 Ghi nhật ký bất biến")
+        SYS03("UC-SYS-03 Gửi thông báo sau commit")
+        SYS04("UC-SYS-04 Nhắc lịch học / thi")
+        SYS05("UC-SYS-05 Hủy lượt đặt khi ca đổi / xóa")
+        SYS06("UC-SYS-06 Tính công nợ")
+        SYS07("UC-SYS-07 Kiểm tra & chụp điều kiện")
+        SYS08("UC-SYS-08 Kiểm soát truy cập theo chủ sở hữu")
+        SYS09("UC-SYS-09 Token thiết bị & gửi push")
+    end
+
+    GUEST --- GST01 & GST02
+    STU --- STU01 & STU02 & STU03 & STU04 & STU05 & STU06 & STU07 & STU08
+    TEA --- TEA01 & TEA02 & TEA03 & TEA04 & TEA05 & TEA06 & TEA07
+    ADM --- ADM01 & ADM02 & ADM03 & ADM04 & ADM05 & ADM06 & ADM07 & ADM08
+    ADM --- ADM09 & ADM10 & ADM11 & ADM12 & ADM13 & ADM14 & ADM15 & ADM16
+    SYS --- SYS01 & SYS02 & SYS03 & SYS04 & SYS05 & SYS06 & SYS07 & SYS08 & SYS09
+
+    GST01 -.->|include| SYS01
+    ADM03 -.->|include| SYS01
+    TEA03 -.->|extend khi ca có lượt đặt| SYS05
+    SYS05 -.->|include| SYS03
+    SYS03 -.->|extend khi bật push| SYS09
+    STU04 -.->|include| SYS08
+    ADM12 -.->|include| SYS07
+    ADM10 -.->|include| SYS06
+```
+
+---
+
+## 5. Use case — Hệ thống (`ACT-SYSTEM`)
+
+Các use case hệ thống không do người bấm trực tiếp; chúng là **hành vi bắt buộc** đi kèm use case của người dùng.
+
+### UC-SYS-01 · Chuẩn hóa SĐT & phát hiện trùng — **[ĐÃ LÀM]** (lead, hồ sơ)
+
+- **Kích hoạt:** mỗi lần lưu `Lead` hoặc `Student` (hook `saving`); khi xem lead; khi chuyển lead → hồ sơ.
+- **Hành vi:** tính `phone_normalized = Lead::normalizePhone(phone)`. Danh sách lead hiển thị `duplicate_count` (số lead khác cùng `phone_normalized`). Màn hình chi tiết lead hiển thị tối đa 5 lead trùng.
+- **Quy tắc:** `BR-01`, `BR-05`.
+- **Chưa làm:** gộp lead trùng **[KẾ HOẠCH · Đợt 1]**; trùng theo email khi tiếp nhận lead (hiện chỉ trùng SĐT ở danh sách; email được kiểm tra khi chuyển hồ sơ).
+
+### UC-SYS-02 · Ghi nhật ký bất biến — **[ĐÃ LÀM]** cho lead, **[KẾ HOẠCH]** cho các thực thể khác
+
+- Lead: bảng `lead_activities` (`type ∈ created, note, status, assignment, appointment, contact, converted`), chỉ có `created_at`, không sửa/xóa.
+- Mở rộng (đợt 1–4): `status_history` của hồ sơ, `audit_events` cho liên kết tài khoản, đặt lại mật khẩu, điều chỉnh tiền, ngoại lệ dự thi, sửa tiến độ.
+- **Quy tắc:** `BR-02`. **Không** ghi mật khẩu hoặc dữ liệu nhạy cảm vào nhật ký (`BR-21`).
+
+### UC-SYS-03 · Gửi thông báo sau commit — **[KẾ HOẠCH · Đợt 2]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant UC as Use case nghiệp vụ
+    participant DB as CSDL (transaction)
+    participant Q as Queue
+    participant N as notifications (lưu trong hệ thống)
+    participant M as Email provider
+
+    UC->>DB: BEGIN, thay đổi dữ liệu, ghi nhật ký
+    UC->>DB: tạo bản ghi notification (chờ gửi)
+    DB-->>UC: COMMIT thành công
+    UC->>Q: dispatch job (afterCommit)
+    Q->>N: đánh dấu đã tạo, hiển thị qua API "thông báo của tôi"
+    Q->>M: gửi email (khóa chống trùng = notification_id)
+    alt gửi lỗi
+        M-->>Q: lỗi
+        Q->>Q: retry có giới hạn, không tạo bản ghi mới
+    end
+```
+
+- **Quy tắc:** `BR-13` (không gửi trước khi commit), `BR-14` (chống gửi trùng khi job chạy lại). Push: xem UC-SYS-09 (thiết kế sẵn, chỉ gửi khi app ra mắt).
+
+### UC-SYS-04 · Nhắc lịch học / thi — **[KẾ HOẠCH · Đợt 2]**
+
+- Scheduler chạy định kỳ theo **múi giờ `Asia/Ho_Chi_Minh`**, chọn lượt đặt `Xác nhận` / kỳ thi sắp diễn ra trong cửa sổ nhắc, tạo thông báo qua UC-SYS-03.
+- Mỗi (lượt đặt, mốc nhắc) chỉ gửi một lần (`BR-14`). Thời điểm nhắc cụ thể: chốt ở đợt 0.
+
+### UC-SYS-05 · Hủy lượt đặt khi ca bị sửa / xóa — **[KẾ HOẠCH · Đợt 2]**
+
+- Trong **cùng transaction** với việc sửa/xóa ca: mọi lượt đặt còn hiệu lực (`Chờ xác nhận`, `Xác nhận`) chuyển `GV hủy`, ghi lịch sử, tạo thông báo yêu cầu học viên đặt lại.
+- **Không** tự chuyển học viên sang giờ mới (`BR-11`). Lượt nào bị ảnh hưởng khi chỉ sửa nhỏ (ví dụ đổi ghi chú): `OPEN-4`.
+
+### UC-SYS-06 · Tính công nợ — **[KẾ HOẠCH · Đợt 3]**
+
+- `Công nợ = Σ số phải thu (học phí theo hồ sơ + phí phát sinh) − Σ khoản thu hợp lệ`.
+- Khoản thu đã bị điều chỉnh/đảo không bị xóa; tính bằng bút toán điều chỉnh (`BR-16`). Song song theo dõi **số phải trả trường** theo từng ghi danh (chỉ theo dõi).
+
+### UC-SYS-07 · Kiểm tra & chụp điều kiện — **[KẾ HOẠCH · Đợt 1 (hồ sơ), Đợt 4 (dự thi)]**
+
+```mermaid
+flowchart TD
+    S([Yêu cầu chuyển trạng thái / ghi nhận dự thi]) --> C{"Kiểm tra điều kiện<br/>giấy tờ đủ & còn hạn?<br/>còn nợ?<br/>trường đã xác nhận hoàn thành khóa?"}
+    C -->|đạt tất cả| OK[Thực hiện chuyển]
+    C -->|thiếu ≥ 1| W["Hiển thị CẢNH BÁO<br/>liệt kê từng điều kiện thiếu"]
+    W --> D{"Admin chọn duyệt ngoại lệ?"}
+    D -->|không| X([Hủy thao tác])
+    D -->|có| R{"Đã nhập lý do?"}
+    R -->|chưa| W
+    R -->|rồi| E["Ghi quyết định ngoại lệ:<br/>người, lý do, thời điểm, danh sách điều kiện thiếu"]
+    E --> OK
+    OK --> SNAP["Lưu ảnh chụp điều kiện tại thời điểm chốt<br/>(snapshot, không tính lại)"]
+    SNAP --> LOG["Ghi status_history / audit_events"]
+```
+
+- **Quy tắc:** `BR-15` — điều kiện là **cảnh báo**, không phải chặn cứng; áp dụng thống nhất toàn hệ thống. Ngoại lệ: có thể giới hạn theo vai trò admin (đợt 1).
+
+### UC-SYS-08 · Kiểm soát truy cập theo chủ sở hữu — **[KẾ HOẠCH · Đợt 1]**
+
+- Mọi API cá nhân lọc theo `student_id` của **tài khoản đã duyệt và đã liên kết**; tài khoản A không bao giờ đọc được dữ liệu hồ sơ B (trả 404, không lộ sự tồn tại).
+- Giáo viên chỉ thấy ca/lượt đặt/buổi học của chính mình. Token học viên không gọi được API giáo viên và ngược lại (`BR-25`).
+- API key ứng dụng (`VerifyApiKey`, hiện có) **không thay thế** xác thực người dùng (`BR-20`). Không bật cache dùng chung cho dữ liệu cá nhân.
+
+### UC-SYS-09 · Token thiết bị & gửi push — **[KẾ HOẠCH · Đợt 2: lưu token]**, **[KẾ HOẠCH · Đợt 5: bật gửi khi app ra mắt]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant APP as App học viên / App giáo viên
+    participant API as API /v1 (token)
+    participant DB as device_tokens
+    participant Q as Queue (UC-SYS-03)
+    participant P as Dịch vụ push (vd. FCM)
+
+    APP->>API: Sau đăng nhập: POST token thiết bị (nền tảng, phiên bản app)
+    API->>DB: Lưu / cập nhật token gắn với tài khoản
+    APP->>API: Đăng xuất: DELETE token
+    API->>DB: Xóa token của thiết bị
+    Q->>Q: Có thông báo mới (sau commit)
+    alt Cờ bật push đang TẮT (trước khi app ra mắt)
+        Q->>Q: Chỉ lưu thông báo trong hệ thống + email
+    else Cờ bật push đang BẬT
+        Q->>DB: Lấy token còn hiệu lực của người nhận
+        Q->>P: Gửi push (không chứa dữ liệu nhạy cảm)
+        alt Token không còn hợp lệ
+            P-->>Q: Lỗi token
+            Q->>DB: Xóa token
+        end
+    end
+```
+
+- **Kích hoạt:** đăng nhập/đăng xuất trên app (UC-STU-02, UC-TEA-02); mọi thông báo đi qua UC-SYS-03.
+- **Quy tắc:** `BR-14` (không gửi trùng), `BR-26` (chỉ gửi khi bật cờ, nội dung không nhạy cảm). Nhiều thiết bị trên một tài khoản: gửi tới tất cả token còn hiệu lực.
+- Dịch vụ push và tài khoản store: `OPEN-9`.
+
+---
+
+## 6. Use case — Admin (`ACT-ADMIN`)
+
+### UC-ADM-01 · Tạo lead — **[ĐÃ LÀM]**
+
+| Mục | Nội dung |
+| --- | --- |
+| Tiền điều kiện | Admin đăng nhập, `is_active = true`. |
+| Luồng chính | 1. Mở `admin.leads.create` (modal iframe). 2. Nhập tên, SĐT, email, nhu cầu hạng/khóa, địa chỉ (tỉnh → phường qua `admin.address.wards`), người phụ trách. 3. Lưu (`admin.leads.store`). 4. Hệ thống chuẩn hóa SĐT (UC-SYS-01), ghi `lead_activities.created` (kèm "Phân công cho …" nếu có). |
+| Hậu điều kiện | Lead trạng thái `Mới`. |
+| Quy tắc | `BR-01`, `BR-02`, `BR-22` (địa chỉ theo bộ dữ liệu 34 tỉnh). |
+
+### UC-ADM-02 · Xử lý & chăm sóc lead — **[ĐÃ LÀM]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Admin (tư vấn)
+    participant UI as Modal lead (iframe)
+    participant C as LeadController@update
+    participant DB as leads / lead_activities
+
+    A->>UI: Mở chi tiết lead (admin.leads.show)
+    UI->>DB: Đọc lead + 5 lead trùng SĐT + nhật ký
+    A->>UI: Đổi trạng thái / phân công / lịch hẹn / liên hệ
+    UI->>C: PUT admin.leads.update
+    C->>C: Validate: status ∈ LeadStatus<br/>appointment_at bắt buộc nếu "Hẹn gặp"<br/>lost_reason bắt buộc nếu "Thất bại"
+    alt Lead đã chuyển hồ sơ và đổi trạng thái
+        C-->>UI: Lỗi "Lead đã chuyển hồ sơ, không thể đổi trạng thái."
+    else Hợp lệ
+        C->>DB: BEGIN
+        C->>DB: cập nhật lead (lost_reason = null nếu không "Thất bại")
+        C->>DB: log contact / status / assignment / appointment (chỉ mục thay đổi)
+        C->>DB: COMMIT
+        C-->>UI: "Đã cập nhật lead."
+    end
+    A->>UI: Thêm ghi chú tiến trình
+    UI->>C: POST admin.leads.notes.store
+    C->>DB: log note (không sửa/xóa)
+```
+
+- **Chưa làm:** nhắc lịch hẹn, giao việc, phân quyền xem lead theo vai trò **[KẾ HOẠCH · Đợt 1]**.
+
+### UC-ADM-03 · Chuyển lead → hồ sơ học viên — **[ĐÃ LÀM]**
+
+```mermaid
+flowchart TD
+    S(["Admin bấm Chuyển hồ sơ"]) --> A{"lead.status = Đã chốt?"}
+    A -->|không| E1["Lỗi: Chỉ chuyển hồ sơ khi lead ở trạng thái Đã chốt."]
+    A -->|có| B{"Lead đã có hồ sơ?"}
+    B -->|có| E2["Lỗi: Lead đã được chuyển hồ sơ."]
+    B -->|không| C{"Có students trùng<br/>phone_normalized hoặc email?"}
+    C -->|có| E3["Lỗi: Đã có hồ sơ #id (tên) trùng SĐT hoặc email."]
+    C -->|không| T["BEGIN transaction"]
+    T --> D["Tạo students: sao chép tên, SĐT, email, địa chỉ,<br/>license_interest = course ?: interest,<br/>status = new, created_by_admin_id"]
+    D --> L["Ghi lead_activities.converted 'Tạo hồ sơ học viên #id'"]
+    L --> K["COMMIT"]
+    K --> OK(["Lead bị khóa trạng thái; lead KHÔNG bị xóa"])
+    D -.->|"vi phạm unique students.lead_id<br/>(bấm 2 lần đồng thời)"| E2
+```
+
+- **Quy tắc:** `BR-03`, `BR-04`, `BR-05`. Hồ sơ mới chỉ có thông tin liên hệ + trạng thái `Mới`.
+
+### UC-ADM-04 · Quản lý hồ sơ & giấy tờ — **[ĐÃ LÀM: danh sách]**, **[KẾ HOẠCH · Đợt 1: phần còn lại]**
+
+- Tạo hồ sơ trực tiếp (không qua lead) — vẫn kiểm tra trùng SĐT/email.
+- Danh mục giấy tờ: CCCD, ảnh, giấy khám sức khỏe (có hạn), GPLX hiện có (nếu nâng hạng). Mỗi giấy tờ: `Đủ` / `Thiếu` / `Hết hạn` (xem `ST-DOC`).
+- Tệp CCCD/ảnh lưu **vùng lưu trữ riêng tư**, không trong `public/` (`BR-23`). Dùng control `uploadfile`.
+
+### UC-ADM-05 · Tài khoản học viên — **[KẾ HOẠCH · Đợt 1]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Admin
+    actor H as Học viên
+    participant API as API /v1
+    participant SYS as Hệ thống
+    participant DB as student_accounts / students
+
+    rect rgba(127,127,127,0.08)
+    note over A,DB: Nhánh 1 — Admin tạo tài khoản cho hồ sơ có sẵn
+    A->>SYS: Tạo tài khoản cho hồ sơ #S (đặt mật khẩu)
+    SYS->>DB: account(status=Đã duyệt, student_id=S)
+    SYS->>DB: audit: người tạo, thời điểm (không lưu mật khẩu rõ)
+    A-->>H: Báo mật khẩu qua kênh riêng (OPEN-6)
+    end
+
+    rect rgba(127,127,127,0.08)
+    note over H,DB: Nhánh 2 — Học viên tự đăng ký (UC-STU-01) rồi admin duyệt
+    H->>API: POST đăng ký + xác minh email
+    API->>DB: account(status=Chờ duyệt, student_id=null)
+    A->>SYS: Mở danh sách tài khoản chờ duyệt
+    SYS->>DB: Gợi ý lead/hồ sơ trùng email/SĐT
+    alt Liên kết với hồ sơ có sẵn
+        A->>SYS: Liên kết account ↔ hồ sơ #S
+    else Chưa có hồ sơ
+        A->>SYS: Tạo hồ sơ mới rồi liên kết
+    end
+    SYS->>DB: account.status = Đã duyệt, audit "liên kết"
+    SYS-->>H: Thông báo tài khoản đã kích hoạt
+    end
+
+    rect rgba(127,127,127,0.08)
+    note over A,DB: Nhánh 3 — Đặt lại mật khẩu
+    A->>SYS: Đặt lại mật khẩu cho account
+    SYS->>DB: cập nhật hash, vô hiệu phiên/token cũ (theo chính sách)
+    SYS->>DB: audit: người thực hiện, thời điểm
+    end
+```
+
+- **Quy tắc:** `BR-06` (chưa duyệt/chưa liên kết → không xem tiến độ, không đặt lịch), `BR-07` (một tài khoản ↔ một hồ sơ, liên kết/gỡ có lịch sử), `BR-21`.
+- **Chưa chốt:** học viên không có email đăng nhập bằng gì (`OPEN-1`); cách giao mật khẩu (`OPEN-6`); không bắt đổi mật khẩu ở lần đăng nhập sau (đã chốt, cần đánh giá lại rủi ro trước phát hành).
+
+### UC-ADM-06 · Duyệt / khóa giáo viên — **[KẾ HOẠCH · Đợt 1]**
+
+```mermaid
+flowchart TD
+    S([GV tự đăng ký UC-TEA-01<br/>chọn trường, hạng dạy]) --> P["Tài khoản GV: Chờ duyệt"]
+    P --> V["Admin liên hệ TRƯỜNG ĐỐI TÁC xác minh:<br/>GV đang công tác tại trường? được dạy hạng nào?"]
+    V --> Q{"Trường xác nhận?"}
+    Q -->|không| R["Từ chối (ghi lý do)"]
+    Q -->|có| OK["Duyệt: GV hoạt động<br/>ghi hạng được dạy, người duyệt, thời điểm"]
+    OK --> U{"GV nghỉ / chuyển trường?"}
+    U -->|có| L["Khóa tài khoản"] --> C["Hủy ca tương lai theo UC-SYS-05<br/>(báo học viên đặt lại)"]
+```
+
+- Quy trình xác minh với trường cần thỏa thuận (`OPEN-7`). Giáo viên chuyển trường: khóa tài khoản cũ; đăng ký lại theo trường mới (cách gộp lịch sử chốt ở đợt 0).
+
+### UC-ADM-07 · Danh mục trường đối tác — **[ĐÃ LÀM một phần]**, **[KẾ HOẠCH · Đợt 1]**
+
+- Hiện có `exam_schools (code, name, province, address, phone)` + nhập dữ liệu (`ExamSchoolImportController`).
+- Bổ sung: hạng được đào tạo, đầu mối liên hệ, trạng thái hợp tác; tỉnh theo `BR-22`. **Một thực thể dùng chung cho đào tạo và thi** (`BR-08`).
+- Trước khi gắn đăng ký thi: đổi khóa ngoại `exam_schedules.exam_school_id` từ `cascadeOnDelete` sang chặn xóa (đợt 4).
+
+### UC-ADM-08 · Ghi danh khóa tại trường — **[KẾ HOẠCH · Đợt 1]**
+
+- Thuộc tính: trường, hạng, mã khóa của trường, ngày khai giảng/bế giảng, gói học AMI đã bán (định mức buổi), trạng thái (xem `ST-ENROLL`).
+- **Quy tắc:** `BR-09` — mỗi hồ sơ có nhiều ghi danh theo thời gian nhưng **tối đa một ghi danh hiệu lực cho mỗi hạng**. Chuyển trường = kết thúc ghi danh cũ + tạo ghi danh mới, giữ lịch sử.
+- Không nhầm "khóa học giới thiệu trên website" (`courses`, `course_packages`) với lớp đào tạo vận hành.
+
+### UC-ADM-09 · Chuyển trạng thái hồ sơ + ngoại lệ — **[KẾ HOẠCH · Đợt 1]**
+
+- Theo máy trạng thái `ST-STUDENT` (mục 9). Mỗi chuyển trạng thái chạy UC-SYS-07 và ghi `status_history`.
+
+### UC-ADM-10 · Học phí, thu tiền, điều chỉnh — **[KẾ HOẠCH · Đợt 3]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor K as Admin (kế toán)
+    participant SYS as Hệ thống
+    participant DB as fee_plans / installments / payments
+
+    K->>SYS: Lập học phí cho hồ sơ (theo ghi danh)
+    SYS->>DB: fee_plan: tổng phải thu
+    K->>SYS: Lập lịch đợt: cọc, đợt 1..n, hạn
+    SYS->>DB: installments
+    K->>SYS: Ghi nhận khoản thu (số tiền, phương thức, chứng từ, thời điểm)
+    SYS->>DB: payment(valid) + người nhập
+    SYS->>SYS: UC-SYS-06 tính lại công nợ
+    opt Phí phát sinh (thi lại, học thêm)
+        K->>SYS: Thêm khoản phải thu phát sinh + lý do
+    end
+    opt Nhập nhầm
+        K->>SYS: Tạo bút toán điều chỉnh (bắt buộc lý do)
+        SYS->>DB: payment gốc giữ nguyên, adjustment tham chiếu payment gốc
+        SYS->>DB: audit_events
+    end
+    K->>SYS: Ghi số phải trả trường theo ghi danh (chỉ theo dõi)
+```
+
+- **Ngoài MVP:** hóa đơn, hoàn tiền, đối soát ngân hàng, chi trả cho trường. **Chưa chốt:** công nợ có chặn đặt lịch/dự thi (`OPEN-5`); đỗ nhưng còn nợ (`OPEN-8`).
+
+### UC-ADM-11 · Nhập xác nhận hoàn thành khóa từ trường — **[KẾ HOẠCH · Đợt 4]**
+
+- Admin nhập/đối chiếu xác nhận hoàn thành khóa (kèm DAT, kiểm tra kết thúc khóa) **do trường cung cấp**.
+- **Quy tắc:** `BR-12` — đây là căn cứ xét dự thi; tiến độ giáo viên tự khai **không thay thế**.
+
+### UC-ADM-12 · Kỳ thi, điều kiện, kết quả — **[ĐÃ LÀM: lịch thi]**, **[KẾ HOẠCH · Đợt 4: phần còn lại]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Admin
+    participant SYS as Hệ thống
+    participant DB as exam_schedules / registrations / results
+    actor S as Trường đối tác (ngoài HT)
+
+    S-->>A: Thông báo lịch thi & danh sách HV trường đăng ký sát hạch
+    A->>SYS: Nhập/chọn kỳ thi (trường, ngày, hạng)
+    A->>SYS: Ghi nhận HV vào kỳ thi
+    SYS->>SYS: UC-SYS-07: kiểm tra hoàn thành khóa, giấy tờ, công nợ
+    alt Thiếu điều kiện
+        SYS-->>A: Cảnh báo chi tiết
+        A->>SYS: Duyệt ngoại lệ + lý do (hoặc hủy)
+    end
+    SYS->>DB: registration + snapshot điều kiện + quyết định ngoại lệ
+    S-->>A: Kết quả thi
+    loop Mỗi phần: lý thuyết, mô phỏng, sa hình, đường trường
+        A->>SYS: Nhập Đỗ / Trượt / Vắng cho lần thi
+    end
+    alt Còn phần trượt
+        SYS->>DB: Tạo nhu cầu thi lại CHỈ phần trượt + phí thi lại (UC-ADM-10)
+        note over SYS: Kiểm tra thời hạn bảo lưu kết quả theo quy định hiện hành
+    else Đỗ tất cả
+        SYS->>DB: Hồ sơ → Đỗ, mở theo dõi GPLX (UC-ADM-13)
+    end
+```
+
+### UC-ADM-13 · Theo dõi & giao GPLX — **[KẾ HOẠCH · Đợt 4]**
+
+- Mốc: `Đỗ → Chờ cấp → Trường đã nhận bằng → Đã giao học viên` (người giao, ngày, hình thức). Xem `ST-LICENSE`. Ai xác nhận đã giao: chốt ở đợt 0.
+
+### UC-ADM-14 · Báo cáo hoạt động giáo viên theo trường — **[KẾ HOẠCH · Đợt 3]** · **[CHƯA CHỐT: OPEN-7]**
+
+- Nội dung: ca đã mở, lượt đặt, buổi đã dạy, điểm danh — lọc theo trường. Admin xuất và gửi trường.
+- **Chỉ phát hành sau khi thỏa thuận dữ liệu với trường được xác nhận.**
+
+### UC-ADM-15 · Quản lý tài khoản & vai trò admin — **[ĐÃ LÀM: CRUD tài khoản]**, **[KẾ HOẠCH · Đợt 1: vai trò]**
+
+- Hiện có `admin.users.*` và `is_active` (middleware `EnsureAdminActive`). Thêm vai trò trước khi mở chức năng tài chính / ngoại lệ dự thi.
+
+### UC-ADM-16 · Theo dõi lịch & điều chỉnh tiến độ — **[KẾ HOẠCH · Đợt 2–3]**
+
+- Xem lịch tổng của mọi giáo viên; điều chỉnh tiến độ **bắt buộc lý do**, giữ lịch sử (`BR-02`).
+
+---
+
+## 7. Use case — Học viên (`ACT-STUDENT`) và Khách (`ACT-GUEST`)
+
+> Học viên dùng **app học viên**; mọi use case `UC-STU-*` là màn hình app gọi API `/v1` bằng token học viên. Khách dùng website hoặc app (chưa đăng nhập).
+
+### UC-GST-01 · Gửi liên hệ / đăng ký tư vấn — **[ĐÃ LÀM]**
+
+- `POST /v1/leads` (API key + throttle), `source ∈ {contact, modal, register}` → lead `Mới` (UC-SYS-01).
+
+### UC-GST-02 · Xem thông tin công khai — **[ĐÃ LÀM]**
+
+- `GET /v1/site`, `/license-classes`, `/courses`, `/exam-schedules`, bộ câu hỏi ôn thi… Dữ liệu công khai, cache `private;etag`.
+
+### UC-STU-01 · Tự đăng ký + xác minh email — **[KẾ HOẠCH · Đợt 1]** · **[CHƯA CHỐT: OPEN-1]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor H as Học viên (app)
+    participant API as API /v1 (công khai, giới hạn tốc độ)
+    participant DB as student_accounts
+    participant M as Email
+
+    H->>API: POST đăng ký (họ tên, email, SĐT, mật khẩu)
+    API->>API: Validate, rate limit
+    alt Email đã tồn tại
+        API-->>H: Lỗi trùng email (thông điệp không lộ dữ liệu người khác)
+    else Hợp lệ
+        API->>DB: account(status=Chưa xác minh)
+        API->>M: Gửi liên kết xác minh (có hạn)
+        API-->>H: 201 — kiểm tra email
+    end
+    H->>API: Mở liên kết xác minh
+    alt Token hết hạn / sai
+        API-->>H: Lỗi, cho phép gửi lại (rate limit)
+    else Hợp lệ
+        API->>DB: status = Chờ duyệt
+        API-->>H: Đã xác minh — chờ AMI duyệt (UC-ADM-05)
+    end
+```
+
+### UC-STU-02 · Đăng nhập / đăng xuất — **[KẾ HOẠCH · Đợt 1]**
+
+- Đăng nhập được khi đã xác minh email, kể cả `Chờ duyệt`; nhưng mọi API dữ liệu cá nhân trả lỗi "chưa được duyệt/liên kết" cho tới khi `Đã duyệt` (`BR-06`). Tài khoản bị khóa: từ chối đăng nhập, vô hiệu token.
+
+### UC-STU-03 · Xem hồ sơ & tiến độ — **[KẾ HOẠCH · Đợt 3–4]**
+
+- Chỉ đọc; chỉ dữ liệu của hồ sơ đã liên kết (UC-SYS-08). Tiến độ hiển thị rõ là **do giáo viên ghi nhận**, không phải dữ liệu DAT chính thức.
+
+### UC-STU-04 · Xem ca trống & đặt ca — **[KẾ HOẠCH · Đợt 2]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor H as Học viên
+    participant API as API /v1 (token)
+    participant DB as lesson_slots / bookings
+    participant N as UC-SYS-03
+
+    H->>API: GET ca còn chỗ
+    API->>API: Kiểm tra tài khoản Đã duyệt + liên kết (BR-06)
+    API->>DB: Ca CÔNG BỐ, tương lai, của GV thuộc TRƯỜNG đang ghi danh (BR-10)<br/>khớp hạng ghi danh, còn chỗ
+    API-->>H: Danh sách ca (giờ, địa điểm, loại buổi, GV, chỗ còn)
+    H->>API: POST đặt ca X (Idempotency-Key)
+    API->>DB: BEGIN, khóa dòng ca X (SELECT ... FOR UPDATE)
+    API->>API: Kiểm tra: còn chỗ? chưa đặt ca X? còn định mức buổi của gói? (OPEN-5: công nợ?)
+    alt Vi phạm
+        API->>DB: ROLLBACK
+        API-->>H: 409/422 kèm lý do
+    else Hợp lệ
+        API->>DB: booking(status=Chờ GV xác nhận), giảm chỗ còn (nếu giữ chỗ — OPEN-3)
+        API->>DB: COMMIT
+        API->>N: báo GV có lượt đặt mới
+        API-->>H: 201 booking
+    end
+```
+
+- **Quy tắc:** `BR-10`, `BR-17` (không vượt sức chứa, không đặt trùng; hai người tranh chỗ cuối → chỉ một thành công).
+- **Chưa chốt:** chọn tự do mọi GV của trường hay chỉ GV được phân công (`OPEN-2`); lượt chờ xác nhận có giữ chỗ và hết hạn sau bao lâu (`OPEN-3`).
+
+### UC-STU-05 · Hủy lượt đặt — **[KẾ HOẠCH · Đợt 2]**
+
+- Cho phép khi trước **hạn hủy của ca** (GV khai). Quá hạn: từ chối. Hủy sau khi GV đã xác nhận có được không: chốt ở đợt 0.
+- Kết quả: booking `HV hủy`, trả chỗ, báo GV.
+
+### UC-STU-06 · Xem học phí & công nợ — **[KẾ HOẠCH · Đợt 3]**
+
+- Phải thu, lịch đợt, các khoản đã thu, phí phát sinh, công nợ — chỉ của chính mình.
+
+### UC-STU-07 · Xem lịch thi, kết quả, GPLX — **[KẾ HOẠCH · Đợt 4]**
+
+### UC-STU-08 · Xem thông báo — **[KẾ HOẠCH · Đợt 2]**
+
+- Danh sách thông báo lưu trong hệ thống, đánh dấu đã đọc trên app. Push (khi app ra mắt): UC-SYS-09.
+
+---
+
+## 8. Use case — Giáo viên (`ACT-TEACHER`)
+
+> Giáo viên dùng **app giáo viên**; mọi use case `UC-TEA-*` là màn hình app gọi API `/v1` bằng token giáo viên. Không có giao diện web cho giáo viên.
+
+### UC-TEA-01 · Tự đăng ký, chọn trường — **[KẾ HOẠCH · Đợt 1]**
+
+- Trên app giáo viên: nhập thông tin, **chọn một trường đối tác**, hạng dạy → `Chờ duyệt` → UC-ADM-06. Trong lúc chờ duyệt, app chỉ hiện màn hình trạng thái hồ sơ.
+
+### UC-TEA-02 · Đăng nhập app giáo viên — **[KẾ HOẠCH · Đợt 1]**
+
+- Đăng nhập trên app, nhận token loại giáo viên (tách biệt phiên admin web và token học viên, `BR-25`); chỉ tài khoản `Hoạt động` dùng được chức năng. Tài khoản bị khóa: thu hồi mọi token, xóa token thiết bị.
+- Sau đăng nhập, app đăng ký token thiết bị (UC-SYS-09).
+
+### UC-TEA-03 · Tạo / sửa / xóa ca — **[KẾ HOẠCH · Đợt 2]**
+
+```mermaid
+flowchart TD
+    S([GV mở lịch của tôi]) --> A{"Thao tác?"}
+    A -->|Tạo| C1["Nhập: thời gian, địa điểm, loại buổi,<br/>sức chứa, hạn hủy"]
+    C1 --> C2{"Trùng giờ với ca khác<br/>CỦA CHÍNH GV trong AMI?"}
+    C2 -->|có| CE["Từ chối: trùng lịch"]
+    C2 -->|không| C3["Lưu → ca CÔNG BỐ NGAY (BR-11)"]
+    A -->|Sửa / Xóa| U1{"Ca có lượt đặt còn hiệu lực?"}
+    U1 -->|không| U2["Sửa / xóa ngay"]
+    U1 -->|có| U3{"Trong hạn chót được phép sửa?<br/>(OPEN-4)"}
+    U3 -->|không| UE["Từ chối / cần admin duyệt (OPEN-4)"]
+    U3 -->|có| U4["BEGIN: sửa/xóa ca<br/>+ UC-SYS-05 hủy mọi lượt liên quan<br/>+ ghi lịch sử"]
+    U4 --> U5["COMMIT → thông báo HV đặt lại"]
+```
+
+- AMI chỉ chặn trùng **trong dữ liệu của mình**; GV tự chịu trách nhiệm không trùng lịch ngoài hệ thống. Xe/sân tập là tài nguyên của trường (chưa quản lý tài nguyên trong MVP trừ khi đợt 0 chốt khác).
+
+### UC-TEA-04 · Xác nhận / từ chối lượt đặt — **[KẾ HOẠCH · Đợt 2]**
+
+- `Chờ GV xác nhận → Xác nhận` hoặc `→ GV hủy` (kèm lý do). Nếu không giữ chỗ khi chờ, xác nhận phải kiểm tra lại sức chứa trong transaction (`OPEN-3`).
+
+### UC-TEA-05 · Điểm danh & ghi tiến độ — **[KẾ HOẠCH · Đợt 3]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor T as Giáo viên
+    participant W as App GV (qua API)
+    participant DB as bookings / attendance_progress
+
+    T->>W: Mở buổi đã đến giờ (chỉ buổi mình phụ trách)
+    alt Buổi chưa diễn ra
+        W-->>T: Không cho ghi hoàn tất (BR-18)
+    else Đã diễn ra
+        T->>W: Có mặt / Vắng, giờ học, km, nhận xét
+        W->>DB: booking → Hoàn tất hoặc Vắng mặt
+        W->>DB: thêm bản ghi tiến độ (phiên bản mới, không ghi đè)
+    end
+    opt Sửa lại sau đó
+        T->>W: Chỉnh tiến độ
+        W->>DB: lưu phiên bản mới + người sửa + thời điểm
+    end
+```
+
+- Vắng mặt nhiều lần (khóa đặt lịch, phí): `OPEN-8`. Webhook DAT: ngoài MVP.
+
+### UC-TEA-06 · Xem lịch dạy — **[KẾ HOẠCH · Đợt 2]**
+
+- Lịch các ca của tôi kèm lượt đặt theo trạng thái (theo ngày/tuần trên app).
+
+### UC-TEA-07 · Xem thông báo — **[KẾ HOẠCH · Đợt 2]**
+
+- Danh sách thông báo của giáo viên (lượt đặt mới, học viên hủy, ca bị ảnh hưởng, tài khoản được duyệt/khóa), đánh dấu đã đọc. Push (khi app ra mắt): UC-SYS-09.
+
+---
+
+## 9. Máy trạng thái
+
+### ST-LEAD · Lead — **[ĐÃ LÀM]** (`App\Enums\LeadStatus`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> New : tạo lead (API / admin)
+    state "Mới (new)" as New
+    state "Đang tư vấn (consulting)" as Consulting
+    state "Hẹn gặp (appointment)" as Appointment
+    state "Đã chốt (won)" as Won
+    state "Thất bại (lost)" as Lost
+    state "Đã chuyển hồ sơ (khóa)" as Converted
+
+    New --> Consulting
+    Consulting --> Appointment : bắt buộc appointment_at
+    Appointment --> Consulting
+    Consulting --> Won
+    Appointment --> Won
+    New --> Lost : bắt buộc lost_reason
+    Consulting --> Lost : bắt buộc lost_reason
+    Appointment --> Lost : bắt buộc lost_reason
+    Lost --> Consulting : mở lại
+    Won --> Converted : UC-ADM-03
+    Converted --> [*]
+```
+
+> **Hiện trạng mã nguồn:** `LeadController@update` cho phép chuyển giữa **mọi** trạng thái (kể cả lùi) miễn chưa chuyển hồ sơ; biểu đồ trên là luồng nghiệp vụ chuẩn. `Converted` không phải giá trị enum mà là điều kiện `isConverted()` (có `students.lead_id`). Muốn ép đúng chiều chuyển → cần quyết định của người dùng.
+
+### ST-STUDENT · Hồ sơ học viên — **[ĐÃ LÀM: chỉ `new`]**, **[KẾ HOẠCH · Đợt 1]**
+
+```mermaid
+stateDiagram-v2
+    [*] --> New
+    state "Mới" as New
+    state "Chờ đủ giấy tờ" as WaitDocs
+    state "Đã ghi danh khóa" as Enrolled
+    state "Đang học" as Studying
+    state "Bảo lưu" as Paused
+    state "Hoàn thành khóa" as Completed
+    state "Chờ thi" as WaitExam
+    state "Đang thi" as Examining
+    state "Đỗ" as Passed
+    state "Chờ cấp bằng" as WaitLicense
+    state "Đã giao bằng" as Delivered
+    state "Hủy / Bỏ học" as Dropped
+
+    New --> WaitDocs
+    WaitDocs --> Enrolled : giấy tờ đủ (hoặc ngoại lệ)
+    Enrolled --> Studying
+    Studying --> Paused
+    Paused --> Studying
+    Studying --> Completed : trường xác nhận hoàn thành (BR-12)
+    Completed --> WaitExam
+    WaitExam --> Examining : trường đăng ký sát hạch
+    Examining --> Examining : trượt phần, thi lại
+    Examining --> Passed : đỗ tất cả phần
+    Passed --> WaitLicense
+    WaitLicense --> Delivered
+    Delivered --> [*]
+
+    New --> Dropped
+    WaitDocs --> Dropped
+    Enrolled --> Dropped
+    Studying --> Dropped
+    Paused --> Dropped
+    Dropped --> [*]
+
+    note right of Studying
+        Chuyển trường: kết thúc ghi danh cũ,
+        tạo ghi danh mới, hồ sơ giữ nguyên
+        (xem ST-ENROLL)
+    end note
+    note left of Dropped
+        Bắt buộc lý do + xử lý công nợ (OPEN-8)
+    end note
+```
+
+- Mọi mũi tên có điều kiện chặn (thiếu giấy tờ, còn nợ, chưa hoàn thành khóa) đều qua UC-SYS-07: **cảnh báo + ngoại lệ có lý do** (`BR-15`).
+
+### ST-ACCOUNT · Tài khoản học viên — **[KẾ HOẠCH · Đợt 1]**
+
+```mermaid
+stateDiagram-v2
+    state "Chưa xác minh email" as Unverified
+    state "Chờ duyệt" as Pending
+    state "Đã duyệt & liên kết" as Active
+    state "Bị khóa" as Locked
+    [*] --> Unverified : HV tự đăng ký
+    [*] --> Active : admin tạo cho hồ sơ có sẵn
+    Unverified --> Pending : xác minh email
+    Pending --> Active : admin duyệt + liên kết hồ sơ
+    Pending --> Locked : admin từ chối
+    Active --> Pending : admin gỡ liên kết (ghi lịch sử)
+    Active --> Locked : admin khóa
+    Locked --> Active : admin mở khóa
+```
+
+### ST-TEACHER · Tài khoản giáo viên — **[KẾ HOẠCH · Đợt 1]**
+
+```mermaid
+stateDiagram-v2
+    state "Chờ duyệt" as Pending
+    state "Hoạt động" as Active
+    state "Từ chối" as Rejected
+    state "Bị khóa (nghỉ / chuyển trường)" as Locked
+    [*] --> Pending : tự đăng ký, chọn trường
+    Pending --> Active : trường xác minh + admin duyệt
+    Pending --> Rejected : không xác minh được
+    Active --> Locked : nghỉ / chuyển trường → hủy ca tương lai
+    Locked --> Active : admin mở lại (cùng trường)
+```
+
+### ST-ENROLL · Ghi danh khóa — **[KẾ HOẠCH · Đợt 1]**
+
+```mermaid
+stateDiagram-v2
+    state "Hiệu lực" as Active
+    state "Bảo lưu" as Paused
+    state "Hoàn thành" as Done
+    state "Đã chuyển trường" as Transferred
+    state "Hủy" as Cancelled
+    [*] --> Active : ghi danh (≤1 hiệu lực / hạng, BR-09)
+    Active --> Paused
+    Paused --> Active
+    Active --> Done : trường xác nhận hoàn thành
+    Active --> Transferred : tạo ghi danh mới ở trường khác
+    Paused --> Transferred
+    Active --> Cancelled
+    Paused --> Cancelled
+```
+
+### ST-SLOT · Ca học — **[KẾ HOẠCH · Đợt 2]**
+
+```mermaid
+stateDiagram-v2
+    state "Công bố" as Published
+    state "Đầy chỗ" as Full
+    state "Đã diễn ra" as Past
+    state "Đã xóa / hủy" as Cancelled
+    [*] --> Published : GV lưu ca (công bố ngay)
+    Published --> Full : hết chỗ
+    Full --> Published : có lượt hủy
+    Published --> Past : qua giờ kết thúc
+    Full --> Past : qua giờ kết thúc
+    Published --> Cancelled : GV xóa → UC-SYS-05
+    Full --> Cancelled : GV xóa → UC-SYS-05
+```
+
+### ST-BOOKING · Lượt đặt — **[KẾ HOẠCH · Đợt 2]**
+
+```mermaid
+stateDiagram-v2
+    state "Chờ GV xác nhận" as Pending
+    state "Xác nhận" as Confirmed
+    state "HV hủy" as StudentCancelled
+    state "GV hủy" as TeacherCancelled
+    state "Hết hạn chờ" as Expired
+    state "Hoàn tất" as Completed
+    state "Vắng mặt" as NoShow
+    [*] --> Pending : HV đặt
+    Pending --> Confirmed : GV xác nhận
+    Pending --> TeacherCancelled : GV từ chối / ca đổi
+    Pending --> StudentCancelled : HV hủy (trước hạn hủy)
+    Pending --> Expired : quá hạn chờ (OPEN-3)
+    Confirmed --> StudentCancelled : HV hủy trước hạn (cần chốt ở đợt 0)
+    Confirmed --> TeacherCancelled : ca sửa / xóa
+    Confirmed --> Completed : GV điểm danh có mặt
+    Confirmed --> NoShow : GV điểm danh vắng
+    StudentCancelled --> [*]
+    TeacherCancelled --> [*]
+    Expired --> [*]
+    Completed --> [*]
+    NoShow --> [*]
+```
+
+### ST-DOC · Giấy tờ hồ sơ — **[KẾ HOẠCH · Đợt 1]**
+
+```mermaid
+stateDiagram-v2
+    state "Thiếu" as Missing
+    state "Đủ" as Valid
+    state "Hết hạn" as Expired
+    [*] --> Missing
+    Missing --> Valid : tải lên / admin xác nhận
+    Valid --> Expired : quá ngày hết hạn (vd. giấy khám sức khỏe)
+    Expired --> Valid : bổ sung bản mới
+```
+
+### ST-EXAM-PART · Phần thi trong một lần thi — **[KẾ HOẠCH · Đợt 4]**
+
+```mermaid
+stateDiagram-v2
+    state "Chờ thi" as Waiting
+    state "Đỗ" as Passed
+    state "Trượt" as Failed
+    state "Vắng" as Absent
+    state "Bảo lưu hết hạn" as Expired
+    [*] --> Waiting
+    Waiting --> Passed
+    Waiting --> Failed
+    Waiting --> Absent
+    Failed --> Waiting : đăng ký thi lại phần này + phí thi lại
+    Absent --> Waiting : đăng ký lại
+    Passed --> Expired : quá thời hạn bảo lưu theo quy định
+    Passed --> [*]
+```
+
+- Phần thi: lý thuyết, mô phỏng, sa hình, đường trường (tùy hạng). Kết quả lưu theo **từng phần × từng lần thi**.
+
+### ST-LICENSE · GPLX — **[KẾ HOẠCH · Đợt 4]**
+
+```mermaid
+stateDiagram-v2
+    state "Đỗ" as Passed
+    state "Chờ cấp" as Waiting
+    state "Trường đã nhận bằng" as AtSchool
+    state "Đã giao học viên" as Delivered
+    [*] --> Passed
+    Passed --> Waiting
+    Waiting --> AtSchool
+    AtSchool --> Delivered : ghi người giao, ngày, hình thức
+    Delivered --> [*]
+    note right of AtSchool
+        Đỗ nhưng còn nợ: có giữ bằng không? (OPEN-8)
+    end note
+```
+
+---
+
+## 10. Mô hình dữ liệu khái niệm
+
+> Tên thực thể là **khái niệm**. `[có]` = bảng đã tồn tại; còn lại là kế hoạch. Khảo sát migration trước khi tạo bảng.
+
+```mermaid
+erDiagram
+    ADMIN_USERS ||--o{ LEADS : "phụ trách [có]"
+    LEADS ||--o{ LEAD_ACTIVITIES : "nhật ký [có]"
+    LEADS |o--o| STUDENTS : "chuyển thành [có]"
+    STUDENTS ||--o{ STUDENT_DOCUMENTS : "giấy tờ"
+    STUDENTS |o--o| STUDENT_ACCOUNTS : "liên kết"
+    STUDENTS ||--o{ STATUS_HISTORY : "lịch sử trạng thái"
+    STUDENTS ||--o{ ENROLLMENTS : "ghi danh"
+    SCHOOLS ||--o{ ENROLLMENTS : "tại trường"
+    LICENSE_CLASSES ||--o{ ENROLLMENTS : "hạng [có]"
+    COURSE_PACKAGES ||--o{ ENROLLMENTS : "gói AMI bán [có]"
+    SCHOOLS ||--o{ TEACHERS : "giáo viên thuộc"
+    TEACHERS ||--o{ LESSON_SLOTS : "khai ca"
+    LESSON_SLOTS ||--o{ BOOKINGS : "lượt đặt"
+    STUDENTS ||--o{ BOOKINGS : "đặt"
+    BOOKINGS ||--o{ ATTENDANCE_PROGRESS : "điểm danh / tiến độ"
+    ENROLLMENTS ||--o| COURSE_COMPLETIONS : "trường xác nhận"
+    ENROLLMENTS ||--o| FEE_PLANS : "học phí"
+    FEE_PLANS ||--o{ INSTALLMENTS : "đợt"
+    FEE_PLANS ||--o{ PAYMENTS : "khoản thu / điều chỉnh"
+    ENROLLMENTS ||--o{ SCHOOL_PAYABLES : "phải trả trường"
+    SCHOOLS ||--o{ EXAM_SCHEDULES : "kỳ thi [có]"
+    EXAM_SCHEDULES ||--o{ EXAM_REGISTRATIONS : "dự thi"
+    ENROLLMENTS ||--o{ EXAM_REGISTRATIONS : "của ghi danh"
+    EXAM_REGISTRATIONS ||--o{ EXAM_RESULTS : "theo phần thi"
+    ENROLLMENTS ||--o| LICENSE_DELIVERIES : "GPLX"
+    STUDENTS ||--o{ NOTIFICATIONS : "nhận"
+    TEACHERS ||--o{ NOTIFICATIONS : "nhận"
+    STUDENT_ACCOUNTS ||--o{ DEVICE_TOKENS : "thiết bị"
+    TEACHERS ||--o{ DEVICE_TOKENS : "thiết bị"
+    ADMIN_USERS ||--o{ AUDIT_EVENTS : "thực hiện"
+
+    LEADS {
+        bigint id PK
+        string phone_normalized "index"
+        string email "index"
+        string status "LeadStatus"
+        bigint assigned_admin_id FK
+        datetime appointment_at
+        string lost_reason
+        string province_code
+        string ward_id
+    }
+    STUDENTS {
+        bigint id PK
+        bigint lead_id FK "unique, restrict"
+        string phone_normalized "index"
+        string email "index"
+        string status "ST-STUDENT"
+        bigint created_by_admin_id FK
+    }
+    BOOKINGS {
+        bigint id PK
+        bigint lesson_slot_id FK
+        bigint student_id FK
+        string status "ST-BOOKING"
+        string idempotency_key "unique"
+    }
+    EXAM_RESULTS {
+        bigint id PK
+        bigint exam_registration_id FK
+        string part "ly_thuyet|mo_phong|sa_hinh|duong_truong"
+        int attempt
+        string result "ST-EXAM-PART"
+    }
+```
+
+- `SCHOOLS` dự kiến là `exam_schools` được mở rộng (đổi khái niệm thành "trường đối tác").
+- Ràng buộc DB khuyến nghị: unique `(lesson_slot_id, student_id)` cho lượt còn hiệu lực; unique ghi danh hiệu lực theo `(student_id, license_class_id)`; khóa ngoại kỳ thi → trường: **restrict**.
+
+---
+
+## 11. Ma trận quyền (MVP)
+
+Ký hiệu: **C** tạo · **R** đọc · **U** sửa · **D** xóa · **A** duyệt/xác nhận · **own** chỉ của chính mình · — không có quyền.
+
+| Đối tượng | Khách | Học viên | Giáo viên | Admin tư vấn | Admin kế toán | Admin quản trị |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lead | C (API) | — | — | CRU (theo phân công: đợt 1) | R | CRU |
+| Hồ sơ học viên | — | R own | R (HV đã đặt ca mình) | CRU | R | CRU |
+| Giấy tờ | — | R own | — | CRU | R | CRU |
+| Tài khoản học viên | C (tự đăng ký) | R/U own | — | A, liên kết | — | CRUA, đặt lại MK |
+| Tài khoản giáo viên | — | — | C (tự đăng ký), R/U own | R | — | A, khóa |
+| Trường đối tác | R (công khai) | R | R | R | R | CRU |
+| Ghi danh | — | R own | — | CRU | R | CRU |
+| Ca học | — | R (trường mình) | CRUD own | R | — | R |
+| Lượt đặt | — | C, R own, hủy own | R, A, hủy (ca mình) | R | — | R |
+| Điểm danh/tiến độ | — | R own | CU (buổi mình) | R | — | RU (có lý do) |
+| Học phí/thu/công nợ | — | R own | — | R | CRU (điều chỉnh có lý do) | R |
+| Kỳ thi/kết quả | R (lịch công khai) | R own | — | R | — | CRU, A ngoại lệ |
+| GPLX | — | R own | — | R | — | CRU |
+| Báo cáo GV theo trường | — | — | — | — | — | R/xuất (OPEN-7) |
+| Tài khoản admin | — | — | — | — | — | CRU |
+
+> Phân vai admin là **đề xuất**; ma trận cuối cùng chốt ở đợt 0. Hiện mọi admin `is_active` có toàn quyền.
+
+---
+
+## 12. Quy tắc nghiệp vụ (BR)
+
+| ID | Quy tắc | Trạng thái |
+| --- | --- | --- |
+| BR-01 | SĐT luôn được chuẩn hóa (`phone_normalized`) khi lưu lead/hồ sơ; so trùng dùng giá trị chuẩn hóa. | ĐÃ LÀM |
+| BR-02 | Nhật ký (lead activities, lịch sử trạng thái, tiến độ, tiền, ngoại lệ) chỉ thêm, **không sửa/xóa**; ghi người thực hiện + thời điểm. | ĐÃ LÀM (lead) / KẾ HOẠCH |
+| BR-03 | Chỉ lead `Đã chốt` được chuyển hồ sơ; sau chuyển, trạng thái lead bị khóa; lead không bị xóa. | ĐÃ LÀM |
+| BR-04 | Một lead → tối đa một hồ sơ (`students.lead_id` unique); xóa lead đã có hồ sơ bị chặn (restrict). | ĐÃ LÀM |
+| BR-05 | Chặn chuyển hồ sơ khi đã có hồ sơ trùng SĐT chuẩn hóa hoặc email. | ĐÃ LÀM |
+| BR-06 | Tài khoản học viên chưa duyệt/chưa liên kết **không** xem tiến độ, không đặt lịch, không xem dữ liệu hồ sơ. | KẾ HOẠCH · Đ1 |
+| BR-07 | Một tài khoản chỉ liên kết một hồ sơ do admin xác nhận; liên kết/gỡ liên kết có lịch sử. | KẾ HOẠCH · Đ1 |
+| BR-08 | Trường đào tạo và nơi thi là **một thực thể**; giáo viên luôn thuộc một trường đối tác. | ĐÃ CHỐT |
+| BR-09 | Tối đa một ghi danh hiệu lực cho mỗi (hồ sơ, hạng). | KẾ HOẠCH · Đ1 |
+| BR-10 | Học viên chỉ thấy/đặt ca của GV thuộc trường đang ghi danh, trong định mức buổi của gói học. | KẾ HOẠCH · Đ2 |
+| BR-11 | Ca công bố ngay khi lưu. Sửa/xóa ca có lượt đặt → hủy các lượt liên quan, báo HV đặt lại; không tự chuyển giờ. | KẾ HOẠCH · Đ2 |
+| BR-12 | Điều kiện dự thi dựa trên **xác nhận hoàn thành khóa từ trường**, không dùng tiến độ GV tự khai. | KẾ HOẠCH · Đ4 |
+| BR-13 | Thông báo/email chỉ gửi **sau khi** transaction dữ liệu commit. | KẾ HOẠCH · Đ2 |
+| BR-14 | Job thông báo/nhắc lịch chạy lại không gửi trùng; múi giờ Việt Nam. | KẾ HOẠCH · Đ2 |
+| BR-15 | Điều kiện chuyển trạng thái/dự thi là **cảnh báo**; admin được ngoại lệ nếu ghi lý do, lưu người + thời điểm + điều kiện thiếu. | KẾ HOẠCH · Đ1/Đ4 |
+| BR-16 | Không sửa/xóa giao dịch gốc; nhập nhầm xử lý bằng bút toán điều chỉnh có lý do. Công nợ = phải thu − thu hợp lệ. | KẾ HOẠCH · Đ3 |
+| BR-17 | Không vượt sức chứa, không đặt trùng; tranh chấp chỗ cuối giải bằng transaction + khóa dòng + ràng buộc DB; thao tác ghi API hỗ trợ idempotency. | KẾ HOẠCH · Đ2 |
+| BR-18 | Buổi chưa diễn ra không được ghi hoàn tất; sửa tiến độ tạo phiên bản mới. | KẾ HOẠCH · Đ3 |
+| BR-19 | Kết quả thi lưu theo phần × lần thi; thi lại chỉ phần trượt, có phí và thời hạn bảo lưu. | KẾ HOẠCH · Đ4 |
+| BR-20 | API key ứng dụng không thay thế xác thực người dùng; không cache dùng chung dữ liệu cá nhân. | KẾ HOẠCH · Đ1 |
+| BR-21 | Không hiển thị lại mật khẩu, không ghi mật khẩu vào log/thông báo. | KẾ HOẠCH · Đ1 |
+| BR-22 | Mọi trường tỉnh/phường dùng bộ `assets/data` 34 tỉnh qua `VietnamAddress`; lưu `province_code`, `province`, `ward_id`, `ward_name`, `address_detail`; tên lấy từ bộ dữ liệu, không lấy từ request. | ĐÃ LÀM |
+| BR-23 | CCCD/ảnh lưu vùng riêng tư; truy cập theo quyền; có chính sách lưu giữ/xóa theo quy định bảo vệ dữ liệu cá nhân. | KẾ HOẠCH · Đ1 |
+| BR-24 | Chia sẻ dữ liệu HV/GV với trường (kể cả báo cáo) chỉ sau khi có thỏa thuận dữ liệu. | CHƯA CHỐT (OPEN-7) |
+| BR-25 | Học viên và giáo viên chỉ dùng app; app gọi API `/v1` bằng token tách theo loại tài khoản (học viên/giáo viên); token loại này không gọi được API của loại kia. | KẾ HOẠCH · Đ1 |
+| BR-26 | Trước khi app ra mắt chỉ lưu token thiết bị, không gửi push; gửi push khi cờ bật push được mở. Nội dung push không chứa dữ liệu nhạy cảm (số tiền, CCCD, kết quả chi tiết). | KẾ HOẠCH · Đ2/Đ5 |
+
+---
+
+## 13. Câu hỏi mở (không được tự quyết)
+
+| ID | Câu hỏi | Ảnh hưởng use case | Mức |
+| --- | --- | --- | --- |
+| OPEN-1 | Học viên không có email đăng nhập bằng gì (SĐT + OTP? tài khoản admin cấp)? Có xác minh email khi admin tạo tài khoản? | UC-STU-01/02, UC-ADM-05 | Chặn đợt 1 |
+| OPEN-2 | HV chọn tự do GV trong trường hay chỉ GV được phân công? | UC-STU-04 | Chặn đợt 2 |
+| OPEN-3 | Lượt chờ xác nhận có giữ chỗ? Hết hạn sau bao lâu? Xác nhận vượt sức chứa xử lý thế nào? | UC-STU-04, UC-TEA-04, ST-BOOKING | Chặn đợt 2 |
+| OPEN-4 | Hạn chót GV được sửa/xóa ca đã có người đặt? Cần admin duyệt? Sửa nhỏ có hủy lượt? | UC-TEA-03, UC-SYS-05 | Chặn đợt 2 |
+| OPEN-5 | Công nợ có chặn đặt lịch/dự thi? | UC-STU-04, UC-ADM-12, đường găng | Cao |
+| OPEN-6 | Admin đặt mật khẩu hay gửi liên kết đặt mật khẩu một lần? | UC-ADM-05 | Cao |
+| OPEN-7 | Thỏa thuận dữ liệu với trường; quy trình trường xác minh GV. | UC-ADM-06, UC-ADM-14 | Cao |
+| OPEN-8 | Vắng mặt nhiều lần; đỗ nhưng còn nợ; bảo lưu/bỏ học/chuyển trường và công nợ. | UC-TEA-05, ST-STUDENT, ST-LICENSE | Trung bình |
+| OPEN-9 | App: công nghệ (native/đa nền tảng), ai làm app, tài khoản App Store/Google Play, dịch vụ push, phiên bản tối thiểu, bắt cập nhật; một app hai vai trò hay hai app riêng. | UC-STU-*, UC-TEA-*, UC-SYS-09 | Chặn đợt 1 |
+
+Các mục khác cần xác nhận ở đợt 0: HV tự hủy sau khi GV đã xác nhận; định mức/loại buổi và cách tính DAT; điều kiện dự thi theo hạng/trường; chứng từ thu; ai xác nhận giao GPLX; mốc giờ nhắc lịch; nhà cung cấp email.
+
+---
+
+## 14. Truy vết: use case → đợt → hiện trạng mã nguồn
+
+| Use case | Đợt | Mã nguồn hiện có (10/12/2026) |
+| --- | --- | --- |
+| UC-GST-01 | — | `routes/api.php` `POST /v1/leads` → `Api\LeadController@store` |
+| UC-GST-02 | — | `routes/api.php` (site, license-classes, courses, question-sets, exam-schedules) |
+| UC-ADM-01, 02, 03 | Đã làm | `routes/admin-operations.php` `admin.leads.*`; `Admin\LeadController`; `App\Enums\LeadStatus`; `App\Models\{Lead, LeadActivity, Student}`; `tests/Feature/LeadPipelineTest.php` |
+| UC-ADM-04 | 1 | `admin.students.index` → `Admin\StudentController@index` (chỉ danh sách) |
+| UC-ADM-07 | 1, 4 | `App\Models\ExamSchool`, `ExamSchoolImportController`, migration `create_exam_schools_table` |
+| UC-ADM-12 (lịch thi) | 4 | `App\Models\ExamSchedule` (`license_classes` JSON, FK cascade — cần đổi) |
+| UC-ADM-15 | 1 | `routes/admin-auth.php` `admin.users.*`, `EnsureAdminActive` |
+| BR-22 | Đã làm | `App\Support\VietnamAddress`, `App\Models\Concerns\HasAddress`, `admin.partials.address-fields`, `admin.address.wards` |
+| Còn lại (UC-SYS-03..09, UC-ADM-05/06/08..14/16, UC-STU-*, UC-TEA-*) | 1–4 | Chưa có |
+
+---
+
+## 15. Lịch sử thay đổi
+
+| Ngày | Nội dung |
+| --- | --- |
+| 10/12/2026 | Tạo tài liệu từ kế hoạch 09/12/2026 và đối chiếu mã nguồn (lead pipeline, hồ sơ tối thiểu, địa chỉ 34 tỉnh). |
+| 10/12/2026 | Đổi kênh: học viên và giáo viên dùng app (MVP xây cả hai), bỏ web giáo viên. Thêm UC-SYS-09 (token thiết bị & push), UC-TEA-07, BR-25, BR-26, OPEN-9. |
+</script><!-- /md-source -->
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Hằng số ---------- */
+  const ID_SRC = '\\b(UC-(?:SYS|ADM|STU|TEA|GST)-\\d{2}|ST-(?:[A-Z]+-)*[A-Z]+|BR-\\d{2}|OPEN-\\d+|ACT-[A-Z]+(?:-[A-Z]+)*)\\b';
+  const idRe = (flags) => new RegExp(ID_SRC, flags);
+  const ACTOR_PREFIX = { 'ACT-GUEST': 'UC-GST', 'ACT-STUDENT': 'UC-STU', 'ACT-TEACHER': 'UC-TEA', 'ACT-ADMIN': 'UC-ADM', 'ACT-SYSTEM': 'UC-SYS' };
+  const ACTOR_INITIALS = { 'ACT-GUEST': 'KH', 'ACT-STUDENT': 'HV', 'ACT-TEACHER': 'GV', 'ACT-ADMIN': 'AD', 'ACT-ADMIN-ROLES': 'VT', 'ACT-SCHOOL': 'TR', 'ACT-SYSTEM': 'HT' };
+  /** Tác nhân phụ nhận diện qua nội dung (không có use case riêng). */
+  const ACTOR_HINT = {
+    'ACT-SCHOOL': /trường đối tác|với trường|từ trường|cho trường|trường xác nhận|actor \w+ as Trường/i,
+    'ACT-ADMIN-ROLES': /vai trò admin|vai trò\b/i,
+  };
+  const PARTICIPANT_ACTOR = [[/actor \w+ as Admin/i, 'ACT-ADMIN'], [/actor \w+ as Học viên/i, 'ACT-STUDENT'], [/actor \w+ as Giáo viên/i, 'ACT-TEACHER'], [/actor \w+ as Trường/i, 'ACT-SCHOOL']];
+  const STATUS_LABEL = { done: 'Đã làm', partial: 'Một phần', plan: 'Kế hoạch', open: 'Chưa chốt' };
+  const PAGE_GROUPS = [
+    ['Tổng quan', [0, 2, 3, 4]],
+    ['Dữ liệu, quyền & quy tắc', [10, 11, 12, 13, 14, 15]],
+  ];
+
+  /* ---------- Phân tích Markdown ---------- */
+  const SRC = document.getElementById('md-source').textContent.replace(/^\n/, '');
+  const items = {};        // id -> item
+  const order = [];        // thứ tự UC/ST để chuyển trang
+  const pages = {};        // 'S4' -> item
+  let preface = '';
+
+  function stripMd(s) { return s.replace(/\*\*/g, '').replace(/`/g, '').trim(); }
+
+  function statusOf(s) {
+    const done = /ĐÃ LÀM/.test(s), plan = /KẾ HOẠCH/.test(s), open = /CHƯA CHỐT/.test(s);
+    if (open) { return 'open'; }
+    if (done && plan) { return 'partial'; }
+    if (done) { return 'done'; }
+    return plan ? 'plan' : '';
+  }
+
+  (function parse() {
+    const lines = SRC.split(/\r?\n/);
+    let inCode = false, top = null, sub = null;
+    const pre = [];
+    const tops = [];
+    for (const line of lines) {
+      if (/^```/.test(line)) { inCode = !inCode; }
+      if (!inCode && /^## /.test(line)) { top = { title: line.slice(3).trim(), body: [], subs: [] }; tops.push(top); sub = null; continue; }
+      if (!inCode && /^### /.test(line) && top) { sub = { title: line.slice(4).trim(), body: [] }; top.subs.push(sub); continue; }
+      (sub ? sub.body : top ? top.body : pre).push(line);
+    }
+    preface = pre.join('\n');
+
+    for (const t of tops) {
+      const num = parseInt(t.title, 10);
+      const key = 'S' + num;
+      const page = { id: key, kind: 'page', num, title: t.title.replace(/^\d+\.\s*/, ''), md: t.body.join('\n') };
+      for (const s of t.subs) {
+        const m = s.title.match(/^((?:UC-[A-Z]+-\d+)|(?:ST-[A-Z-]+?))\s*·\s*(.+)$/);
+        if (!m) { page.md += '\n### ' + s.title + '\n' + s.body.join('\n'); continue; }
+        const id = m[1];
+        const rest = m[2];
+        const cut = rest.indexOf(' — ');
+        const title = stripMd(cut >= 0 ? rest.slice(0, cut) : rest);
+        const statusRaw = cut >= 0 ? rest.slice(cut + 3) : '';
+        const it = { id, kind: id.startsWith('UC-') ? 'uc' : 'st', title, statusRaw: stripMd(statusRaw), status: statusOf(statusRaw), md: s.body.join('\n'), page: key };
+        if (it.kind === 'uc') {
+          const pref = id.slice(0, 6);
+          it.actor = Object.keys(ACTOR_PREFIX).find((a) => ACTOR_PREFIX[a] === pref);
+        }
+        items[id] = it;
+        order.push(id);
+      }
+      pages[key] = page;
+      items[key] = page;
+
+      // Bảng BR / OPEN
+      for (const line of t.body) {
+        const r = line.match(/^\|\s*((?:BR|OPEN)-\d+)\s*\|(.+)\|\s*$/);
+        if (r) {
+          const cells = r[2].split('|').map((c) => stripMd(c));
+          items[r[1]] = { id: r[1], kind: r[1].startsWith('BR') ? 'br' : 'open', title: cells[0], extra: cells.slice(1).join(' · '), page: key };
+        }
+      }
+      // Bảng tác nhân
+      if (num === 1) {
+        for (const line of t.body) {
+          const r = line.match(/^\|\s*`(ACT-[A-Z*-]+)`\s*\|(.+)\|\s*$/);
+          if (!r) { continue; }
+          const cells = r[2].split('|').map((c) => c.trim());
+          const id = r[1].includes('*') ? 'ACT-ADMIN-ROLES' : r[1];
+          const short = stripMd(cells[0]).split(':')[0].replace(/\s*\(.*?\)/g, '').trim();
+          items[id] = { id, kind: 'actor', title: short, fullName: cells[0], channel: cells[1], auth: cells[2], desc: cells[3], page: key };
+        }
+      }
+    }
+
+    // Quan hệ tham chiếu
+    for (const id of order) {
+      const it = items[id];
+      it.refs = [...new Set((it.md.match(idRe('g')) || []).filter((x) => x !== id && items[x]))];
+    }
+    for (const id of order) {
+      items[id].callers = order.filter((o) => o !== id && items[o].refs.includes(id));
+    }
+  })();
+
+  const actors = Object.values(items).filter((i) => i.kind === 'actor');
+
+  function ucsOf(actorId) { return order.filter((id) => items[id].actor === actorId); }
+
+  function secondaryUcs(actorId) {
+    const own = new Set(ucsOf(actorId));
+    const hint = ACTOR_HINT[actorId];
+    return order.filter((id) => {
+      const it = items[id];
+      if (it.kind !== 'uc' || own.has(id)) { return false; }
+      if (hint && hint.test(it.md + ' ' + it.title)) { return true; }
+      return it.refs.some((r) => own.has(r));
+    });
+  }
+
+  function participantsOf(it) {
+    const set = new Set();
+    for (const [re, a] of PARTICIPANT_ACTOR) { if (re.test(it.md) && a !== it.actor) { set.add(a); } }
+    if (ACTOR_HINT['ACT-SCHOOL'].test(it.md) && it.actor !== 'ACT-SCHOOL') { set.add('ACT-SCHOOL'); }
+    return [...set].filter((a) => items[a]);
+  }
+
+  /* ---------- Giao diện sáng/tối ---------- */
+  let themePref = 'auto';
+  try { themePref = localStorage.getItem('ami-flow-theme') || 'auto'; } catch (e) { /* bỏ qua */ }
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark() { return themePref === 'dark' || (themePref === 'auto' && mq.matches); }
+  function applyTheme() {
+    if (themePref === 'auto') { delete document.documentElement.dataset.theme; } else { document.documentElement.dataset.theme = themePref; }
+    document.getElementById('themeBtn').textContent = { auto: 'Tự động', light: 'Sáng', dark: 'Tối' }[themePref];
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', fontFamily: 'system-ui, "Segoe UI", Roboto, sans-serif', flowchart: { htmlLabels: true, useMaxWidth: true }, sequence: { useMaxWidth: true } });
+  }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    themePref = { auto: 'light', light: 'dark', dark: 'auto' }[themePref];
+    try { localStorage.setItem('ami-flow-theme', themePref); } catch (e) { /* bỏ qua */ }
+    applyTheme(); route();
+  });
+  mq.addEventListener('change', () => { if (themePref === 'auto') { applyTheme(); route(); } });
+
+  /* ---------- Markdown → DOM ---------- */
+  let pendingDiagrams = [];
+  marked.use({
+    gfm: true,
+    renderer: {
+      code(a, b) {
+        const text = typeof a === 'object' ? a.text : a;
+        const lang = (typeof a === 'object' ? a.lang : b) || '';
+        if (lang.trim() !== 'mermaid') { return false; }
+        pendingDiagrams.push(text);
+        return '<div class="diagram" data-d="' + (pendingDiagrams.length - 1) + '"></div>';
+      },
+    },
+  });
+
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') { e.className = v; } else if (k === 'text') { e.textContent = v; } else if (k.startsWith('on')) { e.addEventListener(k.slice(2), v); } else { e.setAttribute(k, v); }
+    }
+    for (const k of kids) { if (k != null) { e.append(k); } }
+    return e;
+  }
+
+  function tipOf(id) {
+    const it = items[id];
+    if (!it) { return id; }
+    return it.extra ? it.title + ' — ' + it.extra : it.title;
+  }
+
+  function chip(id) {
+    const it = items[id];
+    const k = !it ? '' : it.kind === 'open' ? 'k-open' : it.kind === 'br' ? 'k-br' : it.kind === 'st' ? 'k-st' : it.kind === 'actor' ? 'k-actor' : '';
+    return el('a', { class: 'chip ' + k, href: '#' + id, title: tipOf(id), text: id });
+  }
+
+  function linkify(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p || p.closest('pre, a, .diagram, svg')) { return NodeFilter.FILTER_REJECT; }
+        return idRe('').test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) { nodes.push(walker.currentNode); }
+    for (const n of nodes) {
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      const text = n.nodeValue;
+      for (const m of text.matchAll(idRe('g'))) {
+        if (!items[m[1]]) { continue; }
+        frag.append(text.slice(last, m.index), chip(m[1]));
+        last = m.index + m[0].length;
+      }
+      frag.append(text.slice(last));
+      // `UC-ADM-03` trong code: thay luôn thẻ code nếu chỉ chứa mã
+      const p = n.parentElement;
+      if (p.tagName === 'CODE' && p.childNodes.length === 1 && items[text.trim()]) { p.replaceWith(chip(text.trim())); } else { n.replaceWith(frag); }
+    }
+  }
+
+  function renderMd(md) {
+    pendingDiagrams = [];
+    const div = el('div', { class: 'md' });
+    div.innerHTML = marked.parse(md);
+    const diagrams = pendingDiagrams;
+    div.querySelectorAll('table').forEach((t) => { const w = el('div', { class: 'table-wrap' }); t.replaceWith(w); w.append(t); });
+    div.querySelectorAll('.diagram[data-d]').forEach((d) => fillDiagram(d, diagrams[+d.dataset.d]));
+    linkify(div);
+    return div;
+  }
+
+  /* ---------- Biểu đồ ---------- */
+  let renderSeq = 0;
+  let queue = Promise.resolve();
+  let uid = 0;
+
+  function fillDiagram(box, src, title) {
+    box.classList.add('diagram');
+    box.innerHTML = '';
+    const target = el('div', { class: 'mmd' }, el('div', { class: 'loading', text: 'Đang vẽ biểu đồ…' }));
+    const tools = el('div', { class: 'dtools' }, el('button', { type: 'button', text: '⤢ Phóng to', onclick: () => openZoom(target, title || diagramKind(src)) }));
+    box.append(el('div', { class: 'dtitle', text: title || diagramKind(src) }), tools, target);
+    const seq = renderSeq;
+    queue = queue.then(async () => {
+      if (seq !== renderSeq) { return; }
+      try {
+        const { svg } = await mermaid.render('mmd' + (++uid), src);
+        if (seq !== renderSeq) { return; }
+        target.innerHTML = svg;
+        makeClickable(target);
+      } catch (e) {
+        target.innerHTML = '';
+        target.append(el('div', { class: 'err', text: 'Không vẽ được biểu đồ: ' + (e && e.message ? e.message : e) }));
+        document.querySelectorAll('[id^="dmmd"]').forEach((n) => n.remove());
+      }
+    });
+    return box;
+  }
+
+  function diagramKind(src) {
+    const first = src.trim().split(/\s|\n/)[0];
+    return { flowchart: 'Lưu đồ / use case', sequenceDiagram: 'Biểu đồ tuần tự', 'stateDiagram-v2': 'Máy trạng thái', erDiagram: 'Mô hình dữ liệu' }[first] || first;
+  }
+
+  function makeClickable(root) {
+    root.querySelectorAll('g.node, g.statediagram-state, g.cluster').forEach((g) => {
+      // Thay <br> bằng khoảng trắng để "UC-TEA-03<br/>Tạo ca" không dính thành "UC-TEA-03Tạo ca"
+      const label = (g.querySelector('.nodeLabel, .label') || g).cloneNode(true);
+      label.querySelectorAll('br').forEach((br) => br.replaceWith(' '));
+      label.querySelectorAll('tspan').forEach((t) => t.append(' '));
+      const txt = label.textContent || '';
+      const m = txt.match(idRe(''));
+      if (!m || !items[m[1]]) { return; }
+      g.classList.add('clickable');
+      g.setAttribute('role', 'link');
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      t.textContent = 'Mở ' + m[1] + ': ' + tipOf(m[1]);
+      g.prepend(t);
+      g.addEventListener('click', (ev) => { ev.stopPropagation(); closeZoom(); go(m[1]); });
+    });
+  }
+
+  /* Nhãn nút trong sơ đồ tự sinh */
+  function wrap(s, n) {
+    const words = s.split(/\s+/);
+    const out = [];
+    let line = '';
+    for (const w of words) {
+      if ((line + ' ' + w).trim().length > n && line) { out.push(line); line = w; } else { line = (line + ' ' + w).trim(); }
+    }
+    if (line) { out.push(line); }
+    return out.slice(0, 3).map(esc).join('<br/>') + (out.length > 3 ? '…' : '');
+  }
+  function esc(s) { return s.replace(/"/g, '#quot;').replace(/</g, '#lt;').replace(/>/g, '#gt;'); }
+  function nid(id) { return 'n_' + id.replace(/[^A-Za-z0-9]/g, '_'); }
+  function node(id, extraClass) {
+    const it = items[id];
+    const label = '"' + esc(id) + (it && it.title ? '<br/>' + wrap(stripMd(it.title), 26) : '') + '"';
+    const shape = !it ? '(' + label + ')'
+      : it.kind === 'actor' ? '([' + label + '])'
+      : it.kind === 'st' ? '[[' + label + ']]'
+      : it.kind === 'open' ? '{{' + label + '}}'
+      : '(' + label + ')';
+    const cls = extraClass || (it && it.kind === 'actor' ? 'actor' : it && it.kind === 'st' ? 'st' : it && it.kind === 'open' ? 'open' : (it && it.status) || 'plan');
+    return nid(id) + shape + ':::' + cls;
+  }
+  function classDefs() {
+    const d = isDark();
+    const c = d ? {
+      done: 'fill:#16301f,stroke:#5fd39a,color:#d6f5e4', partial: 'fill:#16263a,stroke:#7db6f0,color:#dbeafe', plan: 'fill:#33290f,stroke:#f0c060,color:#fbecc4',
+      open: 'fill:#3a1714,stroke:#ff8a80,color:#ffd9d5', actor: 'fill:#7aa2ff,stroke:#7aa2ff,color:#0d1220', st: 'fill:#242a34,stroke:#9aa3b2,color:#e6e9ef',
+    } : {
+      done: 'fill:#e3f4ea,stroke:#1f7a4d,color:#14432b', partial: 'fill:#e3eefa,stroke:#2563a8,color:#163a63', plan: 'fill:#fbf1dc,stroke:#8a5a00,color:#4d3300',
+      open: 'fill:#fde8e6,stroke:#b42318,color:#6e140d', actor: 'fill:#2457c5,stroke:#2457c5,color:#ffffff', st: 'fill:#eef0f4,stroke:#5d6678,color:#1d2330',
+    };
+    return Object.entries(c).map(([k, v]) => '    classDef ' + k + ' ' + v).join('\n');
+  }
+
+  function contextDiagram(it) {
+    const L = ['flowchart LR', classDefs()];
+    const self = nid(it.id);
+    L.push('    ' + node(it.id));
+    L.push('    style ' + self + ' stroke-width:3px');
+    if (it.actor) { L.push('    ' + node(it.actor) + ' ==>|"thực hiện"| ' + self); }
+    for (const a of participantsOf(it)) { L.push('    ' + node(a) + ' -.-|"tham gia"| ' + self); }
+    const refs = it.refs.filter((r) => ['uc', 'st', 'open'].includes(items[r].kind)).slice(0, 14);
+    const callers = (it.callers || []).filter((c) => !refs.includes(c)).slice(0, 12);
+    for (const c of callers) { L.push('    ' + node(c) + ' -.->|"nhắc tới"| ' + self); }
+    for (const r of refs) { L.push('    ' + self + ' -.->|"liên quan"| ' + node(r)); }
+    return L.join('\n');
+  }
+
+  function actorDiagram(a) {
+    const L = ['%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 70}}}%%', 'flowchart LR', classDefs()];
+    const self = nid(a.id);
+    L.push('    ' + node(a.id));
+    // Use case tham gia ở bên trái, use case thực hiện ở bên phải → sơ đồ thấp hơn một nửa
+    for (const id of secondaryUcs(a.id).slice(0, 16)) { L.push('    ' + node(id) + ' -.->|"tham gia"| ' + self); }
+    for (const id of ucsOf(a.id)) { L.push('    ' + self + ' --> ' + node(id)); }
+    return L.join('\n');
+  }
+
+  /* ---------- Phóng to ---------- */
+  const zoom = document.getElementById('zoom');
+  const stage = document.getElementById('zoomStage');
+  let zScale = 1, zBase = 800;
+  function openZoom(target, title) {
+    const svg = target.querySelector('svg');
+    if (!svg) { return; }
+    const clone = svg.cloneNode(true);
+    clone.removeAttribute('style');
+    clone.removeAttribute('width');
+    // CSS của Mermaid gắn theo id của svg: đổi id và sửa lại CSS để bản sao giữ màu
+    const oldId = svg.id, newId = 'zoom-' + oldId;
+    clone.id = newId;
+    clone.querySelectorAll('style').forEach((s) => { s.textContent = s.textContent.split('#' + oldId).join('#' + newId); });
+    stage.innerHTML = '';
+    stage.append(clone);
+    makeClickable(stage);
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    zBase = vb && vb.width ? vb.width : svg.getBoundingClientRect().width;
+    document.getElementById('zoomTitle').textContent = title || 'Biểu đồ';
+    zoom.classList.add('on');
+    fitZoom();
+  }
+  function setZoom(s) {
+    zScale = Math.max(0.2, Math.min(4, s));
+    const svg = stage.querySelector('svg');
+    if (svg) { svg.style.width = Math.round(zBase * zScale) + 'px'; }
+    document.getElementById('zoomPct').textContent = Math.round(zScale * 100) + '%';
+  }
+  function fitZoom() { setZoom(Math.min(2, (stage.clientWidth - 32) / zBase)); }
+  function closeZoom() { zoom.classList.remove('on'); stage.innerHTML = ''; }
+  zoom.addEventListener('click', (e) => {
+    const z = e.target.dataset && e.target.dataset.z;
+    if (z === '+') { setZoom(zScale * 1.25); } else if (z === '-') { setZoom(zScale / 1.25); } else if (z === 'fit') { fitZoom(); } else if (z === 'close' || e.target === zoom) { closeZoom(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeZoom(); } });
+
+  /* ---------- Thanh điều hướng ---------- */
+  const nav = document.getElementById('nav');
+  const navButtons = [];
+
+  function navBtn(id, text, status, extraId) {
+    const b = el('button', { class: 'nav-btn', type: 'button', 'data-id': id, onclick: () => go(id) },
+      status ? el('i', { class: 'dot ' + status, title: STATUS_LABEL[status] || '' }) : null,
+      el('span', {}, extraId ? el('span', { class: 'id', text: extraId }) : null, el('span', { class: 't', text })));
+    navButtons.push(b);
+    return b;
+  }
+
+  function buildNav() {
+    const g1 = el('details', { class: 'group', open: '' }, el('summary', { text: 'Tác nhân' }));
+    const grid = el('div', { class: 'actor-grid' });
+    for (const a of actors) {
+      const b = el('button', { class: 'actor-btn', type: 'button', 'data-id': a.id, title: a.id, onclick: () => go(a.id) },
+        el('span', { class: 'avatar', text: ACTOR_INITIALS[a.id] || a.title[0] }), el('span', { text: a.title }));
+      navButtons.push(b);
+      grid.append(b);
+    }
+    g1.append(grid);
+    nav.append(g1);
+
+    const [g0name, g0pages] = PAGE_GROUPS[0];
+    const g0 = el('details', { class: 'group', open: '' }, el('summary', { text: g0name }));
+    for (const n of g0pages) { if (pages['S' + n]) { g0.append(navBtn('S' + n, pages['S' + n].title)); } }
+    nav.append(g0);
+
+    const g2 = el('details', { class: 'group', open: '' }, el('summary', { text: 'Use case' }));
+    for (const a of actors) {
+      const list = ucsOf(a.id);
+      if (!list.length) { continue; }
+      g2.append(el('div', { class: 'sub' }, el('span', { class: 'avatar', style: 'width:18px;height:18px;font-size:8px', text: ACTOR_INITIALS[a.id] }), a.title + ' (' + list.length + ')'));
+      for (const id of list) { g2.append(navBtn(id, items[id].title, items[id].status, id)); }
+    }
+    nav.append(g2);
+
+    const g3 = el('details', { class: 'group', open: '' }, el('summary', { text: 'Máy trạng thái' }));
+    for (const id of order.filter((i) => items[i].kind === 'st')) { g3.append(navBtn(id, items[id].title, items[id].status, id)); }
+    nav.append(g3);
+
+    const [g4name, g4pages] = PAGE_GROUPS[1];
+    const g4 = el('details', { class: 'group', open: '' }, el('summary', { text: g4name }));
+    for (const n of g4pages) { if (pages['S' + n]) { g4.append(navBtn('S' + n, pages['S' + n].title)); } }
+    nav.append(g4);
+  }
+
+  function fold(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
+  document.getElementById('search').addEventListener('input', (e) => {
+    const q = fold(e.target.value.trim());
+    for (const b of navButtons) {
+      const it = items[b.dataset.id];
+      const hay = fold(b.textContent + ' ' + (it && it.md ? it.md : '') + ' ' + (it && it.desc ? it.desc : ''));
+      b.classList.toggle('hidden', q !== '' && !hay.includes(q));
+    }
+    nav.querySelectorAll('.sub').forEach((s) => {
+      let n = s.nextElementSibling, any = false;
+      while (n && n.classList.contains('nav-btn')) { if (!n.classList.contains('hidden')) { any = true; } n = n.nextElementSibling; }
+      s.classList.toggle('hidden', !any);
+    });
+  });
+
+  const aside = document.getElementById('aside');
+  const navToggle = document.getElementById('navToggle');
+  navToggle.addEventListener('click', () => { const o = aside.classList.toggle('open'); navToggle.setAttribute('aria-expanded', String(o)); });
+  document.getElementById('homeBtn').addEventListener('click', () => go('home'));
+
+  /* ---------- Các màn hình ---------- */
+  const view = document.getElementById('view');
+
+  function badge(status, raw) {
+    const f = document.createDocumentFragment();
+    if (status) { f.append(el('span', { class: 'badge ' + status }, el('i', { class: 'dot ' + status }), STATUS_LABEL[status])); }
+    if (raw) { f.append(el('span', { class: 'badge raw', text: raw })); }
+    return f;
+  }
+
+  function ucCard(id) {
+    const it = items[id];
+    return el('button', { class: 'uc-card', type: 'button', onclick: () => go(id) },
+      el('span', { class: 'id' }, el('i', { class: 'dot ' + (it.status || 'plan') }), id + ' · ' + (STATUS_LABEL[it.status] || '')),
+      el('b', { text: it.title }));
+  }
+
+  function card(title, hint, ...kids) {
+    return el('section', { class: 'card' }, title ? el('h2', { text: title }) : null, hint ? el('p', { class: 'hint', text: hint }) : null, ...kids);
+  }
+
+  function renderHome() {
+    const head = renderMd(preface);
+    view.append(head);
+    view.append(card('Chọn tác nhân', 'Bấm vào một tác nhân để xem các use case và sơ đồ của tác nhân đó.',
+      el('div', { class: 'home-actors' }, ...actors.map((a) => el('button', { class: 'home-actor', type: 'button', onclick: () => go(a.id) },
+        el('span', { class: 'avatar lg', text: ACTOR_INITIALS[a.id] || '?' }),
+        el('span', {}, el('b', { text: a.title }), el('small', { text: (ucsOf(a.id).length ? ucsOf(a.id).length + ' use case · ' : '') + stripMd(a.desc).slice(0, 90) })))))));
+    const counts = {};
+    order.filter((i) => items[i].kind === 'uc').forEach((i) => { counts[items[i].status] = (counts[items[i].status] || 0) + 1; });
+    view.append(card('Tiến độ use case', null, el('div', { class: 'badges' }, ...Object.keys(STATUS_LABEL).filter((s) => counts[s]).map((s) => el('span', { class: 'badge ' + s }, el('i', { class: 'dot ' + s }), STATUS_LABEL[s] + ': ' + counts[s])))));
+    if (pages.S4) {
+      view.append(card(pages.S4.title, 'Mỗi nút trong sơ đồ đều bấm được để mở use case tương ứng.', renderMd(pages.S4.md)));
+    }
+  }
+
+  function renderActor(a) {
+    view.append(el('div', { class: 'crumb' }, el('button', { type: 'button', text: 'Tổng quan', onclick: () => go('home') }), '›', 'Tác nhân'));
+    view.append(el('h1', {}, el('span', { class: 'id', text: a.id }), a.title));
+    const info = renderMd('| Kênh | Xác thực | Mô tả |\n| --- | --- | --- |\n| ' + a.channel + ' | ' + a.auth + ' | ' + a.desc + ' |');
+    view.append(card(null, null, renderMd(a.fullName), info));
+    const own = ucsOf(a.id);
+    const sec = secondaryUcs(a.id);
+    if (own.length || sec.length) {
+      view.append(card('Sơ đồ use case của tác nhân', 'Nét liền: use case do tác nhân thực hiện · Nét đứt: use case tác nhân tham gia. Bấm vào nút để mở use case.',
+        fillDiagram(el('div'), actorDiagram(a), 'Use case · ' + a.title)));
+    }
+    if (own.length) { view.append(card('Use case thực hiện (' + own.length + ')', null, el('div', { class: 'uc-grid' }, ...own.map(ucCard)))); }
+    if (sec.length) { view.append(card('Use case tham gia (' + sec.length + ')', null, el('div', { class: 'uc-grid' }, ...sec.map(ucCard)))); }
+    if (!own.length && !sec.length) { view.append(card(null, 'Tác nhân này chưa gắn use case riêng.')); }
+  }
+
+  function renderItem(it) {
+    const crumb = el('div', { class: 'crumb' }, el('button', { type: 'button', text: 'Tổng quan', onclick: () => go('home') }), '›');
+    if (it.actor) { crumb.append(el('button', { type: 'button', text: items[it.actor].title, onclick: () => go(it.actor) })); } else { crumb.append(it.kind === 'st' ? 'Máy trạng thái' : ''); }
+    view.append(crumb);
+    view.append(el('h1', {}, el('span', { class: 'id', text: it.id }), it.title));
+    view.append(el('div', { class: 'badges' }, badge(it.status, it.statusRaw)));
+
+    view.append(card('Sơ đồ ngữ cảnh', 'Nét đậm: tác nhân chính · Nét đứt vào: nơi nhắc tới mục này · Nét đứt ra: use case / trạng thái / câu hỏi liên quan. Bấm vào nút để chuyển.',
+      fillDiagram(el('div'), contextDiagram(it), 'Ngữ cảnh · ' + it.id)));
+
+    const brs = it.refs.filter((r) => items[r].kind === 'br');
+    const opens = it.refs.filter((r) => items[r].kind === 'open');
+    if (brs.length || opens.length) {
+      const c = card('Quy tắc & câu hỏi mở liên quan', null);
+      if (brs.length) { c.append(el('div', { class: 'chips' }, ...brs.map(chip))); }
+      if (opens.length) { c.append(el('p', { class: 'hint', style: 'margin-top:10px', text: 'Câu hỏi chưa chốt — không được tự quyết khi triển khai:' }), el('div', { class: 'chips' }, ...opens.map(chip))); }
+      view.append(c);
+    }
+
+    const body = renderMd(it.md);
+    view.append(card('Đặc tả chi tiết', null, body));
+
+    const list = order.filter((i) => items[i].kind === it.kind);
+    const idx = list.indexOf(it.id);
+    const pager = el('div', { class: 'pager' });
+    const prev = list[idx - 1], next = list[idx + 1];
+    pager.append(prev ? el('button', { type: 'button', onclick: () => go(prev) }, el('small', { text: '← ' + prev }), items[prev].title) : el('span'));
+    pager.append(next ? el('button', { type: 'button', style: 'text-align:right', onclick: () => go(next) }, el('small', { text: next + ' →' }), items[next].title) : el('span'));
+    view.append(pager);
+  }
+
+  function renderPage(p, highlight) {
+    view.append(el('div', { class: 'crumb' }, el('button', { type: 'button', text: 'Tổng quan', onclick: () => go('home') }), '›', 'Mục ' + p.num));
+    view.append(el('h1', { text: p.title }));
+    const body = renderMd(p.md);
+    view.append(card(null, null, body));
+    if (p.num === 1) {
+      view.append(card('Mở tác nhân', null, el('div', { class: 'chips' }, ...actors.map((a) => chip(a.id)))));
+    }
+    if (highlight) {
+      for (const tr of body.querySelectorAll('tr')) {
+        const first = tr.querySelector('td');
+        if (first && first.textContent.trim() === highlight) {
+          tr.classList.add('hl');
+          requestAnimationFrame(() => tr.scrollIntoView({ block: 'center' }));
+          break;
+        }
+      }
+    }
+  }
+
+  /* ---------- Định tuyến ---------- */
+  function go(id) {
+    if (location.hash.slice(1) === id) { route(); } else { location.hash = id; }
+  }
+
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1)) || 'home';
+    renderSeq++;
+    queue = Promise.resolve();
+    view.innerHTML = '';
+    const it = items[id];
+    if (!it || id === 'home') { renderHome(); } else if (it.kind === 'actor') { renderActor(it); } else if (it.kind === 'page') { renderPage(it); } else if (it.kind === 'br' || it.kind === 'open') { renderPage(pages[it.page], id); } else { renderItem(it); }
+
+    const activeId = it && (it.kind === 'br' || it.kind === 'open') ? it.page : id;
+    for (const b of navButtons) { b.classList.toggle('active', b.dataset.id === activeId); }
+    const act = navButtons.find((b) => b.dataset.id === activeId);
+    if (act && window.innerWidth > 860) { act.scrollIntoView({ block: 'nearest' }); }
+    document.title = (it && id !== 'home' ? (it.kind === 'page' ? it.title : id + ' · ' + it.title) + ' — ' : '') + 'Luồng nghiệp vụ AMI';
+    if (!(it && (it.kind === 'br' || it.kind === 'open'))) { window.scrollTo(0, 0); }
+    aside.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  // Liên kết nội bộ dạng "#14-truy-vết-…" trong Markdown → trang mục tương ứng
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) { return; }
+    const h = decodeURIComponent(a.getAttribute('href').slice(1));
+    if (items[h] || h === 'home') { return; }
+    const m = h.match(/^(\d+)-/);
+    if (m && pages['S' + m[1]]) { e.preventDefault(); go('S' + m[1]); }
+  });
+
+  window.addEventListener('hashchange', route);
+
+  if (!SRC.trim()) {
+    view.innerHTML = '<div class="card"><h2>Chưa có nội dung</h2><p>Chạy <code>node scripts/build-flow-viewer.mjs</code> để nhúng file Markdown vào trang này.</p></div>';
+    return;
+  }
+  applyTheme();
+  buildNav();
+  route();
+})();
+</script>
+</body>
+</html>

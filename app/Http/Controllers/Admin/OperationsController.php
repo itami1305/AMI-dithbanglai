@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Lead;
 use App\Models\Question;
 use App\Models\QuestionSet;
 use Illuminate\Http\RedirectResponse;
@@ -68,15 +67,5 @@ class OperationsController extends Controller
         });
 
         return redirect()->route('admin.questions.edit', $question)->with('status', 'Đã lưu câu hỏi.');
-    }
-
-    public function leads(Request $request): View
-    {
-        $leads = Lead::query()->when($request->filled('q'), function ($query) use ($request) {
-            $term = trim((string) $request->query('q'));
-            $query->where(fn ($query) => $query->where('name', 'like', '%'.$term.'%')->orWhere('phone', 'like', '%'.$term.'%'));
-        })->latest()->paginate(30)->withQueryString();
-
-        return view('admin.operations.leads', compact('leads'));
     }
 }

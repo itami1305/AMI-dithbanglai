@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Lead;
+use App\Models\Student;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class StudentController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $term = trim((string) $request->query('q', ''));
+        $students = Student::query()->with(['creator:id,name'])
+            ->when($term !== '', function (Builder $query) use ($term): void {
+                $digits = Lead::normalizePhone($term);
+                $query->where(function (Builder $query) use ($term, $digits): void {
+                    $query->where('name', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.$term.'%');
+                    if (strlen($digits) >= 3) {
+                        $query->orWhere('phone_normalized', 'like', '%'.$digits.'%');
+                    }
+                });
+            })
+            ->latest()->paginate(20)->withQueryString();
+
+        return view('admin.students.index', compact('students', 'term'));
+    }
+}

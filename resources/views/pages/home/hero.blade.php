@@ -1,32 +1,29 @@
-<div class="relative bg-red-gradient-hero text-white overflow-hidden">
-    <div class="absolute inset-0 opacity-15 pointer-events-none overflow-hidden">
-        <x-icon name="triangle-exclamation" class="text-8xl absolute top-10 left-1/2 -rotate-12" />
-        <x-icon name="ban" class="text-7xl absolute top-6 right-1/3" />
-        <x-icon name="traffic-light" class="text-9xl absolute bottom-10 left-1/3" />
-    </div>
+<div class="ami-container pt-3 md:pt-0">
+    <section class="ami-banner md:min-h-[340px]" aria-labelledby="home-hero-title">
+        <div class="ami-banner__mark hidden md:block" aria-hidden="true">{{ str_repeat('AMI ', 160) }}</div>
+        <div class="ami-banner__stripe" aria-hidden="true"></div>
+        <div class="ami-banner__photo">
+            <img src="{{ asset('images/hero-640.webp') }}"
+                 srcset="{{ asset('images/hero-640.webp') }} 640w, {{ asset('images/hero-1120.webp') }} 1120w"
+                 sizes="(min-width: 768px) 540px, 100vw" width="1120" height="625" fetchpriority="high"
+                 alt="Học thực hành lái xe ô tô cùng AMI">
+        </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-28 md:py-24 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div class="lg:col-span-7 space-y-6">
-                <div class="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase">
-                    <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>
-                    <span>Chuẩn chương trình sát hạch mới nhất</span>
-                </div>
-                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">Người bạn đồng hành <br/> An tâm cầm lái.</h1>
-                <div class="flex flex-wrap gap-3 pt-2">
-                    <a href="#home-schools" class="bg-white text-red-700 font-bold px-7 py-3.5 rounded-full shadow-lg hover:bg-gray-100 transition transform hover:-translate-y-0.5">Xem các trường gần bạn</a>
-                    <a href="{{ route('quiz.show') }}" class="border-2 border-white/80 text-white font-bold px-7 py-3.5 rounded-full hover:bg-white/15 transition">Thi thử</a>
-                </div>
-            </div>
-
-            <div class="lg:col-span-5 relative">
-                <div class="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 bg-gray-900">
-                    <img src="{{ asset('images/hero-640.webp') }}"
-                         srcset="{{ asset('images/hero-640.webp') }} 640w, {{ asset('images/hero-1120.webp') }} 1120w"
-                         sizes="(min-width: 1024px) 500px, 100vw" width="1120" height="625" fetchpriority="high"
-                         alt="Học thực hành lái xe ô tô" class="w-full h-auto object-cover opacity-90">
-                </div>
+        <div class="relative z-10 px-5 py-7 md:px-8 md:py-8 lg:px-10 lg:py-10 md:w-[58%]">
+            <p class="flex items-baseline gap-3 font-black leading-none">
+                <span class="text-5xl lg:text-7xl">+600</span>
+                <span class="text-lg lg:text-3xl uppercase">câu hỏi<br><span class="text-sm lg:text-base font-bold normal-case">( Bộ đề sát hạch mới nhất )</span></span>
+            </p>
+            <h1 id="home-hero-title" class="mt-4 text-2xl md:text-3xl lg:text-[40px] font-black uppercase leading-tight">An tâm cầm lái<br>cùng AMI</h1>
+            <ul class="ami-banner__lines mt-4 space-y-1.5 text-sm lg:text-lg">
+                <li>Học phí trọn gói, minh bạch</li>
+                <li>Tự chọn lịch học cả Thứ 7 &amp; CN</li>
+                <li>Thi thử online, chấm điểm tự động</li>
+            </ul>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="{{ route('courses.index') }}" class="ami-btn-dark">Đăng ký học</a>
+                <a href="{{ route('quiz.show') }}" class="inline-block rounded-lg border-2 border-white px-5 py-2 font-bold hover:bg-white/15">Thi thử ngay</a>
             </div>
         </div>
-    </div>
+    </section>
 </div>

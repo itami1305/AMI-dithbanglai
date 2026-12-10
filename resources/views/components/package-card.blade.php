@@ -8,14 +8,10 @@
         <span class="package-card__unit">/ khóa</span>
     </p>
     <a href="{{ route('contact') }}" data-open-modal="register-modal" data-package="Gói {{ $package['name'] }}" class="package-card__button">Đăng ký tư vấn</a>
-    <h3 class="package-card__section">{{ $package['label'] }}</h3>
-    <ul class="package-card__list">
-        @foreach ($package['benefits'] as $benefit)<li>{{ $first ? '✓' : '+' }} {{ $benefit }}</li>@endforeach
-    </ul>
-    @isset($package['extra_benefits'])
-        <h3 class="package-card__section">{{ $package['extra_label'] }}</h3>
+    @foreach ($package['benefit_groups'] as $group)
+        @if ($group['label'] !== '')<h3 class="package-card__section">{{ $group['label'] }}</h3>@endif
         <ul class="package-card__list">
-            @foreach ($package['extra_benefits'] as $benefit)<li>+ {{ $benefit }}</li>@endforeach
+            @foreach ($group['items'] as $benefit)<li>{{ $first && $loop->parent->first ? '✓' : '+' }} {{ $benefit }}</li>@endforeach
         </ul>
-    @endisset
+    @endforeach
 </article>

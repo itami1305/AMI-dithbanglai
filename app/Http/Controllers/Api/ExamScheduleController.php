@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\ExamSchedule;
+use App\Support\VietnamAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,8 +22,12 @@ class ExamScheduleController extends ApiController
                 'province.*' => 'Tham số province không hợp lệ.',
             ]);
 
+            if (isset($input['province'])) {
+                $input['province'] = VietnamAddress::provinceName(VietnamAddress::provinceCodeFromName($input['province'])) ?? $input['province'];
+            }
+
             // Lịch thi ít bản ghi nên lọc trong bộ nhớ, đồng thời dựng danh sách bộ lọc.
-            $all = ExamSchedule::with('school')->orderBy('date')->get()->sortBy(fn (ExamSchedule $item) => [$item->date->format('Y-m-d'), $item->school->province])->values();
+            $all = ExamSchedule::query()->whereHas('school', fn ($query) => $query->active())->with('school')->orderBy('date')->get()->sortBy(fn (ExamSchedule $item) => [$item->date->format('Y-m-d'), $item->school->province])->values();
 
             $items = $all
                 ->when(isset($input['license_class']), fn ($c) => $c->filter(fn ($i) => in_array($input['license_class'], $i->license_classes, true)))
@@ -35,7 +40,7 @@ class ExamScheduleController extends ApiController
                     'date' => $item->date->format('Y-m-d'),
                     'province' => $item->school->province,
                     'center' => $item->school->name,
-                    'address' => $item->school->address,
+                    'address' => $item->school->addressLine(),
                     'license_classes' => $item->license_classes,
                 ]),
                 'meta' => ['filters' => [

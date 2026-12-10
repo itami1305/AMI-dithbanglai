@@ -3,7 +3,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "docs:flow": "node scripts/build-flow-viewer.mjs"
     },
     "devDependencies": {
         "@fontsource/be-vietnam-pro": "^5",

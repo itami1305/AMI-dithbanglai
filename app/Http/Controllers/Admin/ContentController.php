@@ -8,6 +8,7 @@ use App\Models\CoursePackage;
 use App\Models\ExamSchool;
 use App\Models\LicenseClass;
 use App\Models\SiteSetting;
+use App\Support\VietnamAddress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -17,6 +18,9 @@ use Illuminate\View\View;
 
 class ContentController extends Controller
 {
+    /** Số nhóm quyền lợi tối đa của một gói học. */
+    public const MAX_BENEFIT_GROUPS = 5;
+
     private function definition(string $section): array
     {
         abort_unless(array_key_exists($section, config('admin', [])), 404);
@@ -63,10 +67,31 @@ class ContentController extends Controller
     {
         abort_unless($package->course_id === $course->id, 404);
 
-        $data = $request->validate([
+        $input = $request->only(['amount', 'description']);
+        $input['benefit_groups'] = collect($request->input('benefit_groups', []))
+            ->filter(fn ($group) => is_array($group))
+            ->map(fn (array $group) => [
+                'label' => is_string($group['label'] ?? null) ? trim($group['label']) : $group['label'] ?? null,
+                'items' => is_string($group['items'] ?? null)
+                    ? array_values(array_filter(array_map('trim', preg_split('/\R/u', $group['items'])), fn (string $line) => $line !== ''))
+                    : $group['items'] ?? null,
+            ])->values()->all();
+
+        $data = Validator::make($input, [
             'amount' => 'required|integer|min:0|max:4294967295',
             'description' => 'required|string|max:500',
-        ]);
+            'benefit_groups' => 'required|array|min:1|max:'.self::MAX_BENEFIT_GROUPS,
+            'benefit_groups.*.label' => 'required|string|max:120',
+            'benefit_groups.*.items' => 'required|array|min:1|max:30',
+            'benefit_groups.*.items.*' => 'required|string|max:255',
+        ], [], [
+            'amount' => 'giá',
+            'description' => 'mô tả',
+            'benefit_groups' => 'nhóm quyền lợi',
+            'benefit_groups.*.label' => 'tiêu đề nhóm quyền lợi',
+            'benefit_groups.*.items' => 'danh sách quyền lợi',
+            'benefit_groups.*.items.*' => 'quyền lợi',
+        ])->validate();
         $package->update($data);
 
         return redirect()->route('admin.content.index', 'courses')->with('status', 'Đã lưu gói học.');
@@ -123,7 +148,13 @@ class ContentController extends Controller
         if ($record && isset($definition['key'])) {
             unset($rules[$definition['key']]);
         }
+        if (isset($definition['address'])) {
+            $rules += VietnamAddress::rules($definition['address']['required'] ?? false);
+        }
         $data = Validator::make($request->all(), $rules)->validate();
+        if (isset($definition['address'])) {
+            $data = VietnamAddress::attributes($data) + $data;
+        }
         foreach ($definition['json'] ?? [] as $field) {
             $data[$field] = json_decode($data[$field], true, 512, JSON_THROW_ON_ERROR);
             if ($definition['model'] !== SiteSetting::class && ! is_array($data[$field])) {

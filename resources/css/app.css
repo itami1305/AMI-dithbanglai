@@ -18,9 +18,6 @@
     .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
     .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 25px -5px rgba(173, 9, 9, 0.15), 0 8px 10px -6px rgba(173, 9, 9, 0.1); }
 
-    .nav-link .icon { color: #ad0909; }
-    .nav-link.active { color: #9c0000; font-weight: 700; position: relative; }
-    .nav-link.active::after { content: ''; position: absolute; bottom: -6px; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, #ad0909, #990000); border-radius: 2px; }
 
     .field-label { @apply block text-xs font-bold text-gray-700 uppercase mb-1; }
     .field { @apply w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500; }
@@ -51,11 +48,76 @@
     @media (min-width: 768px) {
         .package-options { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; overflow: visible; padding: 0; margin: 0; }
     }
+    /* Header & trang chủ đồng bộ nhận diện sodepami.vn */
+    .ami-container { width: 100%; max-width: 1170px; margin-left: auto; margin-right: auto; padding-left: 12px; padding-right: 12px; }
+    @media (min-width: 1194px) { .ami-container { padding-left: 0; padding-right: 0; } }
+    .font-ami, .ami-header, .ami-menu { font-family: Arial, Helvetica, sans-serif; }
+
+    .ami-header { background: #fff; color: #000; }
+    .ami-topbar { background: #f2f2f5; font-size: 13px; color: #000; }
+    .ami-topbar__in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding-top: 12px; padding-bottom: 12px; }
+    .ami-topbar a { color: #333; }
+    .ami-topbar a:hover { color: #ad0909; }
+    .ami-topbar__icon { color: #ad0909; margin-right: 5px; }
+
+    .ami-brands { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 10px 0; }
+    .ami-brand { display: flex; flex-direction: column; align-items: center; text-align: center; color: #000; }
+    .ami-brand__logo { height: 72px; width: auto; margin: -4px 0 2px; }
+    .ami-brand__icon { display: flex; align-items: center; justify-content: center; width: 65px; height: 65px; margin-bottom: 5px; border: 3px solid currentColor; border-radius: 14px; font-size: 32px; color: #e0a3a3; transition: color .2s; }
+    .ami-brand:hover .ami-brand__icon, .ami-brand.is-active .ami-brand__icon { color: #ad0909; }
+    .ami-brand__text { font-size: 13px; font-weight: 700; text-transform: uppercase; line-height: 1.2; }
+    .ami-brand:hover .ami-brand__text, .ami-brand.is-active .ami-brand__text { color: #9c0000; }
+
+    .ami-menu { position: sticky; top: 0; z-index: 50; background: #2f2f2f; }
+    .ami-menu__list { display: flex; overflow-x: auto; scrollbar-width: none; }
+    .ami-menu__list::-webkit-scrollbar { display: none; }
+    .ami-menu__list a { display: block; white-space: nowrap; height: 50px; line-height: 50px; padding: 0 12px; color: #fff; font-size: 14px; font-weight: 700; border-left: 1px solid #333; border-right: 1px solid #494949; }
+    .ami-menu__list li:first-child a { border-left: 0; }
+    .ami-menu__list li:last-child a { border-right: 0; }
+    .ami-menu__list a:hover, .ami-menu__list a.is-active { background: #840404; }
+    .ami-menu__list a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+
     @media (max-width: 767px) {
-        .nav-link.active::after { display: none; }
-        .nav-link.active { background-color: #fef2f2; }
-        .mobile-nav-item + .mobile-nav-item { border-left: 1px solid #e5e7eb; }
+        .ami-brands { padding: 6px 0; }
+        .ami-brand__logo { height: 50px; margin: -3px 0 1px; }
+        .ami-brand__icon { width: 44px; height: 44px; font-size: 22px; border-width: 2px; border-radius: 10px; margin-bottom: 4px; }
+        .ami-brand__text { font-size: 11px; }
+        .ami-menu__list a { height: 42px; line-height: 42px; font-size: 13px; padding: 0 10px; }
     }
+
+    .ami-title { color: #ab0000; font-size: 26px; font-weight: 700; text-transform: uppercase; line-height: 1.25; margin-bottom: 16px; }
+    @media (max-width: 767px) { .ami-title { font-size: 20px; } }
+    .ami-btn-dark { display: inline-block; background: #2f2f2f; color: #fff; font-weight: 700; padding: 10px 22px; border-radius: 8px; }
+    .ami-btn-dark:hover { background: #840404; }
+    .ami-btn-red { display: inline-block; background: #ad0909; color: #fff; font-weight: 700; padding: 10px 22px; border-radius: 8px; }
+    .ami-btn-red:hover { background: #840404; }
+    .ami-btn-outline { display: inline-block; border: 2px solid #ad0909; color: #ad0909; font-weight: 700; padding: 8px 20px; border-radius: 8px; background: #fff; }
+    .ami-btn-outline:hover { background: #fff5f3; }
+
+    .ami-banner { position: relative; overflow: hidden; background: #ad0909 linear-gradient(100deg, #c4100c 0%, #ad0909 45%, #8a0000 100%); color: #fff; }
+    .ami-banner__mark { position: absolute; inset: 0; opacity: .07; font-weight: 900; font-size: 64px; line-height: 1.1; letter-spacing: 18px; word-spacing: 30px; transform: rotate(-12deg) scale(1.4); pointer-events: none; overflow: hidden; }
+    .ami-banner__photo { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); }
+    /* Ảnh gốc có dải chữ ở đáy (~18%): phóng cao hơn khung để cắt bỏ dải đó. */
+    .ami-banner__photo { overflow: hidden; }
+    .ami-banner__photo img { width: 100%; height: 122%; object-fit: cover; object-position: center top; }
+    .ami-banner__stripe { position: absolute; top: 0; bottom: 0; right: 46%; width: 70px; margin-right: -40px; background: #1c1c1c; clip-path: polygon(55% 0, 100% 0, 46% 100%, 0 100%); }
+    .ami-banner__lines li { border-left: 3px solid #fff; padding-left: 12px; }
+    @media (max-width: 767px) {
+        .ami-banner__photo { position: relative; width: 100%; height: 190px; clip-path: none; }
+        .ami-banner__stripe { display: none; }
+    }
+
+    /* Cỡ số co theo bề rộng ô (container query) để "180.000+" không tràn ở mọi khổ màn hình. */
+    .ami-stat { min-width: 0; display: flex; align-items: center; gap: 14px; }
+    .ami-stat__number { flex: 0 0 136px; font-size: 26px; font-weight: 900; line-height: 1.1; white-space: nowrap; color: #ab0000; }
+    @media (min-width: 640px) {
+        .ami-stat { container-type: inline-size; display: block; text-align: center; }
+        .ami-stat__number { font-size: min(36px, 13.5cqi); }
+    }
+
+    .ami-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); transition: transform .25s, box-shadow .25s; }
+    .ami-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(173, 9, 9, .18); }
+    .ami-card__foot { background: linear-gradient(90deg, #ad0909, #7d0000); color: #fff; font-weight: 700; text-transform: uppercase; font-size: 15px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
 
     .animate-fade-in { animation: fadeIn 0.25s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

@@ -53,22 +53,7 @@
             <p class="mt-4 bg-white p-6 rounded-xl text-gray-600">Không có lịch thi phù hợp. Hãy thử hạng, tháng hoặc tỉnh/thành khác.</p>
         @endif
 
-        <section class="mt-12" aria-labelledby="exam-schools-title">
-            <h2 id="exam-schools-title" class="text-2xl font-bold text-gray-900">Trường thi {{ $filters['tinh'] !== '' ? 'tại '.$filters['tinh'] : 'theo tỉnh/thành' }}</h2>
-            <p class="mt-2 text-sm text-gray-600">Danh sách trường thi tham khảo; vui lòng xác nhận lịch và địa điểm với đơn vị tổ chức.</p>
-            <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5">
-                @forelse ($schools as $school)
-                    <article class="rounded-2xl bg-white border border-gray-100 p-6 shadow-sm">
-                        <h3 class="text-lg font-bold text-gray-900">{{ $school->name }}</h3>
-                        <p class="mt-2 text-sm text-gray-600">{{ $school->province }} · {{ $school->address }}</p>
-                        @if ($school->phone)<p class="mt-1 text-sm text-gray-600">Điện thoại: {{ $school->phone }}</p>@endif
-                    </article>
-                @empty
-                    <p class="rounded-2xl bg-white p-6 text-gray-600">Chưa có trường thi phù hợp.</p>
-                @endforelse
-            </div>
-            <div class="mt-6">{{ $schools->links() }}</div>
-        </section>
+        <p class="mt-10 rounded-2xl bg-white border border-gray-100 p-5 text-sm text-gray-600 shadow-sm">Muốn tìm trường đào tạo và sát hạch gần bạn? <a href="{{ route('schools', array_filter(['tinh' => $filters['tinh']])) }}" class="font-semibold text-red-700">Xem danh sách trường thi và đăng ký</a>.</p>
     </div>
 </section>
 @endsection

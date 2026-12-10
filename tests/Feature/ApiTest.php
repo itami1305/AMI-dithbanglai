@@ -95,9 +95,9 @@ class ApiTest extends TestCase
 
     public function test_exam_schedules_use_current_school_data_and_can_be_filtered(): void
     {
-        $school = ExamSchool::create(['code' => 'HN01', 'name' => 'Trường Hà Nội', 'province' => 'Hà Nội', 'address' => 'Đường A']);
+        $school = ExamSchool::create(['code' => 'HN01', 'name' => 'Trường Hà Nội', 'province' => 'Hà Nội', 'address_detail' => 'Đường A']);
         ExamSchedule::create(['exam_school_id' => $school->id, 'date' => '2027-01-09', 'license_classes' => ['B', 'C1']]);
-        $school->update(['name' => 'Trường mới', 'address' => 'Đường B']);
+        $school->update(['name' => 'Trường mới', 'address_detail' => 'Đường B']);
 
         $this->getJson('/v1/exam-schedules?license_class=C1&month=2027-01&province=Hà Nội')->assertOk()
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.center', 'Trường mới')

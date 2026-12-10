@@ -1,0 +1,632 @@
+{
+  "17": {
+    "name": "An Giang",
+    "slug": "an-giang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh An Giang",
+    "code": "17",
+    "old_code": "3",
+    "current_code": "17",
+    "current_name": "An Giang"
+  },
+  "122": {
+    "name": "Bà Rịa - Vũng Tàu",
+    "slug": "ba-ria-vung-tau",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bà Rịa - Vũng Tàu",
+    "code": "122",
+    "old_code": "4",
+    "current_code": "12",
+    "current_name": "Hồ Chí Minh"
+  },
+  "181": {
+    "name": "Bắc Giang",
+    "slug": "bac-giang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bắc Giang",
+    "code": "181",
+    "old_code": "5",
+    "current_code": "18",
+    "current_name": "Bắc Ninh"
+  },
+  "411": {
+    "name": "Bắc Kạn",
+    "slug": "bac-kan",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bắc Kạn",
+    "code": "411",
+    "old_code": "6",
+    "current_code": "41",
+    "current_name": "Thái Nguyên"
+  },
+  "191": {
+    "name": "Bạc Liêu",
+    "slug": "bac-lieu",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bạc Liêu",
+    "code": "191",
+    "old_code": "7",
+    "current_code": "19",
+    "current_name": "Cà Mau"
+  },
+  "18": {
+    "name": "Bắc Ninh",
+    "slug": "bac-ninh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bắc Ninh",
+    "code": "18",
+    "old_code": "8",
+    "current_code": "18",
+    "current_name": "Bắc Ninh"
+  },
+  "441": {
+    "name": "Bến Tre",
+    "slug": "ben-tre",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bến Tre",
+    "code": "441",
+    "old_code": "9",
+    "current_code": "44",
+    "current_name": "Vĩnh Long"
+  },
+  "251": {
+    "name": "Bình Định",
+    "slug": "binh-dinh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bình Định",
+    "code": "251",
+    "old_code": "10",
+    "current_code": "25",
+    "current_name": "Gia Lai"
+  },
+  "121": {
+    "name": "Bình Dương",
+    "slug": "binh-duong",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bình Dương",
+    "code": "121",
+    "old_code": "11",
+    "current_code": "12",
+    "current_name": "Hồ Chí Minh"
+  },
+  "231": {
+    "name": "Bình Phước",
+    "slug": "binh-phuoc",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bình Phước",
+    "code": "231",
+    "old_code": "12",
+    "current_code": "23",
+    "current_name": "Đồng Nai"
+  },
+  "302": {
+    "name": "Bình Thuận",
+    "slug": "binh-thuan",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Bình Thuận",
+    "code": "302",
+    "old_code": "13",
+    "current_code": "30",
+    "current_name": "Lâm Đồng"
+  },
+  "19": {
+    "name": "Cà Mau",
+    "slug": "ca-mau",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Cà Mau",
+    "code": "19",
+    "old_code": "14",
+    "current_code": "19",
+    "current_name": "Cà Mau"
+  },
+  "15": {
+    "name": "Cần Thơ",
+    "slug": "can-tho",
+    "type": "thanh-pho",
+    "name_with_type": "Thành phố Cần Thơ",
+    "code": "15",
+    "old_code": "15",
+    "current_code": "15",
+    "current_name": "Cần Thơ"
+  },
+  "20": {
+    "name": "Cao Bằng",
+    "slug": "cao-bang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Cao Bằng",
+    "code": "20",
+    "old_code": "16",
+    "current_code": "20",
+    "current_name": "Cao Bằng"
+  },
+  "13": {
+    "name": "Đà Nẵng",
+    "slug": "da-nang",
+    "type": "thanh-pho",
+    "name_with_type": "Thành phố Đà Nẵng",
+    "code": "13",
+    "old_code": "17",
+    "current_code": "13",
+    "current_name": "Đà Nẵng"
+  },
+  "21": {
+    "name": "Đắk Lắk",
+    "slug": "dak-lak",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Đắk Lắk",
+    "code": "21",
+    "old_code": "18",
+    "current_code": "21",
+    "current_name": "Đắk Lắk"
+  },
+  "301": {
+    "name": "Đắk Nông",
+    "slug": "dak-nong",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Đắk Nông",
+    "code": "301",
+    "old_code": "19",
+    "current_code": "30",
+    "current_name": "Lâm Đồng"
+  },
+  "22": {
+    "name": "Điện Biên",
+    "slug": "dien-bien",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Điện Biên",
+    "code": "22",
+    "old_code": "20",
+    "current_code": "22",
+    "current_name": "Điện Biên"
+  },
+  "23": {
+    "name": "Đồng Nai",
+    "slug": "dong-nai",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Đồng Nai",
+    "code": "23",
+    "old_code": "21",
+    "current_code": "23",
+    "current_name": "Đồng Nai"
+  },
+  "24": {
+    "name": "Đồng Tháp",
+    "slug": "dong-thap",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Đồng Tháp",
+    "code": "24",
+    "old_code": "22",
+    "current_code": "24",
+    "current_name": "Đồng Tháp"
+  },
+  "25": {
+    "name": "Gia Lai",
+    "slug": "gia-lai",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Gia Lai",
+    "code": "25",
+    "old_code": "23",
+    "current_code": "25",
+    "current_name": "Gia Lai"
+  },
+  "431": {
+    "name": "Hà Giang",
+    "slug": "ha-giang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Hà Giang",
+    "code": "431",
+    "old_code": "24",
+    "current_code": "43",
+    "current_name": "Tuyên Quang"
+  },
+  "342": {
+    "name": "Hà Nam",
+    "slug": "ha-nam",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Hà Nam",
+    "code": "342",
+    "old_code": "25",
+    "current_code": "34",
+    "current_name": "Ninh Bình"
+  },
+  "11": {
+    "name": "Hà Nội",
+    "slug": "ha-noi",
+    "type": "thanh-pho",
+    "name_with_type": "Thành phố Hà Nội",
+    "code": "11",
+    "old_code": "1",
+    "current_code": "11",
+    "current_name": "Hà Nội"
+  },
+  "26": {
+    "name": "Hà Tĩnh",
+    "slug": "ha-tinh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Hà Tĩnh",
+    "code": "26",
+    "old_code": "26",
+    "current_code": "26",
+    "current_name": "Hà Tĩnh"
+  },
+  "141": {
+    "name": "Hải Dương",
+    "slug": "hai-duong",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Hải Dương",
+    "code": "141",
+    "old_code": "27",
+    "current_code": "14",
+    "current_name": "Hải Phòng"
+  },
+  "14": {
+    "name": "Hải Phòng",
+    "slug": "hai-phong",
+    "type": "thanh-pho",
+    "name_with_type": "Thành phố Hải Phòng",
+    "code": "14",
+    "old_code": "28",
+    "current_code": "14",
+    "current_name": "Hải Phòng"
+  },
+  "151": {
+    "name": "Hậu Giang",
+    "slug": "hau-giang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Hậu Giang",
+    "code": "151",
+    "old_code": "29",
+    "current_code": "15",
+    "current_name": "Cần Thơ"
+  },
+  "12": {
+    "name": "Hồ Chí Minh",
+    "slug": "ho-chi-minh",
+    "type": "thanh-pho",
+    "name_with_type": "Thành phố Hồ Chí Minh",
+    "code": "12",
+    "old_code": "2",
+    "current_code": "12",
+    "current_name": "Hồ Chí Minh"
+  },
+  "351": {
+    "name": "Hòa Bình",
+    "slug": "hoa-binh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Hòa Bình",
+    "code": "351",
+    "old_code": "30",
+    "current_code": "35",
+    "current_name": "Phú Thọ"
+  },
+  "16": {
+    "name": "Huế",
+    "slug": "hue",
+    "type": "thanh-pho",
+    "name_with_type": "Thành phố Huế",
+    "code": "16",
+    "old_code": "31",
+    "current_code": "16",
+    "current_name": "Huế"
+  },
+  "27": {
+    "name": "Hưng Yên",
+    "slug": "hung-yen",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Hưng Yên",
+    "code": "27",
+    "old_code": "32",
+    "current_code": "27",
+    "current_name": "Hưng Yên"
+  },
+  "28": {
+    "name": "Khánh Hòa",
+    "slug": "khanh-hoa",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Khánh Hòa",
+    "code": "28",
+    "old_code": "33",
+    "current_code": "28",
+    "current_name": "Khánh Hòa"
+  },
+  "171": {
+    "name": "Kiên Giang",
+    "slug": "kien-giang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Kiên Giang",
+    "code": "171",
+    "old_code": "34",
+    "current_code": "17",
+    "current_name": "An Giang"
+  },
+  "361": {
+    "name": "Kon Tum",
+    "slug": "kon-tum",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Kon Tum",
+    "code": "361",
+    "old_code": "35",
+    "current_code": "36",
+    "current_name": "Quảng Ngãi"
+  },
+  "29": {
+    "name": "Lai Châu",
+    "slug": "lai-chau",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Lai Châu",
+    "code": "29",
+    "old_code": "36",
+    "current_code": "29",
+    "current_name": "Lai Châu"
+  },
+  "30": {
+    "name": "Lâm Đồng",
+    "slug": "lam-dong",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Lâm Đồng",
+    "code": "30",
+    "old_code": "37",
+    "current_code": "30",
+    "current_name": "Lâm Đồng"
+  },
+  "31": {
+    "name": "Lạng Sơn",
+    "slug": "lang-son",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Lạng Sơn",
+    "code": "31",
+    "old_code": "38",
+    "current_code": "31",
+    "current_name": "Lạng Sơn"
+  },
+  "32": {
+    "name": "Lào Cai",
+    "slug": "lao-cai",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Lào Cai",
+    "code": "32",
+    "old_code": "39",
+    "current_code": "32",
+    "current_name": "Lào Cai"
+  },
+  "401": {
+    "name": "Long An",
+    "slug": "long-an",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Long An",
+    "code": "401",
+    "old_code": "40",
+    "current_code": "40",
+    "current_name": "Tây Ninh"
+  },
+  "341": {
+    "name": "Nam Định",
+    "slug": "nam-dinh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Nam Định",
+    "code": "341",
+    "old_code": "41",
+    "current_code": "34",
+    "current_name": "Ninh Bình"
+  },
+  "33": {
+    "name": "Nghệ An",
+    "slug": "nghe-an",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Nghệ An",
+    "code": "33",
+    "old_code": "42",
+    "current_code": "33",
+    "current_name": "Nghệ An"
+  },
+  "34": {
+    "name": "Ninh Bình",
+    "slug": "ninh-binh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Ninh Bình",
+    "code": "34",
+    "old_code": "43",
+    "current_code": "34",
+    "current_name": "Ninh Bình"
+  },
+  "281": {
+    "name": "Ninh Thuận",
+    "slug": "ninh-thuan",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Ninh Thuận",
+    "code": "281",
+    "old_code": "44",
+    "current_code": "28",
+    "current_name": "Khánh Hòa"
+  },
+  "35": {
+    "name": "Phú Thọ",
+    "slug": "phu-tho",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Phú Thọ",
+    "code": "35",
+    "old_code": "45",
+    "current_code": "35",
+    "current_name": "Phú Thọ"
+  },
+  "211": {
+    "name": "Phú Yên",
+    "slug": "phu-yen",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Phú Yên",
+    "code": "211",
+    "old_code": "46",
+    "current_code": "21",
+    "current_name": "Đắk Lắk"
+  },
+  "381": {
+    "name": "Quảng Bình",
+    "slug": "quang-binh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Quảng Bình",
+    "code": "381",
+    "old_code": "47",
+    "current_code": "38",
+    "current_name": "Quảng Trị"
+  },
+  "131": {
+    "name": "Quảng Nam",
+    "slug": "quang-nam",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Quảng Nam",
+    "code": "131",
+    "old_code": "48",
+    "current_code": "13",
+    "current_name": "Đà Nẵng"
+  },
+  "36": {
+    "name": "Quảng Ngãi",
+    "slug": "quang-ngai",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Quảng Ngãi",
+    "code": "36",
+    "old_code": "49",
+    "current_code": "36",
+    "current_name": "Quảng Ngãi"
+  },
+  "37": {
+    "name": "Quảng Ninh",
+    "slug": "quang-ninh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Quảng Ninh",
+    "code": "37",
+    "old_code": "50",
+    "current_code": "37",
+    "current_name": "Quảng Ninh"
+  },
+  "38": {
+    "name": "Quảng Trị",
+    "slug": "quang-tri",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Quảng Trị",
+    "code": "38",
+    "old_code": "51",
+    "current_code": "38",
+    "current_name": "Quảng Trị"
+  },
+  "152": {
+    "name": "Sóc Trăng",
+    "slug": "soc-trang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Sóc Trăng",
+    "code": "152",
+    "old_code": "52",
+    "current_code": "15",
+    "current_name": "Cần Thơ"
+  },
+  "39": {
+    "name": "Sơn La",
+    "slug": "son-la",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Sơn La",
+    "code": "39",
+    "old_code": "53",
+    "current_code": "39",
+    "current_name": "Sơn La"
+  },
+  "40": {
+    "name": "Tây Ninh",
+    "slug": "tay-ninh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Tây Ninh",
+    "code": "40",
+    "old_code": "54",
+    "current_code": "40",
+    "current_name": "Tây Ninh"
+  },
+  "271": {
+    "name": "Thái Bình",
+    "slug": "thai-binh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Thái Bình",
+    "code": "271",
+    "old_code": "55",
+    "current_code": "27",
+    "current_name": "Hưng Yên"
+  },
+  "41": {
+    "name": "Thái Nguyên",
+    "slug": "thai-nguyen",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Thái Nguyên",
+    "code": "41",
+    "old_code": "56",
+    "current_code": "41",
+    "current_name": "Thái Nguyên"
+  },
+  "42": {
+    "name": "Thanh Hóa",
+    "slug": "thanh-hoa",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Thanh Hóa",
+    "code": "42",
+    "old_code": "57",
+    "current_code": "42",
+    "current_name": "Thanh Hóa"
+  },
+  "241": {
+    "name": "Tiền Giang",
+    "slug": "tien-giang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Tiền Giang",
+    "code": "241",
+    "old_code": "58",
+    "current_code": "24",
+    "current_name": "Đồng Tháp"
+  },
+  "442": {
+    "name": "Trà Vinh",
+    "slug": "tra-vinh",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Trà Vinh",
+    "code": "442",
+    "old_code": "59",
+    "current_code": "44",
+    "current_name": "Vĩnh Long"
+  },
+  "43": {
+    "name": "Tuyên Quang",
+    "slug": "tuyen-quang",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Tuyên Quang",
+    "code": "43",
+    "old_code": "60",
+    "current_code": "43",
+    "current_name": "Tuyên Quang"
+  },
+  "44": {
+    "name": "Vĩnh Long",
+    "slug": "vinh-long",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Vĩnh Long",
+    "code": "44",
+    "old_code": "61",
+    "current_code": "44",
+    "current_name": "Vĩnh Long"
+  },
+  "352": {
+    "name": "Vĩnh Phúc",
+    "slug": "vinh-phuc",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Vĩnh Phúc",
+    "code": "352",
+    "old_code": "62",
+    "current_code": "35",
+    "current_name": "Phú Thọ"
+  },
+  "321": {
+    "name": "Yên Bái",
+    "slug": "yen-bai",
+    "type": "tinh",
+    "name_with_type": "Tỉnh Yên Bái",
+    "code": "321",
+    "old_code": "63",
+    "current_code": "32",
+    "current_name": "Lào Cai"
+  }
+}

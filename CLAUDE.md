@@ -102,3 +102,11 @@
 - Create, edit, and detail views must open in an iframe modal from their list page where the workflow permits. Preserve a direct URL fallback for accessibility and errors.
 - Use purpose-built form controls for special data: searchable select (`select-filter`), searchable multi-select (`multiselect-filter`), file upload (`uploadfile`), and rich HTML text editing (`text-area`/HTML editor). Keep server-side validation authoritative and preserve existing data formats.
 - Before finalizing an admin UI change, run the relevant tests and inspect the rendered pages at desktop and mobile widths. Report blockers (such as unavailable database drivers) rather than marking tests as passed.
+
+## Vietnamese address fields (province / ward)
+
+- Every province (tỉnh/thành) field, in admin and public forms alike, must be a picker backed by `assets/data` (`province.json` + `ward.json`, the 34-province set). Never add a free-text province input. `provinceOld.json` is only for mapping old (63-province) names to current codes, e.g. when importing.
+- Store an address as these columns: `province_code`, `province` (name), `ward_id`, `ward_name`, `address_detail` (house number, street, hamlet). Add a ward and detail line whenever the record holds a full address; a record that only needs the province may omit them.
+- Reuse the existing pieces instead of rebuilding them: `App\Support\VietnamAddress` (`provinces()`, `wards()`, `rules()`, `attributes()`), the `App\Models\Concerns\HasAddress` trait (`fullAddress()`), the `admin.partials.address-fields` Blade partial, and the `admin.address.wards` endpoint that feeds the province → ward cascade (`data-ward-target`).
+- Validate on the server that `province_code` exists and that `ward_id` belongs to it. Take the stored names from the data set, never from the request.
+- Filters that list provinces (e.g. "Bạn đang ở tỉnh/thành nào?") must use the same data set or names stored from it, so values match across pages.

@@ -1,10 +1,11 @@
 @php
     $items = [
         ['route' => 'admin.dashboard', 'label' => 'Tổng quan', 'icon' => 'grid'],
-        ['route' => 'admin.leads.index', 'label' => 'Học viên', 'icon' => 'users'],
+        ['route' => 'admin.leads.*', 'href' => 'admin.leads.index', 'label' => 'Lead tư vấn', 'icon' => 'users'],
+        ['route' => 'admin.students.*', 'href' => 'admin.students.index', 'label' => 'Hồ sơ học viên', 'icon' => 'users'],
         ['route' => 'admin.content.index', 'section' => 'courses', 'label' => 'Khóa học', 'icon' => 'book'],
         ['route' => 'admin.content.index', 'section' => 'schedules', 'label' => 'Lịch thi', 'icon' => 'calendar'],
-        ['route' => 'admin.content.index', 'section' => 'schools', 'label' => 'Trường thi', 'icon' => 'grid'],
+        ['route' => 'admin.schools.*', 'href' => 'admin.schools.index', 'label' => 'Trường thi', 'icon' => 'grid'],
         ['route' => 'admin.content.index', 'section' => 'site', 'label' => 'Website', 'icon' => 'grid'],
     ];
 @endphp
@@ -17,7 +18,7 @@
     <nav id="admin-menu" aria-label="Quản trị">
         @foreach ($items as $item)
             @php($active = request()->routeIs($item['route']) && (!isset($item['section']) || request()->route('section') === $item['section']))
-            <a href="{{ isset($item['section']) ? route($item['route'], $item['section']) : route($item['route']) }}" @class(['on' => $active]) @if($active) aria-current="page" @endif>
+            <a href="{{ isset($item['section']) ? route($item['route'], $item['section']) : route($item['href'] ?? $item['route']) }}" @class(['on' => $active]) @if($active) aria-current="page" @endif>
                 <x-admin.icon :name="$item['icon']" /><span>{{ $item['label'] }}</span>
             </a>
         @endforeach

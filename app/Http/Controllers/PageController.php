@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExamSchool;
+use App\Support\VietnamAddress;
 use Illuminate\Http\Request;
 
 class PageController extends Controller
@@ -11,11 +12,13 @@ class PageController extends Controller
     {
         $province = $request->query('tinh');
         $province = is_string($province) ? trim($province) : '';
+        // Old links may carry a pre-merger or differently written name; use the current one.
+        $province = VietnamAddress::provinceName(VietnamAddress::provinceCodeFromName($province)) ?? $province;
 
         return view('pages.home', [
-            'provinces' => ExamSchool::query()->distinct()->orderBy('province')->pluck('province'),
+            'provinces' => ExamSchool::query()->active()->whereNotNull('province')->distinct()->orderBy('province')->pluck('province'),
             'selectedProvince' => $province,
-            'schools' => $province !== '' ? ExamSchool::query()->where('province', $province)->orderBy('name')->get() : collect(),
+            'schools' => $province !== '' ? ExamSchool::query()->active()->where('province', $province)->orderBy('name')->get() : collect(),
         ]);
     }
 
