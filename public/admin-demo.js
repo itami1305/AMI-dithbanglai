@@ -384,6 +384,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         refresh();
     });
+    // Site setting form: only the value control of the chosen type is shown and submitted.
+    document.querySelectorAll('select[data-setting-type]').forEach(type => {
+        const blocks = type.form?.querySelectorAll('[data-setting-value]') ?? [];
+        const apply = () => blocks.forEach(block => {
+            const on = block.dataset.settingValue === type.value;
+            block.hidden = !on;
+            block.querySelectorAll('input, select, textarea').forEach(control => { control.disabled = !on; });
+        });
+        type.addEventListener('change', apply);
+        apply();
+    });
+    // Colour setting: keep the native picker and the #RRGGBB text box in step.
+    document.querySelectorAll('[data-color-picker]').forEach(picker => {
+        const text = picker.parentElement?.querySelector('[data-color-text]');
+        if (!text) return;
+        picker.addEventListener('input', () => { text.value = picker.value; });
+        text.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value; });
+    });
+    // Image upload: preview the chosen image before saving.
+    document.querySelectorAll('[data-uploadfile] input[type=file][accept*=".png"]').forEach(input => {
+        input.addEventListener('change', () => {
+            const file = input.files?.[0];
+            const box = input.closest('[data-setting-value]') ?? input.closest('[data-uploadfile]');
+            if (!box || !file || !file.type.startsWith('image/')) return;
+            let img = box.querySelector('[data-uploadfile-preview-for]');
+            if (!img) {
+                const wrap = document.createElement('div');
+                wrap.className = 'setting-current';
+                img = document.createElement('img');
+                img.alt = 'Ảnh sắp tải lên';
+                img.dataset.uploadfilePreviewFor = input.name;
+                wrap.append(img);
+                box.prepend(wrap);
+            }
+            img.src = URL.createObjectURL(file);
+        });
+    });
     // School form: show the training-licence and exam-centre sections that match the chosen type.
     document.querySelectorAll('select[data-school-type]').forEach(type => {
         const sections = type.form?.querySelectorAll('[data-school-section]') ?? [];

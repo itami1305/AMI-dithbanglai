@@ -110,3 +110,16 @@
 - Reuse the existing pieces instead of rebuilding them: `App\Support\VietnamAddress` (`provinces()`, `wards()`, `rules()`, `attributes()`), the `App\Models\Concerns\HasAddress` trait (`fullAddress()`), the `admin.partials.address-fields` Blade partial, and the `admin.address.wards` endpoint that feeds the province → ward cascade (`data-ward-target`).
 - Validate on the server that `province_code` exists and that `ward_id` belongs to it. Take the stored names from the data set, never from the request.
 - Filters that list provinces (e.g. "Bạn đang ở tỉnh/thành nào?") must use the same data set or names stored from it, so values match across pages.
+
+## System logging (audit + error log)
+
+- Every login/logout and every data change must be logged; every handler must catch exceptions and log the details. Reuse the existing pieces, never write logs with ad-hoc `Log::info()` or a new channel:
+  - `App\Support\SystemLog`: `audit($event, $context, $level)` writes to `storage/logs/audit-*.log` (90 days); `exception($e, $action, $context)` writes class, message, file:line, previous chain, sanitized input, stack trace and request context to `storage/logs/error-*.log` (30 days) and returns the `request_id` reference code.
+  - `App\Listeners\LogAuthenticationEvents` (auto-discovered) logs `auth.login`, `auth.failed`, `auth.lockout`, `auth.logout`.
+  - `App\Models\Concerns\Auditable` logs `data.created` / `data.updated` (old → new) / `data.deleted` with the actor. Every new model must `use Auditable;`.
+- Writes that bypass Eloquent model events (`upsert`, `insert`, query-builder `update`/`delete`, pivot `sync`/`attach`/`detach`) must call `SystemLog::audit()` explicitly (`data.imported`, `data.synced`, ...).
+- Web/admin controllers: wrap every public action body in `$this->tryAction('<việc đang làm, tiếng Việt>', function () use (...) { ... })`. Pass the error bag (`'lead'`, `'partner'`) for public forms; admin pages show `session('system_error')` from the layout. API controllers use `$this->attempt()` from `ApiController` (5xx are also written to the error log via `ApiException::report()`).
+- Expected exceptions (validation, HTTP 4xx, model not found, auth) are rethrown and not logged as errors; do not catch them yourself just to log.
+- Never log secrets or raw personal data: pass values through `SystemLog::sanitize()` (passwords/tokens → `[ẩn]`, phone numbers masked to the last 3 digits). Add new sensitive keys to `SystemLog::REDACTED` / `SystemLog::MASKED`.
+- Logging must never break the request: keep `SystemLog` writes inside its own fallback; do not add logging that can throw.
+- Tests: `phpunit.xml` sets `LOG_AUDIT_CHANNEL`/`LOG_ERROR_CHANNEL` to `null`; to assert log output, point `logging.audit_channel` / `logging.error_channel` at a Monolog `TestHandler` channel (see `tests/Feature/SystemLogTest.php`).

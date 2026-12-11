@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 /** Khóa chính là số câu chính thức (1–600), không phải ID tự tăng. */
 class Question extends Model
 {
+    use Auditable;
+
     public $incrementing = false;
 
     protected $primaryKey = 'number';

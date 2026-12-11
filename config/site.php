@@ -16,6 +16,23 @@ return [
     // Thanh thông tin trên cùng, đồng bộ với website thương hiệu sodepami.vn.
     'company' => 'Công ty TNHH MTV ĐẠI LONG - AMI',
     'brand_url' => 'https://sodepami.vn',
+    // Ảnh mặc định (đường dẫn trong thư mục public); đổi trong Quản trị > Website.
+    'hero_image' => 'assets/banner-hero.jpg',
+    'intro_image' => 'images/logo-ami.webp',
+    'intro_background' => 'images/hero-1120.webp',
+    'header_logo' => 'images/logo-ami.webp',
+    'footer_logo' => 'images/logo-ami.webp',
+    // Nút Zalo trên thanh điều hướng dưới (mobile).
+    'zalo' => 'https://zalo.me/0987666666',
+
+    // Danh sách "Video giới thiệu" trên trang chủ. youtube: link hoặc mã video YouTube;
+    // để null thì thẻ hiển thị "Sắp ra mắt". Có thể ghi đè trong Quản trị > Cấu hình (khóa "videos").
+    'videos' => [
+        ['title' => 'Giới thiệu AMI - Như vậy mới là bạn', 'youtube' => null],
+        ['title' => 'Một buổi học thực hành lái xe', 'youtube' => null],
+        ['title' => 'Mẹo thi sa hình hạng B', 'youtube' => null],
+        ['title' => 'Chia sẻ của học viên sau ngày thi', 'youtube' => null],
+    ],
 
     'ga_id' => env('GA_MEASUREMENT_ID'),
     'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),

@@ -12,29 +12,35 @@ class AuthController extends Controller
 {
     public function loginForm(): View
     {
-        return view('admin.login');
+        return $this->tryAction('mở trang đăng nhập', function () {
+            return view('admin.login');
+        });
     }
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
-        if (! Auth::guard('admin')->attempt($credentials + ['is_active' => true])) {
-            return back()->withErrors(['email' => 'Thông tin đăng nhập không đúng hoặc tài khoản đã bị khóa.'])->onlyInput('email');
-        }
-        $request->session()->regenerate();
+        return $this->tryAction('đăng nhập', function () use ($request) {
+            $credentials = $request->validate([
+                'email' => ['required', 'email'],
+                'password' => ['required', 'string'],
+            ]);
+            if (! Auth::guard('admin')->attempt($credentials + ['is_active' => true])) {
+                return back()->withErrors(['email' => 'Thông tin đăng nhập không đúng hoặc tài khoản đã bị khóa.'])->onlyInput('email');
+            }
+            $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.dashboard'));
+            return redirect()->intended(route('admin.dashboard'));
+        });
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::guard('admin')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        return $this->tryAction('đăng xuất', function () use ($request) {
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+            return redirect()->route('admin.login');
+        });
     }
 }

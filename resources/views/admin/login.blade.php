@@ -11,7 +11,7 @@
     <main class="card login-card">
         <x-admin.brand />
         <h1>Chào mừng trở lại</h1><p class="muted">Đăng nhập để quản lý nội dung và dữ liệu website.</p>
-        @if($errors->any())<div class="error-box" role="alert">{{ $errors->first() }}</div>@endif
+        @if($errors->any())<div class="error-box" role="alert">{{ $errors->first() }}</div>@elseif(session('system_error'))<div class="error-box" role="alert">{{ session('system_error') }}</div>@endif
         <form class="admin-form" method="post" action="{{ route('admin.login.submit') }}">@csrf
             <label>Email<input type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus></label>
             <label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required></label>

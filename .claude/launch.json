@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "laravel", "url": "http://localhost:8300", "port": 8300 }
+    { "name": "laravel", "url": "http://localhost:8300", "port": 8300 },
+    { "name": "docs", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8310", "--bind", "127.0.0.1", "--directory", "docs"], "port": 8310 }
   ]
 }

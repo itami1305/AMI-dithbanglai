@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LeadStatus;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAddress;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Lead extends Model
 {
+    use Auditable;
+
     /** @use HasFactory<LeadFactory> */
     use HasAddress, HasFactory;
 

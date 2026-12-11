@@ -22,6 +22,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | System Log Channels
+    |--------------------------------------------------------------------------
+    |
+    | App\Support\SystemLog ghi nhật ký thao tác (đăng nhập, thay đổi dữ liệu)
+    | vào kênh "audit" và lỗi ngoại lệ chi tiết vào kênh "errors", tách khỏi
+    | kênh mặc định để luôn có file log dù LOG_CHANNEL là stderr.
+    |
+    */
+
+    'audit_channel' => env('LOG_AUDIT_CHANNEL', 'audit') ?? 'null',
+
+    'error_channel' => env('LOG_ERROR_CHANNEL', 'errors') ?? 'null',
+
+    /*
+    |--------------------------------------------------------------------------
     | Deprecations Log Channel
     |--------------------------------------------------------------------------
     |
@@ -70,6 +85,22 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
+            'replace_placeholders' => true,
+        ],
+
+        'audit' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/audit.log'),
+            'level' => 'info',
+            'days' => env('LOG_AUDIT_DAYS', 90),
+            'replace_placeholders' => true,
+        ],
+
+        'errors' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/error.log'),
+            'level' => 'warning',
+            'days' => env('LOG_ERROR_DAYS', 30),
             'replace_placeholders' => true,
         ],
 

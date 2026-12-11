@@ -1798,3 +1798,71 @@ td {
 .benefit-groups [hidden] {
     display: none
 }
+
+/* Site settings: typed values */
+.settings-table .setting-type {
+    display: table;
+    margin-top: 4px
+}
+
+.setting-thumb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 160px;
+    height: 48px;
+    padding: 4px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: repeating-conic-gradient(#f3f3f3 0 25%, #fff 0 50%) 0 0 / 12px 12px
+}
+
+.setting-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain
+}
+
+.setting-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    border: 1px solid var(--bd);
+    border-radius: 4px;
+    vertical-align: middle
+}
+
+.setting-current {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    margin-bottom: 10px
+}
+
+.setting-current img {
+    max-width: 100%;
+    max-height: 160px;
+    padding: 6px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: repeating-conic-gradient(#f3f3f3 0 25%, #fff 0 50%) 0 0 / 14px 14px
+}
+
+.color-field {
+    display: flex;
+    gap: 8px
+}
+
+.color-field input[type=color] {
+    flex: 0 0 48px;
+    width: 48px;
+    height: auto;
+    min-height: 40px;
+    padding: 2px;
+    cursor: pointer
+}
+
+.setting-form [data-setting-value][hidden] {
+    display: none
+}

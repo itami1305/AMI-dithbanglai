@@ -1,8 +1,8 @@
-{{-- File upload control (uploadfile). Requires $name, $label; optional $current (stored path), $url (link to the stored file), $accept, $hint. --}}
+{{-- File upload control (uploadfile). Requires $name, $label; optional $current (stored path), $url (link to the stored file), $accept, $hint, $disabled. --}}
 <div class="uploadfile full" data-uploadfile>
     <label class="uploadfile-zone">
         <span class="uploadfile-label">{{ $label }}</span>
-        <input type="file" name="{{ $name }}" accept="{{ $accept ?? '.pdf,.jpg,.jpeg,.png' }}">
+        <input type="file" name="{{ $name }}" accept="{{ $accept ?? '.pdf,.jpg,.jpeg,.png' }}" @disabled($disabled ?? false)>
         <span class="uploadfile-text" data-uploadfile-text>Kéo thả file vào đây hoặc bấm để chọn</span>
         <small class="muted">{{ $hint ?? 'PDF, JPG hoặc PNG, tối đa 10 MB' }}</small>
     </label>

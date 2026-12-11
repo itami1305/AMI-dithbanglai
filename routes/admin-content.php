@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\ExamSchoolController;
 use App\Http\Controllers\Admin\ExamSchoolImportController;
+use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Middleware\EnsureAdminActive;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,15 @@ Route::prefix('admin/content/schools')->name('admin.schools.')->middleware(['aut
     Route::put('/{school}', [ExamSchoolController::class, 'update'])->name('update');
     Route::post('/{school}/approve', [ExamSchoolController::class, 'approve'])->name('approve');
     Route::get('/{school}/files/{kind}', [ExamSchoolController::class, 'file'])->name('file');
+});
+
+// Website settings have typed values (text, file, color...), so they also use a dedicated controller.
+Route::prefix('admin/content/site')->name('admin.settings.')->middleware(['auth:admin', EnsureAdminActive::class])->group(function () {
+    Route::get('/', [SiteSettingController::class, 'index'])->name('index');
+    Route::get('/create', [SiteSettingController::class, 'create'])->name('create');
+    Route::post('/', [SiteSettingController::class, 'store'])->name('store');
+    Route::get('/{setting}', [SiteSettingController::class, 'edit'])->name('edit');
+    Route::put('/{setting}', [SiteSettingController::class, 'update'])->name('update');
 });
 
 Route::prefix('admin/content')->name('admin.content.')->middleware(['auth:admin', EnsureAdminActive::class])->group(function () {

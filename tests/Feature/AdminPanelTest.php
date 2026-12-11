@@ -232,7 +232,7 @@ class AdminPanelTest extends TestCase
             'name' => 'Biên tập', 'email' => 'editor@example.test', 'password' => 'another-long-password', 'password_confirmation' => 'another-long-password',
         ])->assertRedirect();
         $this->assertDatabaseHas('admin_users', ['email' => 'editor@example.test']);
-        $setting = SiteSetting::firstOrFail();
+        $setting = SiteSetting::findOrFail('stats');
         $this->actingAs($admin, 'admin')->put('/admin/content/site/'.$setting->key, ['value' => json_encode(['test' => 'value'])])->assertRedirect();
         $this->assertSame(['test' => 'value'], $setting->fresh()->value);
     }

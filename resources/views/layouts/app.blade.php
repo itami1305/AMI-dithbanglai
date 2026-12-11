@@ -5,7 +5,7 @@
     @vite(array_merge(['resources/css/app.css', 'resources/js/app.js'], $scripts ?? []))
     @include('partials.analytics')
 </head>
-<body class="bg-white text-gray-800 font-sans min-h-screen flex flex-col">
+<body class="bg-white text-gray-800 font-sans min-h-screen flex flex-col pb-[60px] md:pb-0">
     @include('partials.header')
 
     <main class="flex-grow">

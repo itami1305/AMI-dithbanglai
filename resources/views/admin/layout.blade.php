@@ -15,6 +15,7 @@
     <main>
         @unless(request()->boolean('modal'))<button class="btn icon-btn mobile-menu" type="button" aria-label="Mở menu quản trị" aria-expanded="false"><x-admin.icon name="menu" /></button>@endunless
         @if(session('status'))<div class="notice" role="status">{{ session('status') }}</div>@endif
+        @if(session('system_error'))<div class="error-box" role="alert">{{ session('system_error') }}</div>@endif
         @yield('content')
     </main>
     <dialog id="admin-frame-dialog" class="frame-dialog" aria-label="Biểu mẫu quản trị"><div class="dialog-head"><h2>Chi tiết</h2><button class="btn gh" type="button" data-close>Đóng</button></div><iframe id="admin-frame" title="Biểu mẫu quản trị"></iframe></dialog>

@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             foreach (SiteSetting::query()->get(['key', 'value']) as $setting) {
-                if (in_array($setting->key, ['name', 'title', 'description', 'hotline', 'email', 'website', 'address', 'hours', 'lead_interests'], true)) {
+                if (in_array($setting->key, ['name', 'title', 'description', 'hotline', 'email', 'website', 'address', 'hours', 'lead_interests', 'zalo', 'videos', 'hero_image', 'intro_image', 'intro_background', 'header_logo', 'footer_logo'], true)) {
                     config()->set('site.'.$setting->key, $setting->value);
                 }
             }

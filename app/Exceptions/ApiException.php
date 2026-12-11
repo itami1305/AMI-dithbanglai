@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Support\SystemLog;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
@@ -116,6 +117,10 @@ class ApiException extends RuntimeException
             'code' => $this->errorCode,
             'exception' => $this->getPrevious(),
         ]);
+
+        if ($this->status >= 500) {
+            SystemLog::exception($this->getPrevious() ?? $this, 'xử lý API /'.request()->path(), ['code' => $this->errorCode, 'status' => $this->status]);
+        }
     }
 
     public function toResponse(): JsonResponse

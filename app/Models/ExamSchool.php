@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\SchoolStatus;
 use App\Enums\SchoolType;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAddress;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExamSchool extends Model
 {
-    use HasAddress, HasFactory;
+    use Auditable, HasAddress, HasFactory;
 
     /** Days before a licence expiry at which the admin list starts warning. */
     public const EXPIRY_WARNING_DAYS = 30;

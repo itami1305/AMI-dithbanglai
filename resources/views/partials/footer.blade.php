@@ -3,7 +3,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-gray-800">
             <div class="col-span-1 md:col-span-2 space-y-4">
                 <div class="inline-block bg-white px-3 py-1.5 rounded-xl">
-                    <img src="{{ asset('images/logo-ami.webp') }}" alt="{{ config('site.name') }}" width="60" height="60" loading="lazy" class="h-[60px] w-[60px]">
+                    <img src="{{ asset(config('site.footer_logo') ?: 'images/logo-ami.webp') }}" alt="{{ config('site.name') }}" loading="lazy" class="h-[60px] w-auto max-w-[220px] object-contain">
                 </div>
                 <p class="text-sm text-gray-400 max-w-md leading-relaxed">
                     <strong>{{ config('site.name') }}</strong> – Nền tảng đào tạo lái xe hiện đại, đồng hành cùng hàng trăm nghìn học viên chinh phục tấm bằng lái an toàn, vững tay lái trên mọi hành trình.

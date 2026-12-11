@@ -36,4 +36,5 @@ writeFileSync(htmlPath, html.slice(0, a + START.length) + '\n' + md.trimEnd() + 
 
 const diagrams = (md.match(/^```mermaid$/gm) || []).length;
 const useCases = (md.match(/^### UC-/gm) || []).length;
-console.log(`Đã nhúng ${mdPath} → ${htmlPath} (${useCases} use case, ${diagrams} biểu đồ).`);
+const functions = (md.match(/^### FN-\d{2}-\d{2} /gm) || []).length;
+console.log(`Đã nhúng ${mdPath} → ${htmlPath} (${useCases} use case, ${functions} chức năng, ${diagrams} biểu đồ).`);

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LeadActivity extends Model
 {
+    use Auditable;
+
     public const UPDATED_AT = null;
 
     public const TYPES = [

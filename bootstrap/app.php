@@ -2,6 +2,7 @@
 
 use App\Exceptions\ApiException;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\SystemLog;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Lỗi thoát ra ngoài try/catch của controller (middleware, binding, lệnh artisan...) vẫn được ghi chi tiết.
+        $exceptions->report(function (Throwable $e): void {
+            if (! SystemLog::isExpected($e)) {
+                SystemLog::exception($e);
+            }
+        });
+
         $exceptions->render(function (Throwable $e, Request $request) {
             if (! $request->is('v1/*')) {
                 return null;

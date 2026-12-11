@@ -4,6 +4,7 @@
     <div class="font-ami bg-[#eeeeee]">
         @include('pages.home.hero')
         @include('pages.home.stats')
+        @include('pages.home.videos')
         @include('pages.home.categories')
         @include('pages.home.schools')
         @include('pages.home.reasons')

@@ -31,6 +31,29 @@ class PagesTest extends TestCase
         }
     }
 
+    public function test_home_lists_intro_videos_from_youtube_links(): void
+    {
+        config(['site.videos' => [
+            ['title' => 'Video có link', 'youtube' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10'],
+            ['title' => 'Video rút gọn', 'youtube' => 'https://youtu.be/abcdefghijk?si=x'],
+            ['title' => 'Video sắp có', 'youtube' => null],
+        ]]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('id="video"', false)
+            ->assertSee('data-video-id="dQw4w9WgXcQ"', false)
+            ->assertSee('data-video-id="abcdefghijk"', false)
+            ->assertSee('Sắp ra mắt')
+            ->assertSee('Video giới thiệu');
+    }
+
+    public function test_home_hides_video_section_without_videos(): void
+    {
+        config(['site.videos' => []]);
+
+        $this->get('/')->assertOk()->assertDontSee('id="video"', false);
+    }
+
     public function test_google_analytics_only_when_configured(): void
     {
         config(['site.ga_id' => null]);

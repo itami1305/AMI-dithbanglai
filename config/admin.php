@@ -6,16 +6,11 @@ use App\Models\CoursePackage;
 use App\Models\ExamSchedule;
 use App\Models\LicenseClass;
 use App\Models\QuestionSet;
-use App\Models\SiteSetting;
 
 return [
     'seed' => [
         'email' => env('ADMIN_SEED_EMAIL'),
         'password' => env('ADMIN_SEED_PASSWORD'),
-    ],
-    'site' => [
-        'label' => 'Thông tin website', 'model' => SiteSetting::class, 'key' => 'key',
-        'fields' => ['key' => 'required|string|max:50', 'value' => 'required|json'], 'json' => ['value'],
     ],
     'classes' => [
         'label' => 'Hạng bằng', 'model' => LicenseClass::class,
