@@ -60,7 +60,7 @@ const MAN = {
     <div class="card"><h2><img src="img/ui/hv2-mu.webp" alt="">Học viên: Lê Hoàng Nam&ensp;•&ensp;Khóa B2</h2>${so([['Đã học:', '18/40 giờ'], ['Còn lại:', '22 giờ'], ['DAT:', '512/810 km']])}
       <div class="dong"><span>Hoàn thành khóa học</span><b>65%</b></div>${thanh(65)}</div>
     ${khoi('lich', 'Buổi học sắp tới', `<ul class="tin"><li>${ic('dongho')}<b>Thứ Năm, 17/12 • 08:00 - 10:00</b></li><li>${ic('sach')}Thực hành Sa hình (Bài 1 - 5)</li><li>${ic('nguoi')}Thầy Nguyễn Văn Hùng</li><li>${ic('ghim')}Xe 30A-567.89 • Bãi tập số 1</li></ul><button class="cta" data-go="dat-lich">Chi tiết & Chỉ đường</button>`)}
-    <div class="card muc">${[['lich', 'Đặt lịch tập xe', 'data-go="dat-lich"'], ['sach', 'Ôn 600 câu lý thuyết', 'data-go="on-tap"'], ['phim', '120 tình huống mô phỏng', 'data-soon'], ['xe', 'Nhật ký thực hành DAT', 'data-go="tien-do"']].map(([i, t, a]) => `<button ${a}>${ic(i)}<span>${t}</span>${ic('phai')}</button>`).join('')}</div>`],
+    <div class="card muc">${[['lich', 'Đặt lịch tập xe', 'data-go="dat-lich"'], ['sach', 'Ôn 600 câu lý thuyết', 'data-go="on-tap"'], ['phim', 'Video mẹo sa hình', 'data-soon'], ['xe', 'Nhật ký thực hành DAT', 'data-go="tien-do"']].map(([i, t, a]) => `<button ${a}>${ic(i)}<span>${t}</span>${ic('phai')}</button>`).join('')}</div>`],
 
   'dat-lich': ['ĐẶT LỊCH TẬP XE', () => `
     <h2>Chọn ngày</h2><div class="ngay">${DAYS.map(([w, d]) => `<button data-ngay="${d}" data-w="${w}" aria-pressed="${d == 17}"><span>${w}</span><b>${d}</b></button>`).join('')}</div>
@@ -71,7 +71,7 @@ const MAN = {
   'on-tap': ['ÔN TẬP LÝ THUYẾT', () => '<div id="quiz"></div>', () => quiz()],
 
   'tien-do': ['TIẾN ĐỘ KHÓA HỌC', () => {
-    const L = [['DAT', 63, '512 / 810 km'], ['Lý thuyết', 75, '450 / 600 câu'], ['Mô phỏng', 71, '85 / 120 TH']];
+    const L = [['DAT', 63, '512 / 810 km'], ['Lý thuyết', 75, '450 / 600 câu'], ['Sân tập', 63, '150 / 240 km']];
     return (M == 1
       ? `<div class="vong">${L.map(([a, p, s]) => `<div class="card"><div class="ring" style="--p:${p}"><b>${p}%</b></div><b>${a}</b><span>${s}</span></div>`).join('')}</div>`
       : khoi('chart', 'Kết quả học tập', L.map(([a, p, s]) => `<div class="dong"><span>${a}</span><b>${s}</b></div>${thanh(p)}`).join('')))
