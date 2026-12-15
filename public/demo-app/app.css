@@ -112,6 +112,46 @@ button.hv{--ac:#c72628}.m1 button.hv{padding:.9rem 1.4rem;background:#fff;border
 textarea{width:100%;padding:1.2rem;border:.12rem solid #a9afb9;border-radius:.9rem;font:inherit;font-size:1.6rem;resize:none}
 
 /* Trong khung của index.html: khung máy do index vẽ, app phủ kín iframe */
+/* ---- Giấy tờ ---- */
+.ke.gt .ic{width:2rem;color:#2a8a4c;flex:none}
+.ke.gt li>div{flex:1}.ke.gt li{align-items:flex-start}
+.ke.gt li .hoan{color:#2a8a4c;font-size:1.3rem}.ke.gt li .thieu{color:#a62023;font-size:1.3rem}
+
+/* ---- Học phí ---- */
+.hp-tong{display:grid;gap:.8rem}.hp-row{display:flex;justify-content:space-between;gap:1rem;font-size:1.5rem}
+.hp-row b{font-weight:700}.hp-row.hoan b{color:#2a8a4c}.hp-row.thieu b{color:#a62023}
+.hp-tong .bar{margin-top:.4rem}
+
+/* ---- Badge trạng thái ---- */
+.badge{display:inline-block;padding:.15rem .6rem;border-radius:.5rem;font-size:1.2rem;font-weight:600;vertical-align:middle;margin-left:.6rem}
+.badge.cho{background:#fff4da;color:#8a5a00}.badge.xong{background:#e8f5ec;color:#2a7d46}
+
+/* ---- Sub-heading trong khối ---- */
+.sub-h{font-size:1.35rem;font-weight:600;margin:.8rem 0 -.2rem;color:#4b525d}
+
+/* ---- Nhắc lịch thi ---- */
+.nhac{padding:.8rem;background:#fffbea;border-radius:.7rem;border:.1rem solid #f0d87a}
+
+/* ---- Thông báo màn ---- */
+.tb-ds li{display:flex;align-items:center;gap:1rem;padding:1rem 0;position:relative}
+.tb-ds li:first-child{padding-top:0}.tb-ds li:last-child{padding-bottom:0}
+.tb-ds li+li{border-top:.1rem solid #e3e6ec}
+.tb-ds .dot{flex:none;width:.9rem;height:.9rem;border-radius:50%;background:var(--ac)}
+.tb-ds li>div{flex:1}
+.moi-tb b{font-weight:700}
+
+/* ---- Loại buổi (khai ca) ---- */
+.loai-buoi{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.4rem}
+.loai-buoi button{min-height:4rem;border-radius:.8rem;font-size:1.35rem;font-weight:600;color:#3f4650;box-shadow:inset 0 0 0 .12rem #aab1bc}
+.loai-buoi [aria-pressed=true]{background:var(--ac);color:var(--chu);box-shadow:none}
+
+/* ---- Học viên trong sát hạch ---- */
+.hv-sh-list li.hv-sh{display:flex;align-items:center;gap:1.1rem;padding:.7rem 0}
+.hv-sh-list li.hv-sh:first-child{padding-top:0}.hv-sh-list li.hv-sh:last-child{padding-bottom:0}
+.hv-sh-list li.hv-sh+li.hv-sh{border-top:.1rem solid #e3e6ec}
+.hv-sh i{flex:none;display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:#fde7e6;color:#a92a2c;font-style:normal;font-weight:700}
+.hv-sh div{display:grid}
+
 .khung{font-size:calc(100vw/39)}.khung body{display:block}.khung #phone{width:100%;border-radius:0;box-shadow:none}.khung section{height:100vh}
 /* Điện thoại thật: bỏ khung, bỏ thanh trạng thái vẽ sẵn */
 @media(max-width:500px){
