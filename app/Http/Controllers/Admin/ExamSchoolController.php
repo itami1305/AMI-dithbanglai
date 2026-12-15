@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ExamSchoolRequest;
 use App\Models\ExamSchool;
 use App\Models\LicenseClass;
+use App\Support\FileUpload;
 use App\Support\SystemLog;
 use App\Support\VietnamAddress;
 use Illuminate\Database\Eloquent\Builder;
@@ -159,7 +160,7 @@ class ExamSchoolController extends Controller
             if ($upload === null && ! $request->boolean("remove_{$column}")) {
                 continue;
             }
-            $school->update([$column => $upload?->store("exam-schools/{$school->id}", self::DISK)]);
+            $school->update([$column => $upload ? FileUpload::store($upload, "exam-schools/{$school->id}", self::DISK) : null]);
             if ($old) {
                 Storage::disk(self::DISK)->delete($old);
             }

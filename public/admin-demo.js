@@ -464,3 +464,53 @@ document.addEventListener('DOMContentLoaded', () => {
         if (dialog.dataset.changed === 'true') location.reload();
     });
 });
+
+// Trình soạn HTML đơn giản cho textarea[data-html-editor]: in đậm, nghiêng, gạch chân, danh sách.
+// Không có JS thì textarea vẫn dùng được; máy chủ (SafeHtml) luôn lọc lại HTML khi lưu.
+document.querySelectorAll('textarea[data-html-editor]').forEach(textarea => {
+    const tools = [
+        ['bold', 'B', 'In đậm'], ['italic', 'I', 'In nghiêng'], ['underline', 'U', 'Gạch chân'],
+        ['insertUnorderedList', '• Danh sách', 'Danh sách gạch đầu dòng'], ['insertOrderedList', '1. Danh sách', 'Danh sách đánh số'],
+        ['removeFormat', 'Xóa định dạng', 'Xóa định dạng'],
+    ];
+    const wrap = document.createElement('div');
+    wrap.className = 'html-editor';
+    const bar = document.createElement('div');
+    bar.className = 'html-editor-bar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Định dạng nội dung');
+    const area = document.createElement('div');
+    area.className = 'html-editor-area';
+    area.contentEditable = 'true';
+    area.setAttribute('role', 'textbox');
+    area.setAttribute('aria-multiline', 'true');
+    if (textarea.getAttribute('aria-labelledby')) area.setAttribute('aria-labelledby', textarea.getAttribute('aria-labelledby'));
+    area.innerHTML = textarea.value;
+    tools.forEach(([command, text, label]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn gh sm';
+        button.textContent = text;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.addEventListener('mousedown', event => event.preventDefault()); // giữ vùng chọn trong khung soạn
+        button.addEventListener('click', () => {
+            area.focus();
+            document.execCommand(command, false);
+            sync();
+        });
+        bar.appendChild(button);
+    });
+    const sync = () => { textarea.value = area.innerHTML; };
+    area.addEventListener('input', sync);
+    // Dán vào thì chỉ lấy chữ, tránh kéo theo định dạng/màu từ Word hay trang web.
+    area.addEventListener('paste', event => {
+        event.preventDefault();
+        document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+    });
+    textarea.form?.addEventListener('submit', sync);
+    textarea.hidden = true;
+    textarea.required = false;
+    textarea.before(wrap);
+    wrap.append(bar, area);
+});

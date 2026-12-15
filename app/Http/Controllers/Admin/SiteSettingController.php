@@ -6,6 +6,7 @@ use App\Enums\SettingType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SiteSettingRequest;
 use App\Models\SiteSetting;
+use App\Support\FileUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -81,7 +82,7 @@ class SiteSettingController extends Controller
         }
 
         $old = $setting->uploadedPath();
-        $path = $upload->store(SiteSetting::UPLOAD_DIR, SiteSetting::UPLOAD_DISK);
+        $path = FileUpload::store($upload, SiteSetting::UPLOAD_DIR, SiteSetting::UPLOAD_DISK);
         try {
             $setting->value = SiteSetting::UPLOAD_DISK.'/'.$path;
             $setting->save();

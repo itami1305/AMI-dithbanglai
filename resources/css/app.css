@@ -161,22 +161,51 @@
         .ami-intro__btn { padding: 10px 20px; border-radius: 8px; }
     }
 
-    /* Danh sách video giới thiệu: trượt ngang, tự chạy (app.js). */
-    .ami-videos { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 2px 8px; }
-    .ami-videos::-webkit-scrollbar { display: none; }
-    @media (min-width: 640px) { .ami-videos { grid-auto-columns: calc((100% - 16px) / 2); } }
-    @media (min-width: 1024px) { .ami-videos { grid-auto-columns: calc((100% - 48px) / 4); } }
-    .ami-video { scroll-snap-align: start; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
-    .ami-video__thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #111; }
-    .ami-video__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-    .ami-video__thumb--soon img { height: 122%; object-position: center top; }
-    .ami-video:hover .ami-video__thumb img { transform: scale(1.06); }
+    /* Nội dung HTML của mẹo thi (Quản trị > Mẹo thi). */
+    .ami-rich { font-size: 14px; line-height: 1.65; color: #374151; }
+    .ami-rich > * + * { margin-top: 10px; }
+    .ami-rich ul, .ami-rich ol { display: grid; gap: 8px; padding-left: 22px; }
+    .ami-rich ul { list-style: disc; }
+    .ami-rich ol { list-style: decimal; }
+    .ami-rich li::marker { color: #dc2626; font-weight: 700; }
+    .ami-rich strong, .ami-rich b { color: #111827; }
+
+    /* Video giới thiệu: khung phát cố định ở trên, danh sách chọn video ở dưới (home.js). */
+    .ami-vplayer { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, .1); }
+    .ami-vplayer__stage { position: relative; aspect-ratio: 16 / 9; background: #111; overflow: hidden; }
+    .ami-vplayer__cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .ami-vplayer__cover img { width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
+    .ami-vplayer__cover:disabled { cursor: default; }
+    .ami-vplayer__cover:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+    .ami-vplayer__cover .ami-video__play { width: 72px; height: 72px; margin: -36px 0 0 -36px; font-size: 28px; }
+    .ami-vplayer__frame { position: absolute; inset: 0; }
+    .ami-vplayer__frame:empty { display: none; }
+    .ami-vplayer__frame iframe { width: 100%; height: 100%; border: 0; }
+    .ami-vplayer__nav { position: absolute; top: 50%; z-index: 1; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-top: -20px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: #ad0909; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: background .2s, color .2s; }
+    .ami-vplayer__nav:hover, .ami-vplayer__nav:focus-visible { background: #ad0909; color: #fff; }
+    .ami-vplayer__nav--prev { left: 10px; }
+    .ami-vplayer__nav--next { right: 10px; }
+    .ami-vplayer.is-playing .ami-vplayer__nav { display: none; }
+    .ami-vplayer__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+    .ami-vplayer__title { font-size: 17px; font-weight: 700; line-height: 1.35; color: #222; }
+    .ami-vplayer__count { flex: none; font-size: 13px; font-weight: 700; color: #777; }
     .ami-video__play { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding-left: 4px; border-radius: 999px; background: #ad0909; color: #fff; font-size: 22px; animation: ami-play 2s ease-out infinite; }
-    .ami-video__thumb:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
-    .ami-video__soon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); color: #fff; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
-    .ami-video__title { padding: 10px 12px 12px; font-size: 14px; font-weight: 700; line-height: 1.35; color: #222; }
-    .ami-video-nav { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; background: #fff; color: #ad0909; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
-    .ami-video-nav:hover { background: #ad0909; color: #fff; }
+    .ami-video__soon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); color: #fff; font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .ami-video__play[hidden], .ami-video__soon[hidden] { display: none; }
+    .ami-vlist { display: grid; grid-auto-flow: column; grid-auto-columns: 44%; gap: 12px; max-width: 720px; margin: 14px auto 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 2px 2px 8px; }
+    .ami-vlist[hidden] { display: none; }
+    @media (min-width: 640px) { .ami-vlist { grid-auto-columns: calc((100% - 36px) / 4); } }
+    .ami-vlist li { scroll-snap-align: start; }
+    .ami-vlist__item { display: block; width: 100%; height: 100%; text-align: left; background: #fff; border-radius: 10px; overflow: hidden; border: 2px solid transparent; box-shadow: 0 2px 6px rgba(0, 0, 0, .08); transition: border-color .2s, transform .2s; }
+    .ami-vlist__item:hover { transform: translateY(-2px); }
+    .ami-vlist__item:focus-visible { outline: 3px solid #f59e0b; outline-offset: 1px; }
+    .ami-vlist__item.is-active { border-color: #ad0909; }
+    .ami-vlist__thumb { position: relative; display: block; aspect-ratio: 16 / 9; background: #111; overflow: hidden; }
+    .ami-vlist__thumb img { width: 100%; height: 100%; object-fit: cover; opacity: .75; transition: opacity .2s; }
+    .ami-vlist__item.is-active .ami-vlist__thumb img, .ami-vlist__item:hover .ami-vlist__thumb img { opacity: 1; }
+    .ami-vlist__soon { position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .ami-vlist__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 8px 10px; font-size: 13px; font-weight: 700; line-height: 1.35; color: #333; }
+    .ami-vlist__item.is-active .ami-vlist__title { color: #ad0909; }
     @keyframes ami-play { 0% { box-shadow: 0 0 0 0 rgba(173, 9, 9, .7); } 100% { box-shadow: 0 0 0 16px rgba(173, 9, 9, 0); } }
 
     /* Cỡ số co theo bề rộng ô (container query) để "180.000+" không tràn ở mọi khổ màn hình. */

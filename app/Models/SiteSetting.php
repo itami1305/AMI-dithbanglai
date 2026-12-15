@@ -33,7 +33,6 @@ class SiteSetting extends Model
         'header_logo' => 'Logo header',
         'footer_logo' => 'Logo footer',
         'zalo' => 'Liên kết Zalo',
-        'videos' => 'Video giới thiệu trang chủ',
     ];
 
     public $incrementing = false;

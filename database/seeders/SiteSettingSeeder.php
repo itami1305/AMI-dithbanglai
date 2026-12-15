@@ -39,7 +39,7 @@ class SiteSettingSeeder extends Seeder
 
         SiteSetting::firstOrCreate(['key' => 'stats'], ['type' => SettingType::Json, 'value' => [
             ['value' => '180.000+', 'label' => 'Học viên đã tốt nghiệp'],
-            ['value' => '98%', 'label' => 'Tỉ lệ thi đậu ngay lần đầu'],
+            ['value' => '68%', 'label' => 'Tỉ lệ thi đậu ngay lần đầu'],
             ['value' => '63', 'label' => 'Sân tập liên kết toàn quốc'],
         ]]);
     }

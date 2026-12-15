@@ -13,42 +13,19 @@
             <p class="text-gray-600 mt-3">Ghi nhớ nhanh 600 câu hỏi lý thuyết và 11 bài thi thực hành sa hình chỉ trong 2 giờ ôn luyện.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <x-tip-card number="01" title="Mẹo chọn đáp án nhanh (Từ khóa vàng)">
-                <ul class="space-y-3 text-sm text-gray-700 leading-relaxed">
-                    <li class="p-3 bg-red-50/70 rounded-xl"><strong class="text-red-700">Chọn ngay đáp án có từ:</strong> "Bị nghiêm cấm", "Không được phép", "Chấp hành", "Giảm tốc độ về bên phải".</li>
-                    <li class="p-3 bg-gray-50 rounded-xl"><strong>Câu hỏi về nồng độ cồn:</strong> Luôn chọn đáp án "Bị nghiêm cấm" (Tuyệt đối không có nồng độ cồn khi lái xe).</li>
-                    <li class="p-3 bg-gray-50 rounded-xl"><strong>Câu hỏi về độ tuổi:</strong> Hạng A1, B (18 tuổi) – Hạng C1 (18 tuổi) – Hạng C (21 tuổi) – Hạng D1, D2 (24 tuổi) – Hạng D (27 tuổi).</li>
-                </ul>
-            </x-tip-card>
-
-            <x-tip-card number="02" title='Quy tắc giải sa hình "Nhất chớm - Nhì ưu"'>
-                <ol class="space-y-2.5 text-sm text-gray-700 list-decimal list-inside">
-                    <li><strong>Nhất chớm:</strong> Xe nào đã đi vào giao lộ trước thì được quyền đi trước.</li>
-                    <li><strong>Nhì ưu:</strong> Xe ưu tiên theo thứ tự: <em>Hỏa (Cứu hỏa) → Sự (Quân sự) → An (Công an) → Thương (Cứu thương)</em>.</li>
-                    <li><strong>Tam đường:</strong> Xe đi trên đường ưu tiên (nhìn biển báo tam giác/hình thoi).</li>
-                    <li><strong>Tứ hướng:</strong> Bên phải trống → Rẽ phải → Đi thẳng → Rẽ trái.</li>
-                </ol>
-            </x-tip-card>
-
-            <x-tip-card number="03" title="Mẹo 120 tình huống mô phỏng (Căn điểm 5/5)">
-                <p class="text-sm text-gray-600 mb-3">Bấm phím <strong>Space (Cách)</strong> ngay tại thời điểm phát hiện dấu hiệu nguy hiểm sớm nhất:</p>
-                <ul class="space-y-2 text-sm text-gray-700">
-                    <li><x-icon name="caret-right" class="text-red-600 mr-2" /> <strong>Xe phía trước phanh gấp:</strong> Bấm ngay khi đèn phanh đỏ của xe trước vừa bật sáng.</li>
-                    <li><x-icon name="caret-right" class="text-red-600 mr-2" /> <strong>Xe chuyển làn / vượt ẩu:</strong> Bấm ngay khi bánh xe trước của xe đó vừa đè lên vạch kẻ đường.</li>
-                    <li><x-icon name="caret-right" class="text-red-600 mr-2" /> <strong>Người đi bộ sang đường:</strong> Bấm ngay khi người đi bộ vừa bước chân xuống lòng đường.</li>
-                </ul>
-            </x-tip-card>
-
-            <x-tip-card number="04" title="Lưu ý chống rớt trực tiếp khi thi sa hình">
-                <ul class="space-y-2.5 text-sm text-gray-700">
-                    <li><x-icon name="circle-xmark" class="text-red-600 mr-2" /> Quên bật xi-nhan trái lúc xuất phát và xi-nhan phải khi kết thúc (-5 điểm/lần).</li>
-                    <li><x-icon name="circle-xmark" class="text-red-600 mr-2" /> Không thắt dây an toàn trước khi xe lăn bánh (Truất quyền thi ngay lập tức).</li>
-                    <li><x-icon name="circle-xmark" class="text-red-600 mr-2" /> Dừng xe non hoặc lố vạch dừng người đi bộ và dốc cầu (-5 điểm).</li>
-                    <li><x-icon name="circle-check" class="text-green-600 mr-2" /> Giữ tốc độ chậm, côn ra ga vào nhịp nhàng, điểm đậu tối thiểu <strong>80/100 điểm</strong>.</li>
-                </ul>
-            </x-tip-card>
-        </div>
+        {{-- Mẹo quản lý trong Quản trị > Mẹo thi; nội dung đã được SafeHtml lọc khi lưu. --}}
+        @if ($tips->isNotEmpty())
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                @foreach ($tips as $tip)
+                    <x-tip-card :number="str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT)" :title="$tip->title">
+                        <div class="ami-rich">{!! $tip->content !!}</div>
+                    </x-tip-card>
+                @endforeach
+            </div>
+        @else
+            <p class="text-center text-gray-600">Mẹo thi đang được cập nhật.</p>
+        @endif
     </div>
 </section>
+@include('partials.video-player', ['videos' => $tipVideos, 'sectionId' => 'video-meo-thi', 'title' => \App\Enums\VideoKind::Tip->label()])
 @endsection

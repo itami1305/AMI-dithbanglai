@@ -13,7 +13,7 @@
     </div>
 </section>
 <div class="ami-container grid gap-3 pb-8 sm:grid-cols-3 md:gap-5 md:pb-10">
-    @foreach (['180.000+' => 'Học viên đã tốt nghiệp', '98%' => 'Thi đậu ngay lần đầu', '63' => 'Sân tập liên kết'] as $number => $label)
+    @foreach (['180.000+' => 'Học viên đã tốt nghiệp', '68%' => 'Thi đậu ngay lần đầu', '63' => 'Sân tập liên kết'] as $number => $label)
         <div class="ami-stat rounded-xl bg-white px-4 py-3 shadow-sm sm:px-2 sm:py-5">
             <div class="ami-stat__number">{{ $number }}</div>
             <p class="text-sm font-bold text-gray-700 sm:mt-2">{{ $label }}</p>

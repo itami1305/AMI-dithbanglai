@@ -7,6 +7,8 @@ use App\Models\AdminUser;
 use App\Models\ExamSchedule;
 use App\Models\ExamSchool;
 use App\Models\Lead;
+use App\Models\Tip;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -31,27 +33,42 @@ class PagesTest extends TestCase
         }
     }
 
-    public function test_home_lists_intro_videos_from_youtube_links(): void
+    public function test_home_shows_intro_and_tip_video_players_with_active_videos_in_order(): void
     {
-        config(['site.videos' => [
-            ['title' => 'Video có link', 'youtube' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10'],
-            ['title' => 'Video rút gọn', 'youtube' => 'https://youtu.be/abcdefghijk?si=x'],
-            ['title' => 'Video sắp có', 'youtube' => null],
-        ]]);
+        Video::query()->delete();
+        Video::factory()->create(['title' => 'Video rút gọn', 'youtube_url' => 'https://youtu.be/abcdefghijk?si=x', 'sort_order' => 20]);
+        Video::factory()->create(['title' => 'Video có link', 'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10', 'sort_order' => 10]);
+        Video::factory()->upcoming()->create(['title' => 'Video sắp có', 'sort_order' => 30]);
+        Video::factory()->inactive()->create(['title' => 'Video đã ẩn']);
+        Video::factory()->tip()->create(['title' => 'Mẹo đỗ sa hình', 'youtube_url' => 'https://youtu.be/zyxwvutsrqp']);
 
         $this->get('/')->assertOk()
-            ->assertSee('id="video"', false)
-            ->assertSee('data-video-id="dQw4w9WgXcQ"', false)
-            ->assertSee('data-video-id="abcdefghijk"', false)
+            ->assertSeeInOrder(['id="video"', 'data-video-id="dQw4w9WgXcQ"', 'data-video-id="abcdefghijk"', 'Video sắp có', 'id="video-meo-thi"', 'Video mẹo thi', 'data-video-id="zyxwvutsrqp"'], false)
             ->assertSee('Sắp ra mắt')
-            ->assertSee('Video giới thiệu');
+            ->assertDontSee('Video đã ẩn');
     }
 
-    public function test_home_hides_video_section_without_videos(): void
+    public function test_home_hides_video_sections_without_active_videos(): void
     {
-        config(['site.videos' => []]);
+        Video::query()->delete();
+        Video::factory()->inactive()->create();
+        Video::factory()->tip()->inactive()->create();
 
-        $this->get('/')->assertOk()->assertDontSee('id="video"', false);
+        $this->get('/')->assertOk()->assertDontSee('id="video"', false)->assertDontSee('id="video-meo-thi"', false);
+    }
+
+    public function test_tips_page_shows_active_tips_and_tip_videos(): void
+    {
+        Tip::query()->delete();
+        Video::query()->delete();
+        Tip::factory()->create(['title' => 'Mẹo thứ hai', 'content' => '<ul><li><strong>Nhì ưu:</strong> xe ưu tiên</li></ul>', 'sort_order' => 20]);
+        Tip::factory()->create(['title' => 'Mẹo thứ nhất', 'sort_order' => 10]);
+        Tip::factory()->inactive()->create(['title' => 'Mẹo đã ẩn']);
+        Video::factory()->tip()->create(['youtube_url' => 'dQw4w9WgXcQ']);
+
+        $this->get('/meo-thi')->assertOk()
+            ->assertSeeInOrder(['01', 'Mẹo thứ nhất', '02', 'Mẹo thứ hai', '<strong>Nhì ưu:</strong>', 'id="video-meo-thi"', 'data-video-id="dQw4w9WgXcQ"'], false)
+            ->assertDontSee('Mẹo đã ẩn');
     }
 
     public function test_google_analytics_only_when_configured(): void

@@ -6,6 +6,8 @@
         ['route' => 'admin.content.index', 'section' => 'courses', 'label' => 'Khóa học', 'icon' => 'book'],
         ['route' => 'admin.content.index', 'section' => 'schedules', 'label' => 'Lịch thi', 'icon' => 'calendar'],
         ['route' => 'admin.schools.*', 'href' => 'admin.schools.index', 'label' => 'Trường thi', 'icon' => 'grid'],
+        ['route' => 'admin.tips.*', 'href' => 'admin.tips.index', 'label' => 'Mẹo thi', 'icon' => 'book'],
+        ['route' => 'admin.videos.*', 'href' => 'admin.videos.index', 'label' => 'Video giới thiệu', 'icon' => 'play'],
         ['route' => 'admin.settings.*', 'href' => 'admin.settings.index', 'label' => 'Website', 'icon' => 'grid'],
     ];
 @endphp

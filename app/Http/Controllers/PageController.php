@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\VideoKind;
 use App\Models\ExamSchool;
+use App\Models\Tip;
+use App\Models\Video;
 use App\Support\VietnamAddress;
 use Illuminate\Http\Request;
 
@@ -20,6 +23,8 @@ class PageController extends Controller
                 'provinces' => ExamSchool::query()->active()->whereNotNull('province')->distinct()->orderBy('province')->pluck('province'),
                 'selectedProvince' => $province,
                 'schools' => $province !== '' ? ExamSchool::query()->active()->where('province', $province)->orderBy('name')->get() : collect(),
+                'introVideos' => Video::query()->shown(VideoKind::Intro)->get(),
+                'tipVideos' => Video::query()->shown(VideoKind::Tip)->get(),
             ]);
         });
     }
@@ -27,7 +32,10 @@ class PageController extends Controller
     public function tips()
     {
         return $this->tryAction('tải trang mẹo thi', function () {
-            return view('pages.tips');
+            return view('pages.tips', [
+                'tips' => Tip::query()->shown()->get(),
+                'tipVideos' => Video::query()->shown(VideoKind::Tip)->get(),
+            ]);
         });
     }
 

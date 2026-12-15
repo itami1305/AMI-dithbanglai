@@ -47,8 +47,8 @@
 | `ACT-GUEST` | Khách (người quan tâm) | Website AMI, app (qua API) | API key ứng dụng, không có tài khoản | Để lại thông tin liên hệ → tạo lead. |
 | `ACT-ADMIN` | Admin AMI | Admin web `/admin` | Guard `admin` (session) **[ĐÃ LÀM]** | Quản lý lead, hồ sơ, tài khoản, trường, tài chính, thi, GPLX. |
 | `ACT-ADMIN-*` | Vai trò admin nội bộ: Quản trị (`ACT-ADMIN-SUPER`), Tư vấn (`ACT-ADMIN-SALES`), Kế toán (`ACT-ADMIN-ACC`) | Admin web | Guard `admin` + vai trò **[KẾ HOẠCH · Đợt 1]** | Hiện `admin_users` chỉ có `is_active`, chưa có vai trò. |
-| `ACT-STUDENT` | Học viên | **App học viên** (iOS/Android) qua API `/v1` | Token cá nhân loại học viên (đề xuất Sanctum) **[KẾ HOẠCH · Đợt 1]** | Tài khoản **do admin cấp** (không tự đăng ký). Xem/cập nhật hồ sơ của mình, xem tiến độ, đặt ca, xem học phí, thi, GPLX. |
-| `ACT-TEACHER` | Giáo viên (thuộc trường đối tác) | **App giáo viên** (iOS/Android) qua API `/v1` | Token cá nhân loại giáo viên (đề xuất Sanctum) **[KẾ HOẠCH · Đợt 1]** | Tự đăng ký và **đăng nhập được ngay**; sau khi admin duyệt mới được khai ca, xác nhận lượt đặt, điểm danh/tiến độ, tạo lịch thi cho học viên của trường mình (`BR-30`). |
+| `ACT-STUDENT` | Học viên | **App AMI — chế độ học viên** (iOS/Android) qua API `/v1` (`BR-34`) | Token cá nhân loại học viên (đề xuất Sanctum) **[KẾ HOẠCH · Đợt 1]** | Tài khoản **do admin cấp** (không tự đăng ký). Xem/cập nhật hồ sơ của mình, xem tiến độ, đặt ca, xem học phí, thi, GPLX. |
+| `ACT-TEACHER` | Giáo viên (thuộc trường đối tác) | **App AMI — chế độ giáo viên** (iOS/Android) qua API `/v1` (`BR-34`) | Token cá nhân loại giáo viên (đề xuất Sanctum) **[KẾ HOẠCH · Đợt 1]** | Tự đăng ký và **đăng nhập được ngay**; sau khi admin duyệt mới được khai ca, xác nhận lượt đặt, điểm danh/tiến độ, tạo lịch thi cho học viên của trường mình (`BR-30`). |
 | `ACT-SCHOOL` | Trường đối tác (đào tạo + thi) | **Ngoài hệ thống trong MVP** | Không có tài khoản | Cung cấp thông tin, xác minh giáo viên, nhận báo cáo do admin xuất. |
 | `ACT-SYSTEM` | Hệ thống (scheduler, queue, ràng buộc DB) | Nội bộ | — | Kiểm tra trùng, ghi nhật ký, gửi thông báo, nhắc lịch, tính công nợ. |
 
@@ -68,14 +68,16 @@ flowchart LR
         WEB["Website công khai"]
         API["API /v1<br/>API key + token cá nhân"]
         ADMWEB["Admin web<br/>guard admin"]
-        STUAPP["App học viên<br/>iOS / Android"]
-        TEAAPP["App giáo viên<br/>iOS / Android"]
+        subgraph APPAMI["App AMI (một app iOS / Android, BR-34)"]
+            STUAPP["Chế độ học viên"]
+            TEAAPP["Chế độ giáo viên"]
+        end
         CORE[("CSDL nghiệp vụ<br/>+ nhật ký bất biến")]
         JOBS["Queue / Scheduler<br/>email, nhắc lịch"]
     end
 
     MAIL["Nhà cung cấp email"]
-    PUSH["Push tới app HV / GV<br/>(bật khi app ra mắt)"]
+    PUSH["Push tới app AMI<br/>(bật khi app ra mắt)"]
 
     GUEST --> WEB --> API
     STU --> STUAPP -->|token học viên| API
@@ -89,7 +91,7 @@ flowchart LR
     ADM -.->|"báo cáo hoạt động GV<br/>(cần thỏa thuận dữ liệu, OPEN-7)"| SCH
 ```
 
-**Ranh giới MVP:** có admin web, **app học viên**, **app giáo viên** và API `/v1` dùng chung cho hai app; lưu token thiết bị cho push (chỉ bật gửi khi app ra mắt). Một app hai vai trò hay hai app riêng: `OPEN-9`. **Ngoài MVP:** web cho học viên/giáo viên, webhook/DAT, nhập Excel hàng loạt, Zalo/SMS, ngân hàng, hoàn tiền/hóa đơn, tài khoản trường đối tác, nhiều trung tâm.
+**Ranh giới MVP:** có admin web, **một app AMI** (iOS/Android) với hai chế độ **học viên** và **giáo viên** (`BR-34`, đã chốt `OPEN-9`), và API `/v1`; lưu token thiết bị cho push (chỉ bật gửi khi app ra mắt). **Ngoài MVP:** web cho học viên/giáo viên, webhook/DAT, nhập Excel hàng loạt, Zalo/SMS, ngân hàng, hoàn tiền/hóa đơn, tài khoản trường đối tác, nhiều trung tâm.
 
 ---
 
@@ -173,16 +175,19 @@ flowchart LR
         STU07("UC-STU-07 Xem lịch thi, kết quả, GPLX")
         STU08("UC-STU-08 Xem thông báo")
         STU09("UC-STU-09 Cập nhật hồ sơ của tôi")
+        STU10("UC-STU-10 Đánh giá buổi học")
+        STU11("UC-STU-11 Xem hồ sơ & đánh giá GV")
     end
     subgraph UCT["Giáo viên"]
         TEA01("UC-TEA-01 Tự đăng ký, chọn trường")
-        TEA02("UC-TEA-02 Đăng nhập app GV (cả khi chờ duyệt)")
+        TEA02("UC-TEA-02 Đăng nhập chế độ GV (cả khi chờ duyệt)")
         TEA03("UC-TEA-03 Tạo / sửa / xóa ca")
         TEA04("UC-TEA-04 Xác nhận / từ chối lượt đặt")
         TEA05("UC-TEA-05 Điểm danh & ghi tiến độ")
         TEA06("UC-TEA-06 Xem lịch dạy")
         TEA07("UC-TEA-07 Xem thông báo")
         TEA08("UC-TEA-08 Tạo lịch thi cho HV")
+        TEA09("UC-TEA-09 Xem đánh giá của tôi")
     end
     subgraph UCA["Admin"]
         ADM01("UC-ADM-01 Tạo lead")
@@ -201,6 +206,7 @@ flowchart LR
         ADM14("UC-ADM-14 Báo cáo hoạt động GV theo trường")
         ADM15("UC-ADM-15 Quản lý tài khoản & vai trò admin")
         ADM16("UC-ADM-16 Theo dõi lịch, điều chỉnh tiến độ")
+        ADM17("UC-ADM-17 Theo dõi & kiểm duyệt đánh giá buổi học")
     end
     subgraph UCY["Hệ thống"]
         SYS01("UC-SYS-01 Chuẩn hóa SĐT & phát hiện trùng")
@@ -216,9 +222,10 @@ flowchart LR
 
     GUEST --- GST01 & GST02
     STU --- STU02 & STU03 & STU04 & STU05 & STU06 & STU07 & STU08 & STU09
-    TEA --- TEA01 & TEA02 & TEA03 & TEA04 & TEA05 & TEA06 & TEA07 & TEA08
+    STU --- STU10 & STU11
+    TEA --- TEA01 & TEA02 & TEA03 & TEA04 & TEA05 & TEA06 & TEA07 & TEA08 & TEA09
     ADM --- ADM01 & ADM02 & ADM03 & ADM04 & ADM05 & ADM06 & ADM07 & ADM08
-    ADM --- ADM09 & ADM10 & ADM11 & ADM12 & ADM13 & ADM14 & ADM15 & ADM16
+    ADM --- ADM09 & ADM10 & ADM11 & ADM12 & ADM13 & ADM14 & ADM15 & ADM16 & ADM17
     SYS --- SYS01 & SYS02 & SYS03 & SYS04 & SYS05 & SYS06 & SYS07 & SYS08 & SYS09
 
     GST01 -.->|include| SYS01
@@ -236,6 +243,9 @@ flowchart LR
     TEA08 -.->|include| SYS03
     SYS04 -.->|nhắc trước ngày thi| STU08
     ADM10 -.->|include| SYS06
+    TEA05 -.->|"extend: có mặt → mời đánh giá"| STU10
+    STU10 -.->|include| SYS08
+    STU04 -.->|"extend: xem GV trước khi chọn"| STU11
 ```
 
 ---
@@ -359,7 +369,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    participant APP as App học viên / App giáo viên
+    participant APP as App AMI (chế độ HV / GV)
     participant API as API /v1 (token)
     participant DB as device_tokens
     participant Q as Queue (UC-SYS-03)
@@ -654,11 +664,21 @@ sequenceDiagram
 
 - Xem lịch tổng của mọi giáo viên; điều chỉnh tiến độ **bắt buộc lý do**, giữ lịch sử (`BR-02`).
 
+### UC-ADM-17 · Theo dõi & kiểm duyệt đánh giá buổi học — **[KẾ HOẠCH · Đợt 3]** · **[CHƯA CHỐT: OPEN-11]**
+
+- Danh sách đánh giá, lọc theo trường, giáo viên, số sao, khoảng thời gian, trạng thái (`ST-REVIEW`). Admin **thấy tên học viên**; giáo viên và học viên khác thì không (`BR-35`).
+- Hồ sơ giáo viên trong admin (UC-ADM-06) hiện cùng chỉ số như trên app: điểm trung bình, số lượt, phân bố sao, nhận xét gần đây, xu hướng theo tháng.
+- Admin **không sửa** nội dung hay số sao. Chỉ hai thao tác, đều **bắt buộc lý do**, ghi nhật ký (`BR-02`) và đảo lại được:
+  - **Ẩn nhận xét** vi phạm (thô tục, lộ thông tin cá nhân, quảng cáo): chữ bị ẩn, số sao vẫn tính.
+  - **Loại khỏi điểm** khi xác định không hợp lệ (đánh giá nhầm buổi, gian lận): không tính vào điểm, không hiện.
+- **Đề xuất (chờ chốt `OPEN-11`):** đánh giá 1–2 sao báo admin ngay; giáo viên có điểm trung bình 30 ngày gần nhất dưới 3,5 với từ 5 lượt trở lên vào danh sách cần xử lý. Admin xử lý ngoài hệ thống (trao đổi với trường) và ghi chú kết quả.
+- Gửi điểm đánh giá cho trường: chỉ sau thỏa thuận dữ liệu (`OPEN-7`, `BR-24`).
+
 ---
 
 ## 7. Use case — Học viên (`ACT-STUDENT`) và Khách (`ACT-GUEST`)
 
-> Học viên dùng **app học viên**; mọi use case `UC-STU-*` là màn hình app gọi API `/v1` bằng token học viên. Khách dùng website hoặc app (chưa đăng nhập).
+> Học viên dùng **app AMI ở chế độ học viên** (`BR-34`); mọi use case `UC-STU-*` là màn hình của chế độ này, gọi API `/v1` bằng token học viên. Khách dùng website hoặc app AMI khi chưa đăng nhập.
 
 ### UC-GST-01 · Gửi liên hệ / đăng ký tư vấn — **[ĐÃ LÀM]**
 
@@ -763,11 +783,54 @@ sequenceDiagram
 - **Đề xuất mặc định (chờ chốt `OPEN-1`):** học viên tự sửa email, ngày sinh, địa chỉ (tỉnh/phường/chi tiết), ảnh đại diện, tải giấy tờ; **chỉ admin** sửa họ tên, SĐT (định danh đăng nhập), số CCCD, hạng đăng ký, trạng thái hồ sơ, ghi danh.
 - Thay đổi của học viên có hiệu lực ngay, không cần duyệt (trừ giấy tờ). Mọi thay đổi ghi `profile_changes` (`BR-29`).
 
+### UC-STU-10 · Đánh giá buổi học — **[KẾ HOẠCH · Đợt 3]** · **[CHƯA CHỐT: OPEN-11 (hạn, tiêu chí, ngưỡng)]**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor T as Giáo viên (app)
+    participant API as API /v1
+    participant DB as bookings / lesson_reviews / teachers
+    participant N as UC-SYS-03
+    actor H as Học viên (app)
+
+    T->>API: Điểm danh Có mặt (UC-TEA-05)
+    API->>DB: booking → Hoàn tất (COMMIT)
+    DB-->>N: Sau commit: mời học viên đánh giá buổi học
+    N-->>H: Thông báo "Đánh giá buổi học với GV …"
+    H->>API: Mở buổi đã học, gửi đánh giá: số sao 1–5 (bắt buộc), tiêu chí, nhận xét (tùy chọn)
+    API->>API: Kiểm tra: lượt của chính HV (UC-SYS-08), trạng thái Hoàn tất,<br/>còn trong hạn đánh giá, chưa có đánh giá cho lượt này
+    alt Không hợp lệ
+        API-->>H: 422 / 404 + lý do
+    else Hợp lệ
+        API->>DB: Tạo lesson_review (Hiển thị) — unique theo booking
+        API->>DB: Tính lại điểm trung bình, số lượt của GV
+        API-->>H: Đã ghi nhận đánh giá
+        DB-->>N: Báo GV có đánh giá mới (không kèm tên HV)
+    end
+    opt Sửa trong hạn đánh giá
+        H->>API: Sửa số sao / nhận xét
+        API->>DB: Lưu bản mới, giữ bản cũ trong lịch sử; tính lại điểm GV
+    end
+```
+
+- **Đã chốt 15/12/2026:** học viên đánh giá buổi học; chất lượng đánh giá hiển thị trên hồ sơ giáo viên (UC-STU-11, UC-TEA-09, UC-ADM-17).
+- Chỉ lượt `Hoàn tất`. Lượt `Vắng mặt`, `HV hủy`, `GV hủy`, `Hết hạn chờ` **không** đánh giá được. Mỗi lượt tối đa một đánh giá (`BR-35`).
+- **Đề xuất (chờ chốt `OPEN-11`):** hạn đánh giá 7 ngày sau buổi học, sửa được trong hạn; mời đánh giá một lần, không nhắc lại; tiêu chí tùy chọn: đúng giờ, dễ hiểu, thái độ, an toàn; nhận xét tối đa 500 ký tự.
+- Đánh giá **không** ảnh hưởng tiến độ, lượt đặt hay điều kiện dự thi. Học viên không xóa được đánh giá đã gửi.
+
+### UC-STU-11 · Xem hồ sơ & đánh giá giáo viên — **[KẾ HOẠCH · Đợt 3]**
+
+- Khi chọn giáo viên để đặt ca (UC-STU-04, `BR-32`), học viên mở được hồ sơ giáo viên: họ tên, ảnh, trường, hạng dạy, **điểm trung bình, số lượt đánh giá, phân bố sao, nhận xét đang hiển thị** (mới nhất trước, không có tên người viết).
+- Chỉ xem được giáo viên `Hoạt động` thuộc trường mình đang ghi danh (`BR-10`).
+- Chưa đủ số lượt tối thiểu (`BR-35`): hiện "Chưa đủ đánh giá" thay cho điểm.
+- Sắp xếp danh sách GV của một buổi theo điểm đánh giá: **đề xuất**, chờ chốt `OPEN-11`.
+
 ---
 
 ## 8. Use case — Giáo viên (`ACT-TEACHER`)
 
-> Giáo viên dùng **app giáo viên**; mọi use case `UC-TEA-*` là màn hình app gọi API `/v1` bằng token giáo viên. Không có giao diện web cho giáo viên.
+> Giáo viên dùng **app AMI ở chế độ giáo viên** (`BR-34`); mọi use case `UC-TEA-*` là màn hình của chế độ này, gọi API `/v1` bằng token giáo viên. Không có giao diện web cho giáo viên.
 
 ### UC-TEA-01 · Tự đăng ký, chọn trường — **[KẾ HOẠCH · Đợt 1]**
 
@@ -793,12 +856,12 @@ sequenceDiagram
 
 - Đăng ký xong **đăng nhập được luôn**, không phải chờ duyệt mới vào app (`BR-30`). Xác minh email (nếu dùng) **không chặn** đăng nhập.
 
-### UC-TEA-02 · Đăng nhập app giáo viên — **[KẾ HOẠCH · Đợt 1]**
+### UC-TEA-02 · Đăng nhập chế độ giáo viên — **[KẾ HOẠCH · Đợt 1]**
 
 - Đăng nhập bằng **email hoặc SĐT** + mật khẩu (`BR-31`), nhận token loại giáo viên (tách biệt phiên admin web và token học viên, `BR-25`). Đăng nhập được ở trạng thái `Chờ duyệt`, `Từ chối` và `Hoạt động`; **không** đăng nhập được khi `Bị khóa` (thu hồi mọi token, xóa token thiết bị).
 - Quyền theo trạng thái (`BR-30`):
 
-| Chức năng trên app GV | Chờ duyệt / Từ chối | Hoạt động |
+| Chức năng ở chế độ GV | Chờ duyệt / Từ chối | Hoạt động |
 | --- | --- | --- |
 | Xem trạng thái duyệt, lý do từ chối | ✔ | ✔ |
 | Xem / sửa hồ sơ của mình (trường, hạng dạy; khi `Từ chối` thì gửi lại để duyệt) | ✔ | ✔ (đổi trường/hạng: cần duyệt lại, `OPEN-7`) |
@@ -840,7 +903,7 @@ flowchart TD
 sequenceDiagram
     autonumber
     actor T as Giáo viên
-    participant W as App GV (qua API)
+    participant W as App AMI — chế độ GV (qua API)
     participant DB as bookings / attendance_progress
 
     T->>W: Mở buổi đã đến giờ (chỉ buổi mình phụ trách)
@@ -891,6 +954,14 @@ flowchart TD
 
 - GV sửa/hủy được **chỉ lịch thi do mình tạo** và **trước ngày thi**, bắt buộc lý do; mọi thay đổi báo học viên và tính lại mốc nhắc. GV không nhập kết quả thi (kết quả do admin nhập từ dữ liệu trường).
 - GV xem danh sách lịch thi sắp tới của học viên trường mình (chỉ đọc với lịch do admin tạo).
+
+### UC-TEA-09 · Xem đánh giá của tôi — **[KẾ HOẠCH · Đợt 3]**
+
+- Giáo viên xem trên hồ sơ của mình: điểm trung bình, số lượt, phân bố sao, điểm theo tiêu chí, các nhận xét đang hiển thị kèm ngày buổi học. **Không thấy tên học viên** (`BR-35`).
+- Giáo viên không sửa, ẩn hay xóa đánh giá; thấy đánh giá chưa hợp lý thì báo AMI (UC-ADM-17).
+- Nhận thông báo khi có đánh giá mới (UC-TEA-07), không kèm tên học viên.
+- Trả lời công khai nhận xét: **ngoài MVP**, chờ chốt `OPEN-11`.
+- Giáo viên `Bị khóa`: hồ sơ không còn hiện với học viên; đánh giá vẫn được lưu và admin vẫn xem được.
 
 ---
 
@@ -1149,6 +1220,34 @@ stateDiagram-v2
 
 ---
 
+### ST-REVIEW · Đánh giá buổi học — **[KẾ HOẠCH · Đợt 3]**
+
+```mermaid
+stateDiagram-v2
+    state "Hiển thị" as Visible
+    state "Ẩn nhận xét" as CommentHidden
+    state "Loại khỏi điểm" as Excluded
+    [*] --> Visible : HV gửi đánh giá (lượt Hoàn tất, trong hạn)
+    Visible --> Visible : HV sửa trong hạn (lưu bản cũ)
+    Visible --> CommentHidden : admin ẩn nhận xét vi phạm (lý do)
+    CommentHidden --> Visible : admin bỏ ẩn (lý do)
+    Visible --> Excluded : admin loại (lý do)
+    CommentHidden --> Excluded : admin loại (lý do)
+    Excluded --> Visible : admin khôi phục (lý do)
+    note right of CommentHidden
+        Số sao vẫn tính vào điểm GV,
+        chữ nhận xét không hiện.
+    end note
+    note right of Excluded
+        Không tính điểm, không hiện
+        với GV và HV khác.
+    end note
+```
+
+- Mọi lần chuyển do admin đều ghi người, thời điểm, lý do (`BR-02`). Không có trạng thái xóa.
+
+---
+
 ## 10. Mô hình dữ liệu khái niệm
 
 > Tên thực thể là **khái niệm**. `[có]` = bảng đã tồn tại; còn lại là kế hoạch. Khảo sát migration trước khi tạo bảng.
@@ -1171,6 +1270,10 @@ erDiagram
     LESSON_SLOTS ||--o{ BOOKINGS : "lượt đặt"
     STUDENTS ||--o{ BOOKINGS : "đặt"
     BOOKINGS ||--o{ ATTENDANCE_PROGRESS : "điểm danh / tiến độ"
+    BOOKINGS ||--o| LESSON_REVIEWS : "đánh giá (lượt Hoàn tất)"
+    TEACHERS ||--o{ LESSON_REVIEWS : "được đánh giá"
+    STUDENTS ||--o{ LESSON_REVIEWS : "viết"
+    LESSON_REVIEWS ||--o{ LESSON_REVIEW_REVISIONS : "lịch sử sửa / kiểm duyệt"
     ENROLLMENTS ||--o| COURSE_COMPLETIONS : "trường xác nhận"
     ENROLLMENTS ||--o| FEE_PLANS : "học phí"
     FEE_PLANS ||--o{ INSTALLMENTS : "đợt"
@@ -1240,7 +1343,22 @@ erDiagram
         int attempt
         string result "ST-EXAM-PART"
     }
+    LESSON_REVIEWS {
+        bigint id PK
+        bigint booking_id FK "unique"
+        bigint teacher_id FK "index"
+        bigint student_id FK
+        tinyint rating "1..5"
+        json criteria "tiêu chí tùy chọn (OPEN-11)"
+        text comment "tùy chọn"
+        string status "ST-REVIEW"
+        datetime editable_until
+        bigint moderated_by_admin_id FK
+        string moderation_reason
+    }
 ```
+
+- `TEACHERS` lưu sẵn `rating_avg`, `rating_count` (chỉ tính đánh giá không bị loại), cập nhật cùng transaction khi đánh giá được tạo, sửa hoặc đổi trạng thái; có lệnh tính lại toàn bộ để đối chiếu.
 
 - `SCHOOLS` dự kiến là `exam_schools` được mở rộng (đổi khái niệm thành "trường đối tác").
 - Ràng buộc DB khuyến nghị: unique `(lesson_slot_id, student_id)` cho lượt còn hiệu lực; unique ghi danh hiệu lực theo `(student_id, license_class_id)`; khóa ngoại kỳ thi → trường: **restrict**.
@@ -1262,6 +1380,8 @@ Ký hiệu: **C** tạo · **R** đọc · **U** sửa · **D** xóa · **A** du
 | Ghi danh | — | R own | — | CRU | R | CRU |
 | Ca học | — | R (trường mình) | CRUD own (chỉ khi đã duyệt) | R | — | R |
 | Lượt đặt | — | C, R own, hủy own | R, A, hủy (ca mình) | R | — | R |
+| Đánh giá buổi học | — | C own (lượt Hoàn tất), R own, U own (trong hạn) | R (về mình, không thấy tên HV) | R | — | R (kèm tên HV), ẩn nhận xét / loại khỏi điểm (có lý do) |
+| Hồ sơ GV + điểm đánh giá | — | R (GV Hoạt động, trường mình) | R own | R | — | R |
 | Điểm danh/tiến độ | — | R own | CU (buổi mình) | R | — | RU (có lý do) |
 | Học phí/thu/công nợ | — | R own | — | R | CRU (điều chỉnh có lý do) | R |
 | Kỳ thi | R (lịch công khai) | R | C, R (trường mình) | R | — | CRU |
@@ -1311,7 +1431,9 @@ Ký hiệu: **C** tạo · **R** đọc · **U** sửa · **D** xóa · **A** du
 | BR-31 | Học viên và giáo viên đăng nhập app bằng **email hoặc SĐT** cùng một mật khẩu, nhập vào một ô "Email hoặc số điện thoại": có `@` thì so email (không phân biệt hoa thường, bỏ khoảng trắng), ngược lại chuẩn hóa SĐT (UC-SYS-01) rồi so. SĐT chuẩn hóa là bắt buộc và duy nhất; email không bắt buộc với học viên (hồ sơ có thể chưa có email) nhưng nếu có thì duy nhất — trong phạm vi tài khoản học viên và trong phạm vi tài khoản giáo viên (hai loại tách nhau, `BR-25`). Đổi email/SĐT là đổi định danh đăng nhập: kiểm tra trùng như khi tạo và ghi nhật ký. Sai thông tin đăng nhập: báo lỗi chung, không tiết lộ email/SĐT có tồn tại hay không. | KẾ HOẠCH · Đ1 |
 | BR-32 | Học viên chọn giáo viên theo buổi: ở mỗi buổi học (ngày, khung giờ), app liệt kê các GV đã tạo ca công bố vào buổi đó và thỏa `BR-10` (cùng trường ghi danh, đã được duyệt, dạy đúng hạng, ca còn chỗ); học viên chọn một GV để đặt ca của GV đó. Không có phân công GV cố định cho học viên; các buổi khác nhau có thể chọn GV khác nhau. | KẾ HOẠCH · Đ2 |
 | BR-33 | Học viên **còn công nợ** (công nợ theo UC-SYS-06 > 0) thì **không được xếp lịch thi**: chặn cứng khi admin hoặc GV tạo lịch thi và khi admin duyệt lịch `Chờ admin duyệt`; báo số tiền còn nợ; **không** duyệt ngoại lệ được (khác `BR-15`). Công nợ **không** chặn đặt ca học. Thi lại phát sinh phí thì phải thanh toán phí đó trước khi xếp lịch thi lại. | KẾ HOẠCH · Đ4 |
+| BR-34 | Học viên và giáo viên dùng **chung một app AMI** (một bản trên App Store/Google Play) với hai chế độ. Màn hình đăng nhập có lựa chọn **Học viên / Giáo viên**; chế độ giáo viên có thêm nút đăng ký (UC-TEA-01), chế độ học viên không có. Sau đăng nhập, app vào đúng chế độ theo loại token và chỉ hiện chức năng của chế độ đó; token vẫn tách theo loại (`BR-25`). Người có cả hai tài khoản đổi chế độ bằng cách đăng xuất rồi đăng nhập chế độ kia. Khi chưa đăng nhập, app hiện nội dung công khai (chế độ khách). Token thiết bị gắn với tài khoản đang đăng nhập; đăng xuất thì hủy token đó (UC-SYS-09). | KẾ HOẠCH · Đ1 |
 | BR-30 | Giáo viên tự đăng ký đăng nhập được ngay (cả khi `Chờ duyệt`/`Từ chối`), nhưng chỉ tài khoản `Hoạt động` (admin đã duyệt sau khi xác minh với trường) mới được tạo/sửa ca học, xác nhận lượt đặt, điểm danh, tạo lịch thi và xem dữ liệu học viên. Server chặn bằng 403 `teacher_not_approved`. GV chưa duyệt không hiện với học viên. | KẾ HOẠCH · Đ1 |
+| BR-35 | Đánh giá buổi học: chỉ học viên của lượt `Hoàn tất` được đánh giá, mỗi lượt tối đa một đánh giá, trong hạn đánh giá (`OPEN-11`); số sao 1–5 bắt buộc, tiêu chí và nhận xét tùy chọn. Hồ sơ giáo viên hiện điểm trung bình (một chữ số thập phân), số lượt, phân bố sao và nhận xét đang hiển thị, tính từ đánh giá **không bị loại**; dưới số lượt tối thiểu (đề xuất 5, `OPEN-11`) thì hiện "Chưa đủ đánh giá". Giáo viên và học viên khác không thấy tên người đánh giá; admin thấy. Không ai sửa nội dung hay xóa đánh giá của học viên; admin chỉ ẩn nhận xét hoặc loại khỏi điểm, bắt buộc lý do, có nhật ký và đảo lại được. Đánh giá không ảnh hưởng tiến độ, lượt đặt, điều kiện dự thi. | KẾ HOẠCH · Đ3 |
 
 ---
 
@@ -1327,8 +1449,9 @@ Ký hiệu: **C** tạo · **R** đọc · **U** sửa · **D** xóa · **A** du
 | OPEN-6 | ~~Admin đặt mật khẩu hay gửi liên kết đặt mật khẩu một lần?~~ **Đã chốt 10/12/2026:** admin đặt mật khẩu đầu tiên và đặt lại được; học viên tự đổi sau khi đăng nhập (`BR-21`). | UC-ADM-05, UC-STU-02 | Đã chốt |
 | OPEN-7 | Thỏa thuận dữ liệu với trường; quy trình trường xác minh GV. | UC-ADM-06, UC-ADM-14 | Cao |
 | OPEN-8 | Vắng mặt nhiều lần; đỗ nhưng còn nợ; bảo lưu/bỏ học/chuyển trường và công nợ. | UC-TEA-05, ST-STUDENT, ST-LICENSE | Trung bình |
-| OPEN-9 | App: công nghệ (native/đa nền tảng), ai làm app, tài khoản App Store/Google Play, dịch vụ push, phiên bản tối thiểu, bắt cập nhật; một app hai vai trò hay hai app riêng. | UC-STU-*, UC-TEA-*, UC-SYS-09 | Chặn đợt 1 |
+| OPEN-9 | ~~Một app hai vai trò hay hai app riêng?~~ **Đã chốt 11/12/2026:** một app AMI, hai chế độ học viên và giáo viên (`BR-34`). **Còn mở:** công nghệ (native/đa nền tảng), ai làm app, tài khoản App Store/Google Play, dịch vụ push, phiên bản tối thiểu, bắt cập nhật. | UC-STU-*, UC-TEA-*, UC-SYS-09 | Chặn đợt 1 |
 | OPEN-10 | Lịch thi do GV tạo khi **đủ** điều kiện có hiệu lực ngay hay luôn cần admin xác nhận? Mốc nhắc lịch thi (mặc định đề xuất D-7, D-3, D-1 lúc 08:00) và kênh nhắc (app, email, SMS/Zalo ngoài MVP). | UC-TEA-08, UC-ADM-12, UC-SYS-04, ST-EXAM-REG | Chặn đợt 4 |
+| OPEN-11 | Chi tiết đánh giá buổi học: hạn đánh giá và hạn sửa (đề xuất 7 ngày); có tiêu chí riêng không, tiêu chí nào; số lượt tối thiểu để hiện điểm (đề xuất 5); có sắp xếp GV theo điểm khi học viên chọn không; ngưỡng cảnh báo GV điểm thấp; GV có được trả lời nhận xét không; có hiện điểm trên website công khai và gửi cho trường không (liên quan `OPEN-7`). | UC-STU-10/11, UC-TEA-09, UC-ADM-17, BR-35 | Chặn đợt 3 |
 
 Các mục khác cần xác nhận ở đợt 0: HV tự hủy sau khi GV đã xác nhận; định mức/loại buổi và cách tính DAT; điều kiện dự thi theo hạng/trường; chứng từ thu; ai xác nhận giao GPLX; mốc giờ nhắc lịch; nhà cung cấp email.
 
@@ -1348,6 +1471,7 @@ Các mục khác cần xác nhận ở đợt 0: HV tự hủy sau khi GV đã x
 | BR-22 | Đã làm | `App\Support\VietnamAddress`, `App\Models\Concerns\HasAddress`, `admin.partials.address-fields`, `admin.address.wards` |
 | UC-TEA-08, lịch thi HV, nhắc lịch thi (BR-27, BR-28) | 4 | Chưa có `exam_registrations`, `exam_reminders`; `ExamSchedule` hiện chỉ là danh mục kỳ thi công khai |
 | UC-STU-01 | — | Đã bỏ 10/12/2026: không xây đăng ký học viên |
+| UC-STU-10/11, UC-TEA-09, UC-ADM-17, đánh giá buổi học (BR-35) | 3 | Chưa có `teachers`, `bookings`, `lesson_reviews` |
 | Còn lại (UC-SYS-03..09, UC-ADM-05/06/08..14/16, UC-STU-*, UC-TEA-*) | 1–4 | Chưa có |
 
 ---
@@ -1377,7 +1501,7 @@ flowchart TD
     end
     subgraph F04["FN-04 Lịch học & đào tạo"]
         direction TB
-        F0401["FN-04-01<br/>Khai ca học"] ~~~ F0402["FN-04-02<br/>Đặt & hủy ca"] ~~~ F0403["FN-04-03<br/>Xác nhận lượt đặt"] ~~~ F0404["FN-04-04<br/>Điểm danh & tiến độ"]
+        F0401["FN-04-01<br/>Khai ca học"] ~~~ F0402["FN-04-02<br/>Đặt & hủy ca"] ~~~ F0403["FN-04-03<br/>Xác nhận lượt đặt"] ~~~ F0404["FN-04-04<br/>Điểm danh & tiến độ"] ~~~ F0405["FN-04-05<br/>Đánh giá buổi học"]
     end
     subgraph F05["FN-05 Tài chính"]
         direction TB
@@ -1903,6 +2027,48 @@ flowchart TD
     A2 -->|"có"| A3 --> H4 --> V1
 ```
 
+### FN-04-05 · Đánh giá buổi học — **[KẾ HOẠCH · Đợt 3]** · **[CHƯA CHỐT: OPEN-11]**
+
+- **Use case:** UC-STU-10, UC-STU-11, UC-TEA-09, UC-ADM-17, ST-REVIEW.
+- **Mục tiêu:** học viên chấm buổi học đã học; điểm và nhận xét gom vào hồ sơ giáo viên để học viên chọn giáo viên và AMI theo dõi chất lượng (`BR-35`).
+
+```mermaid
+flowchart TD
+    subgraph GV["Giáo viên (app)"]
+        S1(("Bắt đầu")) --> G1["Điểm danh Có mặt<br/>(FN-04-04)"]
+        G2["Xem điểm, nhận xét trên hồ sơ của mình<br/>(không thấy tên HV)"]
+    end
+    subgraph HT["Hệ thống"]
+        H1["Lượt → Hoàn tất,<br/>mời HV đánh giá (sau commit)"]
+        H2{"Lượt của HV, Hoàn tất,<br/>còn hạn, chưa đánh giá?"}
+        H3["Lưu đánh giá (Hiển thị)<br/>tính lại điểm GV"]
+        H4["Báo GV có đánh giá mới"]
+        H5{"1–2 sao?<br/>(ngưỡng OPEN-11)"}
+        H6["Đưa vào danh sách<br/>cần admin xem"]
+        X["Từ chối, báo lý do"]
+        E((("Kết thúc")))
+    end
+    subgraph HV["Học viên (app)"]
+        V1["Chấm 1–5 sao, chọn tiêu chí,<br/>viết nhận xét (tùy chọn)"]
+        V2["Xem hồ sơ GV khi chọn<br/>GV để đặt ca"]
+    end
+    subgraph AD["Admin"]
+        A1["Xem đánh giá kèm tên HV"]
+        A2{"Vi phạm / không hợp lệ?"}
+        A3["Ẩn nhận xét hoặc loại khỏi điểm<br/>+ lý do (có nhật ký)"]
+    end
+    G1 --> H1 --> V1 --> H2
+    H2 -->|"không"| X --> E
+    H2 -->|"có"| H3 --> H4 --> G2
+    H3 --> V2
+    H3 --> H5
+    H5 -->|"không"| E
+    H5 -->|"có"| H6 --> A1 --> A2
+    A2 -->|"không"| E
+    A2 -->|"có"| A3 --> H3
+    G2 --> E
+```
+
 ### FN-05 · Tài chính
 
 Học phí, đợt thu, khoản thu, điều chỉnh và công nợ của học viên.
@@ -2219,7 +2385,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph APP["App học viên / giáo viên"]
+    subgraph APP["App AMI (chế độ HV / GV)"]
         S(("Bắt đầu")) --> P1["Gọi API /v1"]
         P2["Nhận kết quả / mã lỗi"]
     end
@@ -2266,3 +2432,5 @@ flowchart TD
 | 10/12/2026 | Chốt một phần OPEN-1: học viên và giáo viên đăng nhập bằng email hoặc SĐT (thêm BR-31; cập nhật UC-ADM-03/05, UC-STU-02/09, UC-TEA-02, BR-29, biểu đồ FN liên quan). Phần "học viên tự sửa trường nào" vẫn mở. |
 | 10/12/2026 | Chốt OPEN-2: học viên chọn giáo viên trong số giáo viên đã tạo ca vào buổi học đó, không phân công cố định (thêm BR-32; cập nhật UC-STU-04, FN-04-02). |
 | 10/12/2026 | Chốt OPEN-5: còn công nợ thì chặn xếp lịch thi, không chặn đặt ca học (thêm BR-33; cập nhật UC-SYS-07, UC-ADM-10/12, UC-TEA-08, UC-STU-04, FN-04-02, FN-06-02). Chốt OPEN-6: admin đặt mật khẩu đầu tiên và đặt lại, học viên tự đổi sau khi đăng nhập (mở rộng BR-21; cập nhật UC-ADM-03/05, UC-STU-02). |
+| 11/12/2026 | Chốt một phần OPEN-9: một app AMI, hai chế độ học viên và giáo viên (thêm BR-34; cập nhật tác nhân, sơ đồ bối cảnh, ranh giới MVP, mục 7–8, UC-TEA-02, UC-SYS-09, FN-08-02). Công nghệ app, đội làm app, tài khoản store, push, phiên bản tối thiểu vẫn mở. |
+| 15/12/2026 | Thêm đánh giá buổi học (đã chốt: học viên đánh giá, chất lượng hiển thị trên hồ sơ giáo viên): UC-STU-10, UC-STU-11, UC-TEA-09, UC-ADM-17, ST-REVIEW, FN-04-05, BR-35, OPEN-11; cập nhật sơ đồ use case, mô hình dữ liệu (`lesson_reviews`), ma trận quyền, truy vết. Chi tiết hạn, tiêu chí, ngưỡng còn mở (OPEN-11). |

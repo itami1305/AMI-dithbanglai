@@ -123,3 +123,11 @@
 - Never log secrets or raw personal data: pass values through `SystemLog::sanitize()` (passwords/tokens → `[ẩn]`, phone numbers masked to the last 3 digits). Add new sensitive keys to `SystemLog::REDACTED` / `SystemLog::MASKED`.
 - Logging must never break the request: keep `SystemLog` writes inside its own fallback; do not add logging that can throw.
 - Tests: `phpunit.xml` sets `LOG_AUDIT_CHANNEL`/`LOG_ERROR_CHANNEL` to `null`; to assert log output, point `logging.audit_channel` / `logging.error_channel` at a Monolog `TestHandler` channel (see `tests/Feature/SystemLogTest.php`).
+
+## File uploads
+
+- Save every uploaded file with `App\Support\FileUpload::store($file, $directory, $disk)`, never `$file->store()`, `storeAs()`, `move()` or `Storage::put()` directly. It creates the destination folder (and a local disk's root, e.g. `public/uploads`) when missing, then saves, and throws a `RuntimeException` naming the folder when the folder cannot be created/written or the save fails. Disks are configured with `'throw' => false`, so a direct `store()` can fail silently and return `false`.
+- To write other files (exports, generated images) into a folder that may not exist yet, call `FileUpload::ensureDirectory($directory, $disk)` first.
+- Let the exception reach `tryAction()` / `attempt()` so it is logged; do not swallow it. When the database write after a save fails, delete the just-saved file (see `SiteSettingController::save()`); delete the replaced file only after the new one is saved.
+- Public files (website images) go on the `uploads` disk (`public/uploads`); private documents go on the `local` disk (`storage/app/private`) and are served through a controller action. Both folders are git-ignored and may be missing on a fresh server or Docker volume.
+- Tests: use `Storage::fake($disk)`; see `tests/Feature/FileUploadTest.php`.
