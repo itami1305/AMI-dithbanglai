@@ -1,0 +1,552 @@
+================================================================================
+LUỒNG NGHIỆP VỤ TOÀN HỆ THỐNG PROTEK (QUẢN LÝ TRUNG TÂM ĐÀO TẠO & SÁT HẠCH LÁI XE)
+================================================================================
+Nguồn   : bản dùng thử dungthu.trungtamsathach.vn, phiên bản 1.34.0
+Ngày xem: 14/12/2026
+Cách lập: đọc 107 bài hướng dẫn trong phần mềm, đối chiếu một số màn hình thật.
+          Chỉ xem, không chạy thử thao tác ghi dữ liệu.
+Mục đích: tham khảo quy trình cho AMI. Không sao chép giao diện, mã nguồn.
+
+QUY ƯỚC
+- [Tác nhân]      : người hoặc hệ thống thực hiện bước đó.
+- (Hệ thống)      : phần mềm tự làm.
+- "-" thụt dòng   : nhánh rẽ hoặc điều kiện của bước.
+- =>              : trạng thái sau khi làm xong bước.
+- (*)             : suy luận từ màn hình, hướng dẫn không nói rõ. Cần hỏi lại Protek.
+
+
+================================================================================
+A. TÁC NHÂN
+================================================================================
+Trong trung tâm (tên vai trò và quyền lấy từ màn "Vai trò & quyền" của bản dùng thử;
+mỗi trung tâm có thể sửa quyền hoặc thêm vai trò):
+
+1. Quản trị hệ thống  : toàn quyền. Cài đặt, danh mục, giáo viên, xe, tài khoản, nhật ký.
+2. Quản lý            : gần hết nghiệp vụ, xem và chia mọi khách tư vấn.
+                        KHÔNG lập và KHÔNG duyệt phiếu thu.
+3. Tư vấn tuyển sinh  : chăm sóc khách mình phụ trách, tiếp nhận hồ sơ, lập phiếu thu.
+4. Nhân viên hồ sơ    : hồ sơ, giấy tờ, KSK, xếp lớp, gửi hồ sơ, GPLX, cấp đổi, lập phiếu thu.
+5. Điều phối đào tạo  : khóa/lớp, lịch học, duyệt sa hình, thi tốt nghiệp, kỳ sát hạch, nhập điểm.
+6. Kế toán            : lập và duyệt phiếu thu, công nợ, điều chỉnh học phí, báo cáo.
+7. Giáo viên          : chỉ thấy học viên mình phụ trách; mở khung giờ DAT, ghi buổi học,
+                        cập nhật bước đào tạo.
+
+Ngoài trung tâm:
+8. Khách tư vấn       : người hỏi học, chưa có hồ sơ.
+9. Học viên           : dùng app hoặc Cổng học viên.
+10. Nơi tiếp nhận / Sở: nhận hồ sơ giấy, ra lịch sát hạch, cấp GPLX.
+11. Ngân hàng         : báo tiền về để phần mềm tự duyệt phiếu.
+12. Nhà cung cấp DAT  : nguồn km và giờ chạy xe của học viên.
+13. Super admin       : tài khoản do nhà cung cấp phần mềm tạo, quản lý mọi chi nhánh.
+
+
+================================================================================
+B. LUỒNG TỔNG THỂ (TỪ KHÁCH HỎI HỌC ĐẾN GIAO BẰNG)
+================================================================================
+-------- Luồng chính
+1.  [Khách tư vấn]        Hỏi học qua điện thoại, Zalo, Facebook, website, app, đến trực tiếp
+2.  [Tư vấn tuyển sinh]   Ghi khách, chăm sóc, hẹn gọi lại                     (luồng 2)
+3.  [Tư vấn / NV hồ sơ]   Tiếp nhận hồ sơ học viên                             (luồng 4)
+4.  [Tư vấn / NV hồ sơ / Kế toán] Lập phiếu thu; [Kế toán] duyệt               (luồng 17)
+5.  [NV hồ sơ]            Ghi giấy tờ và khám sức khỏe (KSK)                   (luồng 5)
+6.  [NV hồ sơ]            Gửi hồ sơ tới nơi tiếp nhận                          (luồng 7)
+7.  [Điều phối]           Mở khóa, lớp; [NV hồ sơ] xếp học viên vào lớp        (luồng 8)
+8.  [Giáo viên / Điều phối] Đào tạo: lý thuyết, cabin, DAT, sa hình            (luồng 9-12)
+9.  [Điều phối]           Tổ chức thi tốt nghiệp (chỉ hạng ô tô)               (luồng 13)
+10. [Điều phối]           Cho học viên chạy chip trước ngày thi                (luồng 14)
+11. [Điều phối]           Lập kỳ sát hạch, xếp danh sách dự thi                (luồng 15)
+12. [Điều phối]           Nhập điểm, kết luận Đỗ hoặc Thi lại                  (luồng 16)
+13. [NV hồ sơ]            Nhận GPLX về và giao cho học viên                    (luồng 18)
+14. (Hệ thống)            Hồ sơ => Hoàn tất
+15. [NV hồ sơ]            Sau này: cấp đổi GPLX khi bằng hết hạn hoặc hỏng     (luồng 19)
+
+-------- Các trạng thái hồ sơ học viên (13 trạng thái)
+1.  Chờ KSK                : hồ sơ mới tiếp nhận
+2.  Đã KSK                 : đã ghi kết quả khám sức khỏe
+3.  Đã nộp hồ sơ           : nơi tiếp nhận đã nhận hồ sơ
+4.  Đang học               : đang đào tạo
+5.  Chờ thi tốt nghiệp     : tự chuyển khi được xếp vào một đợt thi tốt nghiệp
+6.  Đã đỗ tốt nghiệp       : có kết quả Đỗ tốt nghiệp
+7.  Đủ điều kiện thi       : đủ điều kiện dự sát hạch
+8.  Đã đăng ký sát hạch    : tự chuyển khi được thêm vào một kỳ sát hạch
+9.  Chờ thi lại            : trượt hoặc vắng sát hạch
+10. Đã đỗ sát hạch         : chờ GPLX về
+11. Đã nhận GPLX về        : trung tâm đã nhận bằng, chờ giao
+12. Hoàn tất               : đã giao bằng
+13. Ngừng học              : dừng giữa chừng
+
+-------- Điều kiện dự thi (phần mềm tự kiểm)
+1. Đủ DAT theo định mức của hạng: km, giờ thực hành, giờ đêm, giờ cabin, giờ số tự động
+2. Khám sức khỏe đạt và còn hạn
+3. Đủ giấy tờ bắt buộc của hạng
+4. Xong các bước đào tạo bắt buộc (lý thuyết, mô phỏng, sa hình, tùy cài đặt)
+5. Đã đỗ thi tốt nghiệp (hạng ô tô)
+	- Bật "Chặn ghi danh khi chưa đủ điều kiện": thiếu mục nào cũng không thêm được vào kỳ thi
+	- Tắt: 5 mục trên chỉ cảnh báo
+	- Luôn chặn dù bật hay tắt: trạng thái hồ sơ chưa được thi, sai hạng, chưa đủ tuổi
+6. Còn nợ học phí: chỉ nhắc, KHÔNG chặn thi
+
+
+================================================================================
+C. LUỒNG CHI TIẾT
+================================================================================
+
+######## PHẦN I - THIẾT LẬP BAN ĐẦU ########
+
+-------- Luồng 1. Thiết lập trung tâm (làm một lần)
+1.  [Quản trị] Khai thông tin trung tâm: tên, địa chỉ, SĐT, MST, Zalo, Sở Xây dựng quản lý,
+               mã cơ sở đào tạo
+	- Có mã cơ sở: mã học viên và mã khóa mới sinh theo mã này
+	- Để trống: dùng dạng mã mặc định của phần mềm
+2.  [Quản trị] Chọn mẫu phiếu thu, tải ảnh chữ ký, in thử
+3.  [Quản trị] Khai danh mục dùng chung:
+	- Hạng GPLX: học phí mặc định, tuổi tối thiểu, số buổi sa hình, định mức DAT
+	- Ngưỡng điểm từng môn
+	- Loại giấy tờ hồ sơ: bắt buộc hay không, có hạn hay không, áp dụng cho hạng nào
+	- Sân sát hạch, cơ sở khám, nơi tiếp nhận hồ sơ, khu vực tuyển sinh
+	- Khoản thu ngoài học phí, tài khoản ngân hàng (quét thử mã QR)
+4.  [Quản trị] Đặt quy tắc: điều kiện dự thi, cách kiểm giấy tờ và KSK, ghi DAT, lịch sa hình,
+               số ngày nhắc nợ trước khi thi
+5.  [Quản trị] Thêm giáo viên: số GPLX, số và hạn giấy phép dạy lái, hạng được dạy
+	- Thiếu giấy phép: không lưu được ở trạng thái "Đang dạy"
+	- Giấy phép hết hạn: không ghi được buổi DAT sau ngày hết hạn
+6.  [Quản trị] Thêm xe tập lái: biển số, hạng, giáo viên phụ trách, trạng thái
+7.  [Quản trị] Tạo tài khoản nhân viên, gán vai trò, đặt mật khẩu tạm
+	- Tài khoản giáo viên: gắn với hồ sơ giáo viên tương ứng
+8.  [Nhân viên] Đăng nhập lần đầu, bắt buộc đổi mật khẩu tạm
+	- Nhập sai nhiều lần: tài khoản bị khóa tạm, chờ hoặc nhờ quản trị mở khóa
+
+
+######## PHẦN II - TUYỂN SINH ########
+
+-------- Luồng 2. Khách tư vấn (CRM)
+1.  [Khách tư vấn] Hỏi học
+2.  [Tư vấn] Thêm khách: họ tên, nguồn khách (bắt buộc); SĐT, hạng quan tâm, học phí đã báo,
+             ghi chú nguồn, người phụ trách, hẹn liên hệ
+	- Bỏ trống người phụ trách: giao cho chính người nhập
+	- Nhiều khách: nhập từ tệp Excel
+	=> Mới
+3.  [Quản lý] Chia khách cho tư vấn viên
+	- Tư vấn viên chỉ thấy khách mình phụ trách và khách chưa ai nhận
+4.  [Tư vấn] Mở lọc nhanh: Quá hạn liên hệ, Liên hệ hôm nay, Chưa hẹn liên hệ
+5.  [Tư vấn] Liên hệ khách, lưu lần chăm sóc: gọi điện / nhắn Zalo / gặp trực tiếp + ghi chú
+6.  [Tư vấn] Đặt hẹn lần sau: mai 9:00 / 3 ngày / 1 tuần / chọn ngày / không hẹn nữa
+7.  [Tư vấn] Chuyển giai đoạn theo tiến triển
+	=> Mới -> Đã liên hệ -> Đang cân nhắc -> Hẹn đến trung tâm
+8.  [Khách tư vấn] Quyết định
+	- Đồng ý học: [Tư vấn] bấm "Tạo hồ sơ học viên" (luồng 4) => Đã đăng ký
+	- Không học: [Tư vấn] ghi lý do (học phí cao, chọn trung tâm khác, không hợp lịch học,
+	  không liên lạc được, chưa có nhu cầu) => Không đăng ký
+	- Chưa quyết: quay lại bước 4
+9.  [Quản lý] Xem báo cáo: phễu tư vấn, tỉ lệ chốt theo nguồn và tư vấn viên, lý do mất khách,
+              thời gian chăm sóc lần đầu, thời gian từ lúc hỏi tới lúc đăng ký
+
+-------- Luồng 3. Học viên đăng ký từ app
+1.  [Học viên] Tải app, đăng ký tài khoản, trả lời vài câu hỏi (tình trạng học, muốn được gọi...)
+2.  [Học viên] Ôn lý thuyết, thi thử trên app
+	- Có gửi "Đăng ký học" trong app: (Hệ thống) tự tạo khách tư vấn, sang luồng 2
+	- Không gửi: nằm ở danh sách "Học viên đăng ký app"
+3.  [Tư vấn] Xem danh sách, gắn tag đánh giá (dựa vào nhu cầu và mức sẵn sàng thi)
+4.  [Tư vấn] Bấm "Chuyển thành khách tư vấn" với người nên theo tiếp => sang luồng 2
+5.  [Tư vấn / NV hồ sơ] Khi thành học viên: tài khoản app được liên kết với hồ sơ (*)
+
+
+######## PHẦN III - HỒ SƠ ########
+
+-------- Luồng 4. Tiếp nhận học viên
+1.  [Học viên] Đến đăng ký, mang CCCD
+2.  [Tư vấn / NV hồ sơ] Mở form tiếp nhận, quét ảnh CCCD để tự điền
+3.  (Hệ thống) Kiểm tra trùng theo CCCD, SĐT, họ tên + ngày sinh
+	- Đã có hồ sơ, học thêm hạng: mở hồ sơ cũ, chọn "Đăng ký thêm hạng"
+	- Chưa có: làm tiếp
+4.  [Tư vấn / NV hồ sơ] Điền bắt buộc: họ tên, ngày sinh, hạng, CCCD hoặc SĐT
+	- Chưa có CCCD: vẫn nhận và học được, phải bổ sung trước khi gửi hồ sơ lên sở
+	  hoặc ghi danh sát hạch
+5.  [Tư vấn / NV hồ sơ] Điền thêm nếu có: thông tin theo mẫu của sở, khóa, lớp, giáo viên, xe,
+                         khu vực, nơi học, ngày học, GPLX đang có (học nâng hạng)
+6.  [Học viên] Ký phiếu tiếp nhận, đồng ý hoặc không đồng ý dùng Cổng học viên
+7.  [Tư vấn / NV hồ sơ] Lưu
+8.  (Hệ thống) Cấp mã học viên, chốt học phí và định mức DAT của hạng vào hồ sơ => Chờ KSK
+	- Trung tâm cài "Không kiểm khám sức khỏe": vào thẳng => Đã KSK
+
+-------- Luồng 4b. Nhập học viên hàng loạt (tối đa 500 người/lần, mỗi lô một hạng)
+1.  [NV hồ sơ] Chuẩn bị dữ liệu
+	- Ảnh CCCD: mỗi học viên một thư mục, tên thư mục là SĐT
+	- Hoặc tệp Excel theo mẫu
+2.  [NV hồ sơ] Tải lên, chọn thông tin chung: hạng, lớp, giáo viên, xe, khu vực
+3.  (Hệ thống) Kiểm tra từng dòng
+	- Sẵn sàng: sẽ nhận
+	- Đã có hồ sơ: bỏ qua
+	- Lỗi: phải sửa; còn một dòng lỗi thì chưa nhập được cả lô
+4.  [NV hồ sơ] Sửa lỗi, kiểm tra lại, bấm nhập
+5.  (Hệ thống) Tạo hồ sơ, đính ảnh CCCD, báo kết quả
+
+-------- Luồng 5. Giấy tờ và khám sức khỏe
+1.  [Học viên] Nộp giấy tờ, giấy khám sức khỏe
+2.  [NV hồ sơ] Tải tệp vào đúng loại giấy, đánh dấu đã kiểm bản gốc
+	- Trung tâm chọn cách kiểm khác: chỉ tích "Đã nhận bản giấy", hoặc không kiểm
+3.  [NV hồ sơ] Ghi KSK: ngày khám, cơ sở khám, kết quả, hạn
+	- Đủ điều kiện => Đã KSK
+	- Ghi sai: đánh dấu nhập nhầm, lần khám vẫn lưu trong lịch sử
+4.  (Hệ thống) Cập nhật checklist hồ sơ và điều kiện dự thi
+5.  (Hệ thống) Nhắc việc: thiếu giấy tờ bắt buộc, chờ KSK quá 7 ngày
+
+-------- Luồng 6. Chuyển trạng thái, ngừng học
+1.  [NV hồ sơ / Quản lý] Mở hồ sơ, bấm "Chuyển trạng thái"
+2.  (Hệ thống) Hiện trạng thái được chọn và lý do nếu chưa đủ điều kiện
+	- Thiếu giấy tờ khi chuyển "Đã nộp hồ sơ": cho duyệt ngoại lệ nếu ghi lý do
+	- Chưa đủ điều kiện dự thi: khóa "Đủ điều kiện thi"
+	- "Chờ thi tốt nghiệp", "Đã đăng ký sát hạch": không chọn tay, phần mềm tự chuyển
+3.  [NV hồ sơ / Quản lý] Chọn trạng thái, lưu
+	- Học viên nghỉ => Ngừng học
+4.  (Hệ thống) Ghi vào lịch sử hồ sơ và nhật ký thay đổi
+
+-------- Luồng 7. Gửi hồ sơ tới nơi tiếp nhận (Sở, trung tâm sát hạch)
+1.  [NV hồ sơ] Xem danh sách "Đủ giấy tờ, chưa gửi hồ sơ"
+2.  [NV hồ sơ] Tạo đợt gửi: nơi tiếp nhận, ngày dự kiến, người mang => Chuẩn bị
+3.  [NV hồ sơ] Thêm hồ sơ học viên vào đợt
+	- Thiếu giấy đã chọn: bỏ qua, báo lý do
+4.  [NV hồ sơ] In biên bản giao nhận, xuất Excel nếu cần
+5.  [NV hồ sơ] Mang hồ sơ giấy đi, bấm "Gửi đi" => khóa danh sách
+	- Cần sửa danh sách: "Quay về chuẩn bị"
+	- Quá 5 ngày chưa phản hồi: thẻ đợt đổi vàng để nhắc
+6.  [Nơi tiếp nhận] Kiểm tra hồ sơ
+	- Nhận: [NV hồ sơ] bấm "Nơi nhận đã nhận"; học viên "Đã KSK" tự sang => Đã nộp hồ sơ
+	- Trả một số hồ sơ: [NV hồ sơ] ghi "Bị trả lại" + lý do cho từng hồ sơ, bổ sung và gửi lại
+	- Trả cả đợt: [NV hồ sơ] ghi lý do, sửa, bấm "Gửi lại", quay về đầu bước 6
+7.  [NV hồ sơ] Mọi hồ sơ có kết quả: bấm "Hoàn tất đợt"
+	- Hồ sơ bị trả muộn: vẫn sửa được kết quả, bắt buộc ghi lý do
+
+
+######## PHẦN IV - ĐÀO TẠO ########
+
+-------- Luồng 8. Mở khóa, lớp và xếp học viên
+1.  [Điều phối / Quản lý] Tạo khóa theo mẫu khai báo của sở: mã khóa, tên, hạng, hình thức,
+                          ngày khai giảng, bế giảng, tổng số học viên, số quyết định,
+                          ngày kiểm tra dự kiến
+2.  [Điều phối / Quản lý] Điền lịch hiện cho học viên: khai giảng, sân thô, DAT, sa hình,
+                          ngày thi dự kiến
+3.  (Hệ thống) Tạo kèm lớp của hạng đó
+	- Cần thêm nhóm: thêm lớp cùng hạng
+	- Không thuộc khóa nào: tạo lớp lẻ
+4.  [NV hồ sơ / Quản lý] Mở lớp, chọn các học viên đúng hạng, bấm xếp vào lớp
+	- Đang ở lớp khác: chuyển lớp, lớp cũ lưu lịch sử
+	- Một hồ sơ bị từ chối: cả nhóm không được xếp, phần mềm nêu tên và lý do
+5.  [NV hồ sơ] Gán giáo viên phụ trách và xe cho học viên
+6.  [NV hồ sơ / Quản lý] Chuyển hồ sơ sang học => Đang học (*)
+7.  [Điều phối / Quản lý] Hết khóa: đổi trạng thái khóa => Đã kết thúc
+	- Chỉ xóa được khóa chưa có lớp và lớp chưa có học viên
+
+-------- Luồng 9. Học lý thuyết và các bước đào tạo
+1.  [Học viên] Học bài giảng video, PDF trên cổng
+2.  (Hệ thống) Video xem hết: đánh dấu đã học; bài chữ: học viên tự đánh dấu
+3.  [Giáo viên / NV hồ sơ / Điều phối] Cập nhật bước đào tạo: lý thuyết, mô phỏng, sa hình
+	=> Chưa học -> Đang học -> Hoàn thành
+4.  [Người có quyền cập nhật bước đào tạo] Xác nhận đạt lý thuyết
+	- Cài "Phải đạt lý thuyết mới được chạy DAT": chưa đạt thì không ghi được buổi DAT
+
+-------- Luồng 10. Học cabin (mô phỏng)
+1.  [Điều phối / NV hồ sơ] Mở lịch: ngày, sân, giá vé, điểm đón, các ca và số chỗ
+2.  [Điều phối / NV hồ sơ] Xếp học viên vào ca
+	- Chưa xong lý thuyết: phải ghi lý do ngoại lệ
+	- Đã có lịch trong ngày hoặc trùng ca: bị bỏ qua và báo tên
+3.  [Điều phối / NV hồ sơ] Mua vé ngoài hệ thống, đánh dấu đã mua vé
+4.  [NV hồ sơ] Thu tiền vé: lập phiếu thu "Tiền vé cabin" => Chờ duyệt (luồng 17)
+	- Tiền vé không tính vào học phí
+5.  [Học viên] Đến học
+6.  [Điều phối / NV hồ sơ] Điểm danh, chỉ từ đúng ngày học
+	- Có mặt: (Hệ thống) ghi buổi cabin, cộng giờ vào tiến độ DAT
+	- Vắng: không cộng giờ
+	- Bỏ điểm danh: trừ lại giờ đã cộng
+7.  [Điều phối / NV hồ sơ] Đánh dấu đã học xong
+
+-------- Luồng 11. Học DAT (chạy xe đường trường)
+a) Học viên tự đặt
+1.  [Giáo viên] Mở khung giờ trống trên cổng giáo viên: ngày (tối đa 28 ngày tới), giờ, xe
+	- Trùng khung hoặc buổi khác của thầy hay xe: không mở được
+	- Giấy phép dạy hết hạn: không mở được
+2.  [Học viên] Chọn khung giờ, bấm "Đặt"
+	- Chỉ thấy khung của giáo viên được dạy hạng của mình và xe phù hợp
+3.  (Hệ thống) Tạo buổi hẹn trong Lịch DAT
+	- Học viên hủy trước ít nhất 12 giờ: khung giờ trống trở lại
+	- Sát giờ hơn: phải gọi trung tâm
+b) Không có giờ phù hợp
+4.  [Học viên] Gửi yêu cầu 1-3 khung giờ mong muốn (không giữ chỗ)
+5.  [Giáo viên / NV hồ sơ / Điều phối] Gọi học viên chốt giờ
+	- Xếp được: bấm "Xếp lịch"; (Hệ thống) báo học viên
+	- Không xếp được: gửi lời nhắn, bắt buộc có nội dung
+c) Trung tâm hẹn hộ
+6.  [Giáo viên / NV hồ sơ / Điều phối] Hẹn buổi DAT: học viên, ngày, giờ, giáo viên, xe
+	- Trùng giáo viên, trùng xe, chưa xong lý thuyết: phải tick xác nhận
+d) Sau buổi học
+7.  [Giáo viên / NV hồ sơ / Điều phối] Ghi buổi: giờ, km, loại buổi (đêm, số tự động), xe
+	- Km vượt định mức, tốc độ trung bình cao: phải tick xác nhận
+	- Học viên không đến: đánh dấu vắng + lý do
+	- Đổi kế hoạch: hủy hẹn + lý do, có thể hẹn lại
+8.  (Hệ thống) Cộng km, giờ vào tiến độ. Buổi chỉ hẹn mà chưa ghi thì không cộng
+9.  [Giáo viên / NV hồ sơ / Điều phối] Sửa hoặc hủy buổi đã ghi: bắt buộc ghi lý do
+	- Giáo viên chỉ sửa buổi mình ghi
+	- Buổi quá hạn ghi lùi: cần quyền riêng, mặc định Quản lý có
+
+-------- Luồng 11b. Đồng bộ DAT từ nhà cung cấp (ứng dụng mua thêm)
+1.  [Quản trị] Khai nhà cung cấp (ECOTEK, SHLX), tài khoản, kiểm tra kết nối, đặt chu kỳ
+2.  [NV hồ sơ / Điều phối] Bật đồng bộ cho từng học viên (hồ sơ phải có CCCD)
+3.  (Hệ thống) Tra nhà cung cấp DAT theo CCCD và hạng
+4.  [Nhà cung cấp DAT] Trả km, giờ, giờ đêm, giờ số tự động
+5.  (Hệ thống) Dùng số của nhà cung cấp thay các buổi ghi tay, giờ cabin vẫn tính
+	- Không tìm thấy hoặc lỗi: hiện lý do ở hồ sơ
+6.  [NV hồ sơ / Điều phối] Đủ giờ: đánh dấu đã xong để thôi tra cứu
+
+-------- Luồng 12. Học sa hình
+1.  [Quản trị] Xếp ca dạy mẫu hằng tuần: thầy, khu vực (sân), thứ, giờ, số chỗ
+2.  [Quản trị] Khóa ngày thầy nghỉ
+	- Buổi đã đặt không tự hủy: trung tâm phải báo học viên đổi lịch
+3.  Đặt buổi
+	- [Học viên] Tự đặt ca còn chỗ ở khu vực của mình, trong số buổi của hạng
+	- [NV hồ sơ / Điều phối / Giáo viên] Đặt hộ
+	- [Học viên] Không có ca hợp: gửi yêu cầu 1-3 ngày giờ
+4.  (Hệ thống) Kiểm tra cài đặt "Duyệt tay lịch sa hình"
+	- Tắt: => Đã đặt
+	- Bật: => Chờ duyệt (vẫn giữ chỗ, vẫn tính buổi)
+5.  [Điều phối / Quản lý] Duyệt
+	- Đồng ý => Đã đặt
+	- Từ chối: hoàn lại buổi, trả chỗ
+6.  [NV hồ sơ / Điều phối / Giáo viên] Xử lý yêu cầu xin lịch
+	- Đang liên hệ -> Xếp lịch: (Hệ thống) báo học viên
+	- Không xếp được: gửi lời nhắn
+7.  [Học viên] Hủy trước hạn: được hoàn buổi
+	- Quá hạn hủy: có thể bị đánh dấu vắng, không hoàn buổi
+8.  [NV hồ sơ / Điều phối / Giáo viên] Điểm danh từ đúng ngày học
+	- Có mặt
+	- Vắng: vẫn tính một buổi
+
+
+######## PHẦN V - THI ########
+
+-------- Luồng 13. Thi tốt nghiệp (trung tâm tổ chức, chỉ hạng ô tô)
+1.  [Điều phối / Quản lý] Tạo đợt: ngày thi, địa điểm => Sắp diễn ra
+2.  [Điều phối / Quản lý] Thêm học viên
+	- Thiếu giờ DAT, chưa tới chặng thi, đang ở đợt khác, đã đỗ: không chọn được
+	=> hồ sơ: Chờ thi tốt nghiệp
+3.  [Điều phối / Quản lý] In danh sách thi
+4.  [Học viên] Dự thi
+5.  [Điều phối / Quản lý] Nhập kết quả, chỉ từ ngày thi trở đi
+	- Đỗ => Đã đỗ tốt nghiệp
+	- Trượt hoặc Vắng: vào danh sách cần xếp lại, quay về bước 1 hoặc 2
+6.  [Điều phối / Quản lý] Mọi người có kết quả: hoàn thành đợt => Hoàn thành
+	- Sửa kết quả sau đó: bắt buộc ghi lý do
+	- Hủy đợt (chỉ khi chưa có kết quả): học viên về => Đang học
+7.  [NV hồ sơ / Quản lý] Đủ mọi điều kiện: chuyển hồ sơ => Đủ điều kiện thi
+
+-------- Luồng 14. Chạy chip (tập xe chip trước ngày thi)
+1.  [Điều phối / NV hồ sơ] Mở buổi: ngày, giờ, sân, số xe chip, sức chứa
+2.  [Điều phối / NV hồ sơ] Xếp học viên
+	- Trùng giờ buổi chip khác: bị bỏ qua và báo tên
+3.  [Học viên] Đến tập
+4.  [Điều phối / NV hồ sơ] Điểm danh Có mặt hoặc Vắng, từ đúng ngày chạy
+	- Không cộng giờ vào DAT
+
+-------- Luồng 15. Kỳ sát hạch và danh sách dự thi
+1.  [Sở] Báo đợt sát hạch
+2.  [Điều phối / Quản lý] Tạo kỳ: ngày thi, hạng chính, hạng nhận thêm, sân, hạn đăng ký
+	- Chưa có lịch chính thức => Nháp
+	- Đã có => Đang mở
+3.  [Điều phối / Quản lý] Thêm học viên
+	- Thêm được
+	- Cần xác nhận: đang chờ kỳ khác, hoặc phải nhập bù lịch sử thi
+	- Không thêm được: hiện lý do (chưa đủ điều kiện, khác hạng...)
+	=> hồ sơ: Đã đăng ký sát hạch
+4.  (Hệ thống) Cấp số báo danh
+5.  [Điều phối / Quản lý] Xếp xe đưa đón, kiểm tra ai chưa chạy chip
+6.  [Điều phối / Quản lý] In danh sách số báo danh, xuất Excel gửi Sở
+7.  [Điều phối / Quản lý] Chốt danh sách => Đã chốt
+	- Sau khi chốt: không thêm, gỡ; chỉ chuyển người chưa có kết quả sang kỳ khác
+	- Cần sửa: mở lại kỳ, ghi lý do
+	- Sở dời lịch: sửa ngày thi, ghi lý do
+	- Không tổ chức: hủy kỳ (chỉ khi chưa có kết quả)
+8.  (Hệ thống) Nhắc: kỳ sắp tới chưa có danh sách, quá ngày chưa chốt, học viên sắp thi còn nợ
+
+-------- Luồng 16. Kết quả sát hạch
+1.  [Học viên] Dự thi
+2.  [Điều phối / Quản lý] Nhập kết quả, chỉ từ ngày thi trở đi
+	- Gõ điểm từng môn
+	- Nhập tệp máy chấm: ghép theo CCCD, xem trước rồi mới ghi
+	- Học viên báo qua điện thoại: ghi "Báo đỗ" hoặc "Báo trượt", thay khi có điểm thật
+	- Không đến: đánh dấu vắng
+	- Môn đã đạt kỳ trước: ghi bảo lưu
+3.  (Hệ thống) So với ngưỡng điểm, kết luận
+	- Đỗ => Đã đỗ sát hạch, sang luồng 18
+	- Trượt hoặc vắng => Chờ thi lại, sang bước 5
+	- Thiếu điểm: nhập tiếp
+4.  [Điều phối / Quản lý] Mọi người có kết quả: xác nhận => kỳ: Đã có kết quả
+	- Sửa điểm sau đó: bắt buộc ghi lý do, lưu nhật ký sửa điểm
+5.  [Điều phối / Quản lý] Thi lại: xếp học viên vào kỳ mới, quay về luồng 15
+	- Thu lệ phí thi lại theo khoản thu (luồng 17)
+
+
+######## PHẦN VI - TÀI CHÍNH ########
+
+-------- Luồng 17. Thu tiền và công nợ
+1.  (Hệ thống) Chốt học phí vào hồ sơ khi tiếp nhận
+	- [Kế toán / Quản lý] có quyền điều chỉnh học phí và khoản thu
+2.  [Tư vấn / NV hồ sơ / Kế toán] Lập phiếu thu: học viên, hạng, khoản thu, số tiền,
+                                  hạn đóng phần còn lại, hình thức => Chờ duyệt
+3.  [Học viên] Nộp tiền
+	- Tiền mặt: sang bước 4
+	- Chuyển khoản: quét mã QR đúng số tiền và nội dung, hoặc tự lấy mã QR trên cổng
+	  học viên; sang bước 5
+4.  [Kế toán] Kiểm tra tiền thực nhận
+	- Đủ: duyệt => Đã duyệt, lúc này mới trừ công nợ
+	- Sai hoặc tiền không về: từ chối + lý do => Từ chối (có thể duyệt lại sau)
+	- Người lập phiếu không được tự duyệt phiếu của mình
+5.  [Ngân hàng] Báo tiền về (khi đã khai tài khoản ảo)
+	- Đúng mã phiếu và đúng từng đồng: (Hệ thống) tự duyệt
+	- Lệch tiền hoặc không có mã phiếu: vào "Tiền về chưa khớp phiếu",
+	  [Kế toán] đối chiếu sao kê, duyệt tay, đánh dấu đã xử lý
+6.  [Kế toán / NV hồ sơ] In phiếu cho học viên; học viên cũng tự in phiếu đã duyệt trên cổng
+7.  (Hệ thống) Tính công nợ, nhắc: quá hạn đóng, sắp thi còn nợ
+8.  [Kế toán] Xuất danh sách nợ kèm SĐT, gọi nhắc
+
+
+######## PHẦN VII - GIẤY PHÉP LÁI XE ########
+
+-------- Luồng 18. Nhận và giao GPLX
+1.  (Hệ thống) Học viên đỗ: đưa vào danh sách "Chờ nhận về"
+	- Quá 30 ngày chưa có bằng: cảnh báo
+2.  [Sở] Cấp GPLX, gửi về trung tâm
+3.  [NV hồ sơ / Quản lý] Ghi số GPLX, ngày cấp, ngày nhận về (từng người hoặc hàng loạt)
+	=> Đã nhận GPLX về
+	- Thiếu số hoặc ngày cấp: chưa giao được
+4.  [NV hồ sơ] Báo học viên tới nhận
+5.  [Học viên] Đến nhận bằng
+6.  [NV hồ sơ / Quản lý] Ghi ngày giao, người nhận, tải ảnh scan => Hoàn tất
+	- Ghi nhầm: hủy ghi nhận, bắt buộc ghi lý do
+
+-------- Luồng 19. Cấp đổi GPLX (học viên cũ hoặc người ngoài)
+1.  [Người cấp đổi] Mang CCCD, GPLX cũ và giấy tờ
+2.  [NV hồ sơ / Quản lý] Tiếp nhận: thông tin, GPLX cũ, giấy tờ đã nhận => Chuẩn bị hồ sơ
+3.  (Hệ thống) Tính số ngày quá hạn, gợi ý
+	- Chưa tới ngưỡng: không phải thi lại
+	- Quá ngưỡng 1: thi lại lý thuyết
+	- Quá ngưỡng 2: thi lại lý thuyết và thực hành
+	- Chỉ là gợi ý, kết luận theo cơ quan cấp
+4.  [NV hồ sơ / Quản lý] Nộp trực tiếp hoặc trực tuyến, ghi ngày nộp, số giấy hẹn => Đã nộp hồ sơ
+	- Thiếu giấy bắt buộc: phải xác nhận và ghi lý do
+5.  [NV hồ sơ / Quản lý] Theo dõi ngày hẹn trả => Chờ kết quả
+	- Phải thi lại => Cần thi lại
+	- Không làm tiếp: ghi lý do => Từ chối / Hủy, chỉ mở lại về "Chuẩn bị hồ sơ"
+6.  [Cơ quan cấp] Trả GPLX mới
+7.  [NV hồ sơ / Quản lý] Ghi ngày cấp mới => Hoàn thành
+	- Chưa đủ giấy bắt buộc: không hoàn thành được
+
+
+######## PHẦN VIII - CỔNG HỌC VIÊN VÀ GIÁO VIÊN ########
+
+-------- Luồng 20. Học viên dùng cổng
+1.  [NV hồ sơ] Ghi học viên đồng ý dùng cổng, kiểm tra SĐT
+2.  [Học viên] Đăng nhập bằng CCCD + SĐT (có trung tâm hỏi thêm ngày sinh)
+	- Sai nhiều lần: phải chờ
+3.  [Học viên] Xem tổng quan: tiến độ, việc cần làm, buổi sắp tới, còn nợ
+4.  [Học viên] Chọn việc
+	- Đặt hoặc hủy lịch DAT (luồng 11), sa hình (luồng 12)
+	- Xem lịch thi, kết quả, điều kiện dự thi còn thiếu
+	- Xem học phí, quét QR, in phiếu (luồng 17)
+	- Xem hồ sơ, giấy tờ, liên hệ giáo viên
+	- Học bài giảng (luồng 9)
+5.  Học viên không tự sửa hồ sơ trên cổng; sai thông tin thì báo trung tâm
+
+-------- Luồng 21. Giáo viên dùng cổng
+1.  [Quản trị] Bật cổng cho giáo viên
+2.  [Giáo viên] Đăng nhập bằng mã giáo viên + SĐT
+3.  [Giáo viên] Xem buổi dạy hôm nay, học viên phụ trách, kỳ thi sắp tới
+4.  [Giáo viên] Mở hoặc đóng khung giờ DAT
+	- Khung đã có người đặt: không đóng được
+5.  [Giáo viên] Trả lời yêu cầu xin lịch: xếp lịch hoặc gửi lời nhắn
+6.  [Giáo viên] Xem ca sa hình hằng tuần và ngày nghỉ (do trung tâm xếp)
+
+
+######## PHẦN IX - ĐIỀU HÀNH VÀ HỆ THỐNG ########
+
+-------- Luồng 22. Xử lý việc hằng ngày
+1.  (Hệ thống) Quét dữ liệu, gom việc theo mức khẩn
+	- Cần làm ngay: thiếu giấy tờ bắt buộc, qua ngày thi chưa có kết quả, hồ sơ bị trả lại
+	- Làm sớm: chờ KSK quá 7 ngày, lịch chờ duyệt, buổi chưa điểm danh, phiếu chờ duyệt,
+	  quá hạn học phí, đỗ quá 30 ngày chưa có GPLX, giấy phép giáo viên sắp hết hạn...
+	- Để ý: kỳ thi trong 14 ngày, đủ giấy chưa gửi hồ sơ, GPLX chờ giao...
+2.  [Nhân viên] Mở "Hồ sơ cần xử lý", chỉ thấy việc thuộc quyền của mình
+3.  [Nhân viên] Chọn loại việc, mở hồ sơ, xử lý
+4.  (Hệ thống) Điều kiện đã đủ: việc tự biến mất khỏi danh sách
+
+-------- Luồng 23. Báo cáo và kiểm soát
+1.  [Quản lý / Kế toán / NV hồ sơ / Điều phối] Xem báo cáo: tổng hợp, giáo viên & DAT,
+                                               kỳ thi, tiến độ hồ sơ; xuất Excel
+	- Doanh thu và công nợ: chỉ người có quyền xem phiếu thu
+2.  [Quản trị] Tra nhật ký: ai sửa gì, lúc nào, giá trị trước và sau
+3.  [Quản trị] Kiểm tra dữ liệu: liên kết, tệp thiếu, số liệu tính sẵn
+4.  [Quản trị / Quản lý] Tạo bản sao lưu; [Quản trị] khôi phục
+
+-------- Luồng 24. Nhiều chi nhánh
+1.  [Super admin] Vào chi nhánh mới, tạo tài khoản đầu tiên
+2.  [Nhân viên] Đăng nhập, chỉ thấy dữ liệu chi nhánh mình
+	- Có tài khoản ở nhiều chi nhánh: chọn chi nhánh làm việc
+3.  [Quản trị] Chuyển học viên sang chi nhánh khác
+	- Còn lớp, lịch chưa diễn ra, kỳ thi chưa có kết quả: bị chặn, phải xử lý trước
+	- Phiếu thu chờ duyệt: chọn hủy hoặc chuyển theo
+4.  (Hệ thống) Tiền đã thu ở lại chi nhánh cũ, nợ còn lại chuyển sang chi nhánh mới
+
+-------- Luồng 25. Đồng bộ từ phần mềm GPLX CSĐT (ứng dụng mua thêm, bản dùng thử chưa kích hoạt)
+1.  [Quản trị] Bật API, tạo khóa kết nối
+2.  [Quản trị] Cài phần mềm đồng bộ tại máy chủ trung tâm, dán khóa, kiểm tra kết nối
+3.  [Quản trị] Ghép trường dữ liệu, xem trước
+4.  (Hệ thống) Đọc từ phần mềm GPLX CSĐT, đẩy lên web theo thứ tự: hạng, xe, giáo viên, khóa học
+	- Không xóa dữ liệu đã nhập trên web
+5.  [Quản trị] Xem nhật ký đồng bộ
+
+-------- Luồng 26. Trang chủ website
+1.  [Quản trị] Kéo thả khối nội dung, xem thử trên điện thoại và máy tính
+2.  [Quản trị] Lưu nháp (khách chưa thấy)
+3.  [Quản trị] Xuất bản (khách thấy ngay)
+
+
+================================================================================
+D. ĐỐI CHIẾU VỚI LUỒNG MẪU "PHÊ DUYỆT HỌC VIÊN" (CÓ PM SXD)
+================================================================================
+Bản dùng thử KHÔNG thấy chức năng trao đổi tệp hai chiều với phần mềm Sở Xây dựng
+như trong luồng mẫu. Cụ thể:
+
+1.  Tạo khóa học                                  : CÓ  (luồng 8, theo mẫu khai báo của sở)
+2.  Thêm học viên vào khóa                        : CÓ  (luồng 8)
+3.  Giáo viên, lịch làm việc, xe tập lái          : CÓ MỘT PHẦN (luồng 1, 11, 12)
+                                                    Không thấy "kế hoạch đào tạo" theo khóa
+4.  Kết xuất đăng ký khóa học - học viên          : KHÔNG THẤY (chỉ xuất Excel danh sách lớp)
+5.  Tiếp nhận đăng ký khóa học (PM SXD)           : NGOÀI HỆ THỐNG
+6.  Cập nhật kết quả đào tạo                      : CÓ  (bước đào tạo, DAT, thi tốt nghiệp)
+7.  Kết xuất KQĐT                                 : KHÔNG THẤY
+8.  Tiếp nhận KQĐT (PM SXD)                       : NGOÀI HỆ THỐNG
+9.  Phê duyệt KQĐT (PM SXD)                       : NGOÀI HỆ THỐNG
+10. Kết xuất DS phê duyệt (PM SXD)                : NGOÀI HỆ THỐNG
+11. Tiếp nhận danh sách phê duyệt                 : KHÔNG THẤY
+12. DS học viên được xác nhận hoàn thành khóa     : KHÔNG THẤY
+13. Cập nhật KQĐT với DS Sở từ chối               : KHÔNG THẤY
+
+Gần nhất với luồng này là "Gửi hồ sơ" (luồng 7): nhân viên ghi tay kết quả nhận
+hoặc trả lại, không nhập tệp từ phần mềm của Sở.
+
+Lưu ý: hướng dẫn tiếp nhận học viên có nói nhóm "Thông tin theo phần mềm của sở" dùng để
+"đồng bộ xuống CSDT", và form tạo khóa có ngày khai giảng BC1. Protek có thể có bước này
+ngoài phạm vi bản dùng thử, nhưng không bài hướng dẫn nào mô tả cách kết xuất hay tiếp nhận.
+
+
+================================================================================
+E. ĐIỂM CẦN HỎI LẠI PROTEK
+================================================================================
+1. Có chức năng kết xuất và tiếp nhận tệp với phần mềm Sở Xây dựng không? Ở gói nào?
+   "Đồng bộ xuống CSDT" nhắc trong form tiếp nhận hoạt động thế nào?
+2. Tài khoản app được liên kết với hồ sơ học viên tự động hay làm tay? (luồng 3, bước 5)
+3. Từ "Đã nộp hồ sơ" sang "Đang học" do người bấm hay phần mềm tự chuyển? (luồng 8, bước 6)
+4. KSK không đạt thì hồ sơ xử lý thế nào?
+5. Quyền "Chat Zalo" có trong phân quyền nhưng không thấy menu: cần kích hoạt thêm không?
+6. Hồ sơ có ghi "NV kinh doanh (tính doanh thu hoa hồng)": có báo cáo hoa hồng không?
+7. Chưa có bài hướng dẫn cho Backup & khôi phục, nên luồng 23 bước 4 chỉ dựa vào phân quyền.
+
+========================================= HẾT =========================================
