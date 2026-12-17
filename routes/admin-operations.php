@@ -17,6 +17,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', EnsureAdminAct
     Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
     Route::put('/leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
     Route::post('/leads/{lead}/notes', [LeadController::class, 'storeNote'])->name('leads.notes.store');
+    Route::get('/leads/{lead}/convert', [LeadController::class, 'showConvert'])->name('leads.convert.form');
     Route::post('/leads/{lead}/convert', [LeadController::class, 'convert'])->name('leads.convert');
     Route::get('/students', [StudentController::class, 'index'])->name('students.index');
 });

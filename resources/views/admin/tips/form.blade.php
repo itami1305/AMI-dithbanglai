@@ -6,8 +6,7 @@
 @unless($modal)<p><a href="{{ route('admin.tips.index') }}">← Quay lại danh sách</a></p>@endunless
 @if($errors->any())<div class="error-box" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div class="card"><form class="admin-form" method="post" action="{{ $tip->exists ? route('admin.tips.update', $tip) : route('admin.tips.store') }}">
-    @csrf @if($tip->exists)@method('PUT')@endif
-    @if($modal)<input type="hidden" name="modal" value="1">@endif
+    @include('admin.partials.modal-field') @if($tip->exists)@method('PUT')@endif
     <div class="form-grid">
         <label class="full">Tiêu đề <input name="title" value="{{ old('title', $tip->title) }}" maxlength="200" required></label>
         <div class="full">

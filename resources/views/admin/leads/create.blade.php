@@ -6,7 +6,7 @@
 @unless($modal)<p><a href="{{ route('admin.leads.index') }}">← Quay lại danh sách</a></p>@endunless
 @if($errors->any())<div class="error-box" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div class="card"><form class="admin-form lead-form" method="post" action="{{ route('admin.leads.store') }}">
-    @csrf @if($modal)<input type="hidden" name="modal" value="1">@endif
+    @include('admin.partials.modal-field')
     <div class="form-grid">
         <label>Họ tên <input name="name" value="{{ old('name') }}" maxlength="100" required autofocus></label>
         <label>Số điện thoại <input type="tel" name="phone" value="{{ old('phone') }}" maxlength="20" required placeholder="0912 345 678"></label>

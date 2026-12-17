@@ -22,8 +22,9 @@ class ExamSchoolEligibilityTest extends TestCase
 
     private function licenseClass(string $code): LicenseClass
     {
-        return LicenseClass::create([
-            'code' => $code, 'name' => "Hạng {$code}", 'description' => '-', 'question_set_code' => $code,
+        // Test khác có thể đã nạp sẵn hạng bằng cho cả tiến trình (DatabaseSeeder), nên ghi đè thay vì tạo trùng.
+        return LicenseClass::updateOrCreate(['code' => $code], [
+            'name' => "Hạng {$code}", 'description' => '-', 'question_set_code' => $code,
             'total' => 30, 'minutes' => 20, 'pass_score' => 26, 'critical_count' => 1, 'structure' => [], 'sort_order' => 0,
         ]);
     }

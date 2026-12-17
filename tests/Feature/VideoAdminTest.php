@@ -123,7 +123,7 @@ class VideoAdminTest extends TestCase
         $this->seed(VideoSeeder::class);
 
         $this->assertSame(['Từ cấu hình cũ', 'Chưa có link'], Video::query()->shown(VideoKind::Intro)->pluck('title')->all());
-        $this->assertSame(2, Video::query()->where('kind', VideoKind::Tip->value)->count());
+        $this->assertSame(1, Video::query()->where('kind', VideoKind::Tip->value)->count());
         $this->assertNull(SiteSetting::find('videos'));
     }
 

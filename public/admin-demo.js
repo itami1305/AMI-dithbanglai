@@ -1,25 +1,22 @@
 document.addEventListener('DOMContentLoaded', () => {
     const side = document.getElementById('side');
-    const parent = side?.querySelector('.nav-parent');
-    const menu = document.getElementById('admin-menu');
     const mobile = document.querySelector('.mobile-menu');
-    if (parent && menu) {
-        const collapsed = localStorage.getItem('ami_menu_collapsed') === 'true';
-        parent.setAttribute('aria-expanded', String(!collapsed));
-        menu.hidden = collapsed;
+    side?.querySelectorAll('.nav-parent').forEach(parent => {
+        const menu = document.getElementById(parent.getAttribute('aria-controls'));
+        if (!menu) { return; }
         parent.addEventListener('click', () => {
             const expanded = parent.getAttribute('aria-expanded') === 'true';
             parent.setAttribute('aria-expanded', String(!expanded));
             menu.hidden = expanded;
-            localStorage.setItem('ami_menu_collapsed', String(expanded));
         });
-    }
-    const examParent = side?.querySelector('.nav-exam-parent');
-    const examMenu = document.getElementById('admin-exam-menu');
-    examParent?.addEventListener('click', () => {
-        const expanded = examParent.getAttribute('aria-expanded') === 'true';
-        examParent.setAttribute('aria-expanded', String(!expanded));
-        examMenu.hidden = expanded;
+    });
+    side?.querySelectorAll('.nav-exam-parent').forEach(groupParent => {
+        const groupMenu = document.getElementById(groupParent.getAttribute('aria-controls'));
+        groupParent.addEventListener('click', () => {
+            const expanded = groupParent.getAttribute('aria-expanded') === 'true';
+            groupParent.setAttribute('aria-expanded', String(!expanded));
+            groupMenu.hidden = expanded;
+        });
     });
     mobile?.addEventListener('click', () => {
         const open = document.body.classList.toggle('menu-open');
@@ -197,6 +194,92 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             ward.dispatchEvent(new Event('change'));
         });
+    });
+    // Course picker: <select data-course-filter> only lists courses of the school and licence class chosen in the same form.
+    document.querySelectorAll('select[data-course-filter]').forEach(course => {
+        const school = course.form?.querySelector('select[name="exam_school_id"]');
+        const licence = course.form?.querySelector('select[name="license_class_code"]');
+        if (!school || !licence) return;
+        const hint = course.parentElement.querySelector('[data-course-hint]');
+        const hintText = hint?.textContent;
+        const options = [...course.options];
+        const refresh = () => {
+            const chosen = course.value;
+            const shown = options.filter(option => !option.value || (option.dataset.school === school.value && option.dataset.class === licence.value));
+            course.replaceChildren(...shown);
+            course.value = shown.some(option => option.value === chosen) ? chosen : '';
+            course.disabled = shown.length === 1;
+            if (hint) hint.textContent = school.value && licence.value && shown.length === 1 ? 'Trường chưa có khóa đang mở cho hạng này. Giáo viên điều hành tạo khóa trên app.' : hintText;
+        };
+        school.addEventListener('change', refresh);
+        licence.addEventListener('change', refresh);
+        refresh();
+    });
+    // Training programme picker: <select data-program-filter> lists programmes of the chosen licence class; a course with its own programme decides it.
+    document.querySelectorAll('select[data-program-filter]').forEach(program => {
+        const licence = program.form?.querySelector('select[name="license_class_code"]');
+        const course = program.form?.querySelector('select[name="training_course_id"]');
+        if (!licence) return;
+        const options = [...program.options];
+        const refresh = () => {
+            const fixed = course?.selectedOptions[0]?.dataset.program || '';
+            const chosen = fixed || program.value;
+            const shown = options.filter(option => !option.value || option.dataset.class === licence.value);
+            program.replaceChildren(...shown);
+            program.value = shown.some(option => option.value === chosen) ? chosen : '';
+            program.disabled = Boolean(fixed) || shown.length === 1;
+        };
+        [licence, course].forEach(select => select?.addEventListener('change', refresh));
+        refresh();
+    });
+    // Tuition form: the package sets the price, and the last instalment always takes what is left so the plan adds up.
+    document.querySelectorAll('[data-tuition]').forEach(root => {
+        const find = name => root.querySelector(`[data-tuition-${name}]`);
+        const [mode, body, pack, amount, custom, discount, reason, plan, rows, add, total, deposit, depositInfo] =
+            ['mode', 'body', 'package', 'amount', 'custom', 'discount', 'reason', 'plan', 'rows', 'add', 'total', 'deposit', 'deposit-info'].map(find);
+        const template = root.querySelector('template');
+        // A hidden field is disabled too, so an empty required input neither blocks the form nor reaches the server.
+        const toggle = (label, show) => {
+            label.hidden = !show;
+            label.querySelector('input').disabled = !show;
+        };
+        let next = rows.children.length;
+        const refresh = () => {
+            if (mode) body.hidden = body.disabled = mode.value !== 'now';
+            const isCustom = pack.value === 'custom';
+            if (!isCustom) amount.value = pack.selectedOptions[0]?.dataset.amount ?? '';
+            amount.readOnly = !isCustom;
+            toggle(custom, isCustom);
+            toggle(reason, Number(discount.value) > 0);
+            const due = Number(amount.value) - Number(discount.value);
+            total.textContent = `${due.toLocaleString('vi-VN')}đ`;
+            plan.hidden = plan.disabled = Number(amount.value) > 0 && due === 0;
+            const inputs = [...rows.querySelectorAll('input[type="number"]')];
+            const last = inputs.pop();
+            inputs.forEach(input => { input.readOnly = false; });
+            last.readOnly = true;
+            last.value = amount.value ? due - inputs.reduce((sum, input) => sum + Number(input.value), 0) : '';
+            rows.querySelectorAll('[data-tuition-remove]').forEach(button => { button.disabled = !inputs.length; });
+            add.disabled = rows.children.length >= Number(rows.dataset.max);
+            depositInfo.hidden = depositInfo.disabled = !(Number(deposit.value) > 0);
+        };
+        root.addEventListener('input', refresh);
+        root.addEventListener('change', refresh);
+        add.addEventListener('click', () => {
+            // The row that held the remainder becomes editable: clear it so the admin types its share.
+            const share = rows.lastElementChild.querySelector('input[type="number"]');
+            rows.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', next++));
+            share.value = '';
+            refresh();
+            share.focus();
+        });
+        rows.addEventListener('click', event => {
+            const button = event.target.closest('[data-tuition-remove]');
+            if (!button) return;
+            button.closest('.tuition-row').remove();
+            refresh();
+        });
+        refresh();
     });
     // Searchable multi-select: <select multiple data-multiselect-filter="Placeholder"> shows chosen items as chips
     // and a panel with a search box; the native select stays in the form for submission.

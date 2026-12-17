@@ -15,7 +15,12 @@ class StudentController extends Controller
     {
         return $this->tryAction('tải danh sách học viên', function () use ($request) {
             $term = trim((string) $request->query('q', ''));
-            $students = Student::query()->with(['creator:id,name'])
+            $students = Student::query()
+                ->with(['creator:id,name', 'enrollment:id,student_id,status,session_quota'])
+                ->withExists('charges')
+                ->withSum('charges', 'amount')
+                ->withSum('payments', 'amount')
+                ->withCount(['bookings as completed_bookings_count' => fn (Builder $q) => $q->where('status', 'completed')])
                 ->when($term !== '', function (Builder $query) use ($term): void {
                     $digits = Lead::normalizePhone($term);
                     $query->where(function (Builder $query) use ($term, $digits): void {

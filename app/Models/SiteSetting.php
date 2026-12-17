@@ -33,6 +33,24 @@ class SiteSetting extends Model
         'header_logo' => 'Logo header',
         'footer_logo' => 'Logo footer',
         'zalo' => 'Liên kết Zalo',
+        'app_maintenance' => 'App: bật chế độ bảo trì',
+        'app_min_version' => 'App: phiên bản thấp nhất được dùng',
+        'app_reward_min_stars' => 'App: số sao tối thiểu được thưởng',
+        'app_reward_amount' => 'App: tiền thưởng mỗi đánh giá tốt (đồng)',
+        'app_exam_block_volume' => 'App: chặn xếp thi khi chưa đủ khối lượng đào tạo (tắt thì chỉ cảnh báo)',
+        'app_bank_name' => 'App: ngân hàng nhận học phí',
+        'app_bank_account' => 'App: số tài khoản nhận học phí',
+        'app_bank_owner' => 'App: chủ tài khoản nhận học phí',
+        'app_login_banner' => 'App: banner màn đăng nhập',
+    ];
+
+    /**
+     * Recommended image size, shown next to the upload control.
+     *
+     * @var array<string, string>
+     */
+    public const IMAGE_HINTS = [
+        'app_login_banner' => 'Nên dùng ảnh ngang 1280 × 714 px để vừa khung trên app.',
     ];
 
     public $incrementing = false;

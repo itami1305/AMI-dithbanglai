@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ExamSchool;
+use App\Services\App\SchoolManagerAccounts;
 use App\Support\SystemLog;
 use App\Support\VietnamAddress;
 use Illuminate\Http\RedirectResponse;
@@ -17,9 +18,9 @@ use PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
 
 class ExamSchoolImportController extends Controller
 {
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(Request $request, SchoolManagerAccounts $managers): RedirectResponse
     {
-        return $this->tryAction('nhập file trường thi', function () use ($request) {
+        return $this->tryAction('nhập file trường thi', function () use ($request, $managers) {
             $file = $request->validate(['file' => 'required|file|mimes:xlsx,xls|max:5120'])['file'];
 
             try {
@@ -104,7 +105,16 @@ class ExamSchoolImportController extends Controller
                 'codes' => array_column($records, 'code'),
             ]);
 
-            return redirect()->route('admin.schools.index')->with('status', 'Đã nhập '.count($records).' trường thi.');
+            $missing = 0;
+            ExamSchool::query()->active()->whereIn('code', array_column($records, 'code'))->whereDoesntHave('managers')->get()
+                ->each(function (ExamSchool $school) use ($managers, &$missing): void {
+                    $managers->ensure($school);
+                    $missing += $managers->needsManager($school) ? 1 : 0;
+                });
+            $managers->flashCreated();
+
+            return redirect()->route('admin.schools.index')->with('status', 'Đã nhập '.count($records).' trường thi.'
+                .($missing > 0 ? " Có {$missing} trường chưa tạo được tài khoản vì thiếu số điện thoại hoặc số đã được dùng." : ''));
         });
     }
 }

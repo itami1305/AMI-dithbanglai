@@ -23,6 +23,9 @@ class Lead extends Model
     /** Lead an admin entered by hand (phone call, walk-in, referral...). */
     public const SOURCE_MANUAL = 'manual';
 
+    /** Lead sent from the mobile app before logging in. */
+    public const SOURCE_APP = 'app';
+
     /** Web forms a lead can come from; all of them count as a "Yêu cầu web". */
     public const WEB_FORMS = [
         'contact' => 'Trang liên hệ',
@@ -30,6 +33,7 @@ class Lead extends Model
         'register' => 'Form đăng ký khóa học',
         'school' => 'Form đăng ký trường',
         'web' => 'Website',
+        self::SOURCE_APP => 'App di động',
     ];
 
     protected $fillable = [
@@ -83,6 +87,18 @@ class Lead extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(LeadActivity::class)->latest('created_at')->latest('id');
+    }
+
+    /** Ba ghi chú tiến trình mới nhất – dùng cho danh sách lead. */
+    public function latestNotes(): HasMany
+    {
+        return $this->hasMany(LeadActivity::class)->where('type', 'note')->latest('created_at')->latest('id')->limit(3);
+    }
+
+    /** Ba hoạt động (ghi chú + log hệ thống) mới nhất – dùng cho danh sách lead. */
+    public function latestActivities(): HasMany
+    {
+        return $this->hasMany(LeadActivity::class)->latest('created_at')->latest('id')->limit(3);
     }
 
     /**

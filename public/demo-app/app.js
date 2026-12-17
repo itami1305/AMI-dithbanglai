@@ -42,8 +42,8 @@ const HO_SO = { ten: 'Lê Hoàng Nam', ngaysinh: '12/05/1998', cccd: '0010980123
 const GIAY_TO = [['CCCD / CMND', 'Đã nộp', 'dat', '11/12/2026'], ['Ảnh 3×4 (2 ảnh)', 'Đã nộp', 'dat', '11/12/2026'], ['Giấy khám sức khỏe', 'Đã nộp', 'dat', '11/12/2026', 'HH: 11/06/2027'], ['GPLX hạng B1 (nâng hạng)', 'Chưa nộp', 'chua', '']];
 // Dữ liệu lịch thi & kết quả (L17/L18)
 const KY_THI = [
-  { ten: 'Sát hạch lần 1', ngay: 'Thứ Hai, 05/01/2027', gio: '07:30', dia: 'Trường ĐH GTVT – 3 Cầu Giấy, HN', hang: 'B2', trang: 'cho', phan: [['Lý thuyết', 'chua'], ['Mô phỏng', 'chua'], ['Sa hình', 'chua'], ['Đường trường', 'chua']] },
-  { ten: 'Thi thử nội bộ', ngay: 'Thứ Sáu, 19/12/2026', gio: '08:00', dia: 'Bãi tập Sa hình số 1', hang: 'B2', trang: 'xong', phan: [['Lý thuyết', 'do'], ['Mô phỏng', 'do'], ['Sa hình', 'trot'], ['Đường trường', 'do']] }
+  { ten: 'Sát hạch lần 1', ngay: 'Thứ Hai, 05/01/2027', gio: '07:30', dia: 'Trường ĐH GTVT – 3 Cầu Giấy, HN', hang: 'B2', trang: 'cho', phan: [['Lý thuyết', 'chua'], ['Sa hình', 'chua'], ['Đường trường', 'chua']] },
+  { ten: 'Thi thử nội bộ', ngay: 'Thứ Sáu, 19/12/2026', gio: '08:00', dia: 'Bãi tập Sa hình số 1', hang: 'B2', trang: 'xong', phan: [['Lý thuyết', 'do'], ['Sa hình', 'trot'], ['Đường trường', 'do']] }
 ];
 // Dữ liệu học phí (L10)
 const HP = { tong: 12000000, da_dong: 8500000, con_no: 3500000,

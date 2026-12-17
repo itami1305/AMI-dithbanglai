@@ -11,6 +11,9 @@ use App\Http\Controllers\Api\SiteController;
 use App\Http\Middleware\VerifyApiKey;
 use Illuminate\Support\Facades\Route;
 
+// App di động (/v1/app/*): xác thực bằng token người dùng, không dùng API_KEY.
+require __DIR__.'/app.php';
+
 // Tiền tố /v1 khai báo trong bootstrap/app.php. Đặc tả: docs/api-endpoints.md
 Route::middleware(['throttle:api', VerifyApiKey::class])->name('api.')->group(function () {
     Route::middleware('cache.headers:private;etag')->group(function () {

@@ -1,0 +1,1 @@
+<dialog id="admin-frame-dialog" class="frame-dialog" aria-label="Biểu mẫu quản trị"><div class="dialog-head"><h2>Chi tiết</h2><button class="btn gh" type="button" data-close>Đóng</button></div><iframe id="admin-frame" title="Biểu mẫu quản trị"></iframe></dialog>

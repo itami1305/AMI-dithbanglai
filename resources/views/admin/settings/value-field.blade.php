@@ -11,7 +11,7 @@
         @if($setting->exists && $url = $setting->fileUrl())
             <div class="setting-current"><img src="{{ $url }}" alt="Ảnh hiện tại" data-uploadfile-preview-for="value"><small class="muted">Ảnh hiện tại: {{ $setting->value }}</small></div>
         @endif
-        @include('admin.partials.upload-file', ['name' => 'value', 'label' => $setting->exists ? 'Tải ảnh mới để thay thế' : 'Ảnh', 'accept' => '.jpg,.jpeg,.png,.webp,.gif', 'hint' => 'JPG, PNG, WEBP hoặc GIF, tối đa '.(SettingType::MAX_FILE_KB / 1024).' MB. Để trống nếu giữ ảnh hiện tại.', 'disabled' => $disabled])
+        @include('admin.partials.upload-file', ['name' => 'value', 'label' => $setting->exists ? 'Tải ảnh mới để thay thế' : 'Ảnh', 'accept' => '.jpg,.jpeg,.png,.webp,.gif', 'hint' => 'JPG, PNG, WEBP hoặc GIF, tối đa '.(SettingType::MAX_FILE_KB / 1024).' MB. Để trống nếu giữ ảnh hiện tại. '.(\App\Models\SiteSetting::IMAGE_HINTS[$setting->key] ?? ''), 'disabled' => $disabled])
         @break
     @case(SettingType::Color)
         <label>Giá trị

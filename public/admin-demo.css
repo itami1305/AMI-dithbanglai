@@ -151,8 +151,8 @@ a:focus-visible {
     font-size: 13px
 }
 
-.side a:hover,
-.side a.on {
+.side a:not(.logo):hover,
+.side a:not(.logo).on {
     background: var(--p);
     box-shadow: inset 3px 0 var(--p2);
     opacity: 1
@@ -1113,7 +1113,8 @@ td {
     margin-top: 18px
 }
 
-.course-grid>.card {
+.course-grid>.card,
+.stats>.card+.card {
     margin-top: 0
 }
 
@@ -1356,11 +1357,37 @@ td {
 }
 
 .leads-table th:nth-child(4) {
-    width: 15%
+    width: 22%
+}
+
+.leads-table th:nth-child(5) {
+    width: 13%
 }
 
 .leads-table th:last-child {
     width: 84px
+}
+
+.notes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px
+}
+
+.notes-list li {
+    font-size: .82rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 28ch
+}
+
+.notes-list li .muted {
+    font-size: .75rem
 }
 
 .students-table th:last-child {
@@ -1915,3 +1942,73 @@ td {
     .tips-table strong { display: block }
     .tips-table .video-status-inline { display: inline-block; margin-top: 4px }
 }
+
+/* Quản trị app di động */
+.app-table { table-layout: fixed; width: 100% }
+.app-table td { overflow-wrap: anywhere; vertical-align: top }
+.app-table th:last-child:not(:nth-child(3)) { width: 150px }
+.app-logs th:first-child { width: 50% }
+.app-logs pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 260px; overflow: auto }
+.app-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.app-booking + .app-booking { margin-top: 4px }
+.app-toggle { margin-top: 12px }
+.app-add { margin-top: 10px }
+.app-add summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center }
+.app-add[open] summary { margin-bottom: 8px }
+.app-money { list-style: none; padding: 0; margin: 6px 0 0 }
+.app-money li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--bd) }
+.app-money li > span { flex: 1; min-width: 0 }
+.app-money small { display: block }
+.app-money + .app-add { margin-bottom: 20px }
+.app-doc { padding: 12px 0; border-bottom: 1px solid var(--bd) }
+.app-doc:last-child { border: 0 }
+.app-doc-head { display: flex; justify-content: space-between; gap: 10px; align-items: center }
+.app-result { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)) auto; gap: 10px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--bd) }
+.app-result label { display: grid; gap: 4px; font-size: 13px }
+.app-result select { width: 100%; min-width: 0 }
+.app-results + p { margin: 14px 0 20px }
+.admin-form .app-check { display: flex; align-items: center; gap: 8px; font-weight: 400 }
+.admin-form .app-check input { width: auto; flex: none }
+@media(max-width:760px) {
+    .app-table thead { display: none }
+    .app-table, .app-table tbody, .app-table tr, .app-table td { display: block; width: 100% }
+    .app-table tr { padding: 12px 0; border-bottom: 1px solid var(--bd) }
+    .app-table td { border: 0; padding: 3px 0 }
+    .app-result { grid-template-columns: 1fr 1fr }
+    .app-result > div { grid-column: 1 / -1 }
+}
+
+/* Quy định đào tạo và khối lượng của học viên */
+.rules-intro { margin-bottom: 14px }
+.volume { margin-bottom: 4px }
+.volume-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.1fr); gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--bd) }
+.volume-head { color: var(--mu); font-size: 12px; font-weight: 600 }
+.volume-row small { display: block; margin-top: 4px }
+.volume-row input { width: 100%; min-width: 0 }
+.volume-label { display: none }
+.rule-metrics { display: grid; gap: 10px }
+.admin-form .rule-metric { display: grid; grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end }
+.admin-form .rule-program { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--bd) }
+.admin-form .rule-program legend { font-weight: 700; float: left; grid-column: 1 / -1; margin: 0 }
+.rule-metric input, .rule-metric select, .rule-program input { width: 100%; min-width: 0 }
+.rule-table th:first-child { width: 22% }
+.rule-move { display: grid; gap: 8px; max-height: 340px; overflow-y: auto }
+.rule-move small { display: block }
+@media(max-width:760px) {
+    .volume-head { display: none }
+    .volume-row { grid-template-columns: 1fr 1fr }
+    .volume-row > div:first-child, .volume-row > div:last-child { grid-column: 1 / -1 }
+    .volume-label { display: block; font-size: 12px }
+    .admin-form .rule-metric { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 10px; border-bottom: 1px solid var(--bd) }
+    .rule-metric > label:first-of-type { grid-column: 1 / -1 }
+}
+
+/* Form lập học phí */
+.tuition-body { margin-top: 16px }
+.tuition-body h3 { margin: 0 }
+.tuition-rows { display: grid; gap: 10px }
+.tuition-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 8px; align-items: end }
+.tuition-row input { width: 100%; min-width: 0 }
+[data-tuition] input[readonly] { background: var(--bg); color: var(--mu) }
+.tuition-total { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-block: 1px solid var(--bd) }
+.tuition-total b { font-size: 18px }

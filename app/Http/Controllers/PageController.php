@@ -45,4 +45,14 @@ class PageController extends Controller
             return view('pages.contact');
         });
     }
+
+    public function privacy()
+    {
+        return $this->tryAction('tải trang chính sách bảo mật', fn () => view('pages.privacy'));
+    }
+
+    public function accountDeletion()
+    {
+        return $this->tryAction('tải trang xóa tài khoản', fn () => view('pages.account-deletion'));
+    }
 }

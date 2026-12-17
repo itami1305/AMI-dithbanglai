@@ -20,6 +20,9 @@
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:dGVzdC1vbmx5LWtleS1ub3QtYS1zZWNyZXQtMDAwMDE="/>
+        <!-- Để trống: test không được tạo tài khoản admin từ .env của máy đang chạy. -->
+        <env name="ADMIN_SEED_EMAIL" value=""/>
+        <env name="ADMIN_SEED_PASSWORD" value=""/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

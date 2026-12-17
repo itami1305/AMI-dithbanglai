@@ -23,7 +23,7 @@ return [
             'features' => [
                 'Học thực hành <strong>1 thầy / 1 trò / 1 xe</strong>',
                 'Đã bao gồm chạy DAT đường trường 710km - 810km',
-                'Luyện cabin mô phỏng & 11 bài sa hình chuẩn',
+                'Luyện cabin học lái & 11 bài sa hình chuẩn',
                 'Đưa đón học viên tại điểm hẹn gần nhà',
                 'Cam kết không phát sinh chi phí phụ',
             ],

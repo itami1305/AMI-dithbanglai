@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ExamSchoolRequest;
 use App\Models\ExamSchool;
 use App\Models\LicenseClass;
+use App\Services\App\SchoolManagerAccounts;
 use App\Support\FileUpload;
 use App\Support\SystemLog;
 use App\Support\VietnamAddress;
@@ -21,6 +22,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ExamSchoolController extends Controller
 {
     private const DISK = 'local';
+
+    public function __construct(private SchoolManagerAccounts $managers) {}
 
     public function index(Request $request): View
     {
@@ -76,7 +79,7 @@ class ExamSchoolController extends Controller
             $school = new ExamSchool;
             $this->save($request, $school);
 
-            return $this->back($request, $school, 'Đã thêm trường.');
+            return $this->back($request, $school, $this->withManager($school, 'Đã thêm trường.'));
         });
     }
 
@@ -92,7 +95,7 @@ class ExamSchoolController extends Controller
         return $this->tryAction('lưu thông tin trường', function () use ($request, $school) {
             $this->save($request, $school);
 
-            return $this->back($request, $school, 'Đã lưu thông tin trường.');
+            return $this->back($request, $school, $this->withManager($school, 'Đã lưu thông tin trường.'));
         });
     }
 
@@ -106,7 +109,7 @@ class ExamSchoolController extends Controller
             $school->update(['status' => SchoolStatus::Active]);
 
             return redirect()->route('admin.schools.index', array_filter(['status' => $request->input('return_status')]))
-                ->with('status', "Đã duyệt trường {$school->name}.");
+                ->with('status', $this->withManager($school, "Đã duyệt trường {$school->name}."));
         });
     }
 
@@ -123,10 +126,19 @@ class ExamSchoolController extends Controller
         });
     }
 
+    private function withManager(ExamSchool $school, string $status): string
+    {
+        $message = trim($status.' '.$this->managers->ensure($school));
+        $this->managers->flashCreated();
+
+        return $message;
+    }
+
     private function form(ExamSchool $school): View
     {
         return view('admin.schools.form', [
             'school' => $school,
+            'manager' => $school->exists ? $school->managers()->with('account')->oldest('id')->first() : null,
             'licenseClasses' => LicenseClass::query()->orderBy('sort_order')->get(['id', 'code', 'name']),
             'types' => SchoolType::cases(),
             'statuses' => SchoolStatus::cases(),

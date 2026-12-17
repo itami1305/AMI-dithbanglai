@@ -78,7 +78,18 @@ class TipAdminTest extends TestCase
         $this->seed(TipSeeder::class);
         $this->seed(TipSeeder::class);
 
-        $this->assertSame(4, Tip::count());
+        $this->assertSame(3, Tip::count());
         $this->assertSame('Mẹo chọn đáp án nhanh (Từ khóa vàng)', Tip::query()->shown()->value('title'));
+    }
+
+    public function test_migration_hides_simulation_exam_content(): void
+    {
+        $old = Tip::factory()->create(['title' => 'Mẹo 120 tình huống mô phỏng (Căn điểm 5/5)', 'is_active' => true]);
+        $kept = Tip::factory()->create(['title' => 'Mẹo thi sa hình', 'is_active' => true]);
+
+        (require glob(database_path('migrations/*_remove_simulation_exam_content.php'))[0])->up();
+
+        $this->assertFalse($old->fresh()->is_active);
+        $this->assertTrue($kept->fresh()->is_active);
     }
 }

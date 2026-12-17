@@ -4,11 +4,16 @@ namespace Database\Seeders;
 
 use App\Enums\SchoolStatus;
 use App\Enums\SchoolType;
+use App\Enums\TeacherPosition;
+use App\Enums\TeacherStatus;
+use App\Models\AppAccount;
 use App\Models\ExamSchool;
 use App\Models\LicenseClass;
+use App\Models\Teacher;
 use App\Support\VietnamAddress;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Sample schools gathered from public sources (press, tax registry, the school's own pages) in 12/2026.
@@ -22,17 +27,46 @@ class ExamSchoolSeeder extends Seeder
     {
         DB::transaction(function (): void {
             foreach ($this->schools() as $school) {
-                if (ExamSchool::query()->where('name', $school['name'])->exists()) {
-                    continue;
-                }
-
                 $classes = $school['classes'];
-                unset($school['classes']);
+                $manager = $school['manager'] ?? null;
+                unset($school['classes'], $school['manager']);
                 $school['province'] = VietnamAddress::provinceName($school['province_code']);
                 $school['ward_name'] = VietnamAddress::wardName($school['ward_id']);
 
-                ExamSchool::create($school)->licenseClasses()
-                    ->sync(LicenseClass::query()->whereIn('code', $classes)->pluck('id'));
+                $examSchool = ExamSchool::query()->firstWhere('name', $school['name']);
+                if ($examSchool === null) {
+                    $examSchool = ExamSchool::create($school);
+                    $examSchool->licenseClasses()->sync(LicenseClass::query()->whereIn('code', $classes)->pluck('id'));
+                }
+
+                // Tạo manager nếu chưa có (kể cả trường đã tồn tại từ trước).
+                $hasManager = Teacher::query()
+                    ->where('exam_school_id', $examSchool->id)
+                    ->where('position', TeacherPosition::Manager->value)
+                    ->exists();
+
+                if ($manager !== null && ! $hasManager) {
+                    $password = Str::random(12);
+                    $teacher = Teacher::create([
+                        'exam_school_id' => $examSchool->id,
+                        'position' => TeacherPosition::Manager,
+                        'name' => $manager['name'],
+                        'phone' => $manager['phone'],
+                        'email' => $manager['email'] ?? null,
+                        'license_classes' => [],
+                        'status' => TeacherStatus::Approved,
+                        'approved_at' => now(),
+                    ]);
+                    AppAccount::create([
+                        'role' => AppAccount::TEACHER,
+                        'phone' => $teacher->phone,
+                        'password' => $password,
+                        'teacher_id' => $teacher->id,
+                        'is_active' => true,
+                    ]);
+                    $this->command->info("Trường: {$examSchool->name}");
+                    $this->command->info("  Giáo viên điều hành: {$teacher->name} | SĐT: {$teacher->phone} | Mật khẩu app: {$password}");
+                }
             }
         });
     }
@@ -53,6 +87,7 @@ class ExamSchoolSeeder extends Seeder
                 'phone' => '02213997151',
                 'legal_name' => 'Trường Trung cấp nghề Châu Hưng',
                 'classes' => ['A1', 'B1'],
+                'manager' => ['name' => 'Tống Thanh Tùng', 'phone' => '02213997151'],
                 'notes' => "Nguồn: Báo Đại biểu Nhân dân, 02/12/2026.\n"
                     .'Ông Tống Thanh Tùng là Phó Hiệu trưởng, Giám đốc Trung tâm Đào tạo lái xe. '
                     .'Trường đào tạo mô tô ba bánh hạng B1 (223 học viên tính đến 06/11/2026) và hạng A1, A; '
@@ -71,6 +106,7 @@ class ExamSchoolSeeder extends Seeder
                 'representative' => 'Trần Thế Đức',
                 'exam_center_grade' => 2,
                 'classes' => ['A1', 'B1', 'B', 'C'],
+                'manager' => ['name' => 'Trần Thế Đức', 'phone' => '0801242963'],
                 'notes' => "Nguồn: tra cứu mã số thuế (thuvienphapluat.vn), trang Facebook của trung tâm, Báo Xây dựng 04/2025.\n"
                     .'Địa chỉ cũ: Thị trấn Nam Sách, huyện Nam Sách, tỉnh Hải Dương. '
                     .'Trung tâm tự giới thiệu đào tạo và sát hạch các hạng A1, B1, B2, C (B2 cũ tương ứng hạng B mới); '

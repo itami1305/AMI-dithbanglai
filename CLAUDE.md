@@ -95,6 +95,13 @@
 
 </laravel-boost-guidelines>
 
+## Local server port (always 8300)
+
+- The local Laravel web server always runs on port **8300** (`SERVER_PORT` and `APP_URL` in `.env`), including for testing, manual checks and screenshots. Never start it on another port (8301, 8000, ...), pass a different `--port`, or override `SERVER_PORT` / `APP_URL` through environment variables or scripts.
+- Never point the mobile app (`../app-mobile`) at another port, e.g. through a `.env*.local` file.
+- If 8300 is already serving this project, reuse it; if nothing is running, start it on 8300. If another program holds the port, tell the user instead of switching ports.
+- If a separate database or test data is needed, **stop and ask the user first**. Do not start a second server, and do not write sample data to the MySQL database on your own. Automated tests (`php artisan test`) need no server and can run as usual.
+
 ## Admin interface standards
 
 - When changing the admin UI, inspect the actual page in a browser and use visual review (including screenshots) to identify layout or usability issues. Iterate on the implementation and review again until the result is satisfactory; do not claim visual verification if it was not performed.
@@ -102,6 +109,16 @@
 - Create, edit, and detail views must open in an iframe modal from their list page where the workflow permits. Preserve a direct URL fallback for accessibility and errors.
 - Use purpose-built form controls for special data: searchable select (`select-filter`), searchable multi-select (`multiselect-filter`), file upload (`uploadfile`), and rich HTML text editing (`text-area`/HTML editor). Keep server-side validation authoritative and preserve existing data formats.
 - Before finalizing an admin UI change, run the relevant tests and inspect the rendered pages at desktop and mobile widths. Report blockers (such as unavailable database drivers) rather than marking tests as passed.
+
+## Modals (mandatory: one shared file per modal)
+
+- Every modal, dialog, popup or drawer must live in its own Blade file and be pulled in with `@include` or a component tag. Never write modal markup (or a modal's form) inline in a page or layout, even when only one page uses it.
+- Before creating a modal, search the existing ones and reuse or extend them. Never build a second modal frame or a second open/close script:
+  - Public site: `<x-modal>` (`resources/views/components/modal.blade.php`) is the only frame. Each modal is `resources/views/partials/<name>-modal.blade.php`, included through `@push('modals')` and opened with `data-open-modal="<id>"`. The navigation drawer (`partials/mobile-menu-modal.blade.php`) is the only one with its own frame.
+  - Admin: `<x-admin.frame-dialog />` is the only dialog, already in `admin/layout.blade.php`. Open a page in it with `data-modal-url`; the page itself is the modal's file.
+  - Admin forms opened in the dialog: use `@include('admin.partials.modal-field')` (it includes `@csrf`) instead of hand-writing the hidden `modal` input.
+- Keep the variables only a modal needs (old input, error bag) inside that modal's file, not in the page.
+- Before finishing a UI change, check that no page or layout contains an inline `<x-modal`, `<dialog` or `role="dialog"`.
 
 ## Vietnamese address fields (province / ward)
 

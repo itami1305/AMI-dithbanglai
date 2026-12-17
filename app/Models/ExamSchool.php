@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\SchoolStatus;
 use App\Enums\SchoolType;
+use App\Enums\TeacherPosition;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAddress;
 use Carbon\CarbonInterface;
@@ -79,6 +80,17 @@ class ExamSchool extends Model
         return $this->hasMany(ExamSchedule::class, 'exam_school_id');
     }
 
+    /** Giáo viên điều hành của trường. */
+    public function managers(): HasMany
+    {
+        return $this->hasMany(Teacher::class)->where('position', TeacherPosition::Manager);
+    }
+
+    public function trainingCourses(): HasMany
+    {
+        return $this->hasMany(TrainingCourse::class);
+    }
+
     /**
      * License classes the school is allowed to train (and/or examine).
      */
@@ -98,6 +110,14 @@ class ExamSchool extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('status', SchoolStatus::Active->value);
+    }
+
+    /**
+     * Active schools that train drivers, i.e. where a student can be enrolled.
+     */
+    public function scopeAcceptsStudents(Builder $query): void
+    {
+        $query->where('status', SchoolStatus::Active->value)->where('type', '!=', SchoolType::ExamCenter->value);
     }
 
     /**

@@ -16,9 +16,12 @@
         <div class="warn-box" role="status"><strong>Chưa đủ điều kiện:</strong> {{ implode('; ', $issues) }}.</div>
     @endif
 @endif
+@if($school->exists)<div class="card"><h2>Tài khoản điều hành</h2>
+    @if($manager)<p>{{ $manager->name }} · đăng nhập app bằng số <strong>{{ $manager->account?->phone ?? $manager->phone }}</strong>. <a href="{{ route('admin.teachers.edit', ['teacher' => $manager] + ($modal ? ['modal' => 1] : [])) }}">Đổi số, đặt lại mật khẩu</a></p>
+    @else<p class="muted">Trường chưa có tài khoản điều hành. Tài khoản được tạo khi lưu, nếu trường đang hoạt động và có số điện thoại chưa dùng cho giáo viên khác.</p>@endif
+</div>@endif
 <div class="card"><form class="admin-form school-form" method="post" enctype="multipart/form-data" action="{{ $school->exists ? route('admin.schools.update', $school) : route('admin.schools.store') }}">
-    @csrf @if($school->exists)@method('PUT')@endif
-    @if($modal)<input type="hidden" name="modal" value="1">@endif
+    @include('admin.partials.modal-field') @if($school->exists)@method('PUT')@endif
 
     <fieldset><legend>Thông tin chung</legend><div class="form-grid">
         <label class="full">Tên trường <input name="name" value="{{ old('name', $school->name) }}" maxlength="200" required>@if($school->exists)<small class="muted">Mã trường: {{ $school->code }}</small>@else<small class="muted">Mã trường được tạo tự động khi lưu</small>@endif</label>
@@ -33,7 +36,7 @@
             </select>
         </label>
         @include('admin.partials.address-fields', ['record' => $school->exists ? $school : null, 'required' => true])
-        <label>Số điện thoại <input type="tel" name="phone" value="{{ old('phone', $school->phone) }}" maxlength="30"></label>
+        <label>Số điện thoại <input type="tel" name="phone" value="{{ old('phone', $school->phone) }}" maxlength="30">@unless($manager)<small class="muted">Dùng làm số đăng nhập của tài khoản điều hành. Mật khẩu ngẫu nhiên hiện một lần sau khi lưu.</small>@endunless</label>
         <label>Email <input type="email" name="email" value="{{ old('email', $school->email) }}" maxlength="150"></label>
         <label class="full">Website <input type="url" name="website" value="{{ old('website', $school->website) }}" maxlength="200" placeholder="https://"></label>
     </div></fieldset>
@@ -42,7 +45,7 @@
         <label class="full">Tên pháp nhân <input name="legal_name" value="{{ old('legal_name', $school->legal_name) }}" maxlength="200" placeholder="Công ty CP / Trường Trung cấp..."></label>
         <label>Mã số thuế <input name="tax_code" value="{{ old('tax_code', $school->tax_code) }}" maxlength="14" inputmode="numeric" pattern="\d{10}(-\d{3})?" placeholder="0101234567"></label>
         <label>Người đại diện <input name="representative" value="{{ old('representative', $school->representative) }}" maxlength="100"></label>
-        <label class="full">Mã cơ sở trên hệ thống quản lý đào tạo <input name="registry_code" value="{{ old('registry_code', $school->registry_code) }}" maxlength="50"></label>
+        <label class="full">Mã cơ sở trên hệ thống quản lý đào tạo <input name="registry_code" value="{{ old('registry_code', $school->registry_code) }}" maxlength="50" placeholder="5 chữ số do Sở Xây dựng cấp, ví dụ 01003"></label>
     </div></fieldset>
 
     <fieldset data-school-section="training" @if(! $type->trains()) hidden @endif><legend>Giấy phép đào tạo lái xe</legend><div class="form-grid">
@@ -82,7 +85,7 @@
             </select>
         </label>
         <label>Số xe tập lái <input type="number" name="practice_vehicle_count" value="{{ old('practice_vehicle_count', $school->practice_vehicle_count) }}" min="0" max="65535"></label>
-        <label>Số cabin mô phỏng <input type="number" name="simulator_count" value="{{ old('simulator_count', $school->simulator_count) }}" min="0" max="65535"></label>
+        <label>Số cabin học lái <input type="number" name="simulator_count" value="{{ old('simulator_count', $school->simulator_count) }}" min="0" max="65535"></label>
         <label>Giáo viên lý thuyết <input type="number" name="theory_teacher_count" value="{{ old('theory_teacher_count', $school->theory_teacher_count) }}" min="0" max="65535"></label>
         <label>Giáo viên thực hành <input type="number" name="practice_teacher_count" value="{{ old('practice_teacher_count', $school->practice_teacher_count) }}" min="0" max="65535"></label>
         <label class="full"><input type="checkbox" name="has_dat" value="1" @checked(old('has_dat', $school->has_dat))> Có thiết bị DAT giám sát thời gian và quãng đường học thực hành</label>

@@ -4,6 +4,10 @@ use App\Models\AdminUser;
 use App\Models\Lead;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schedule;
+
+// Cần cron/Task Scheduler chạy: php artisan schedule:run mỗi phút.
+Schedule::command('app:send-reminders')->everyFifteenMinutes()->withoutOverlapping();
 
 Artisan::command('admin:create {email} {name}', function (string $email, string $name) {
     if (AdminUser::where('email', $email)->exists()) {

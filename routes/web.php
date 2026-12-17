@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Route;
 require __DIR__.'/admin-auth.php';
 require __DIR__.'/admin-content.php';
 require __DIR__.'/admin-operations.php';
+require __DIR__.'/admin-app.php';
+require __DIR__.'/admin-finance.php';
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/khoa-hoc', [CourseController::class, 'index'])->name('courses.index');
@@ -29,6 +31,9 @@ Route::get('/cau-diem-liet/{slug}', [CriticalQuestionController::class, 'show'])
     ->where('slug', 'cau-[0-9]+[a-z0-9-]*')->name('critical.show');
 Route::get('/meo-thi', [PageController::class, 'tips'])->name('tips');
 Route::get('/lien-he', [PageController::class, 'contact'])->name('contact');
+// Hai trang App Store và Google Play bắt buộc có; địa chỉ khai trong hồ sơ cửa hàng nên không đổi.
+Route::get('/chinh-sach-bao-mat', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/xoa-tai-khoan', [PageController::class, 'accountDeletion'])->name('account-deletion');
 Route::post('/dang-ky-tu-van', [LeadController::class, 'store'])->middleware('throttle:lead')->name('lead.store');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');

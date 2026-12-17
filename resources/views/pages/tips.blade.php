@@ -1,6 +1,6 @@
 @extends('layouts.app', [
     'title' => 'Mẹo thi lý thuyết bằng lái xe và sa hình',
-    'description' => 'Tổng hợp mẹo thi lý thuyết, quy tắc giải sa hình, mẹo 120 tình huống mô phỏng và các lỗi dễ rớt khi thi sa hình.',
+    'description' => 'Tổng hợp mẹo thi lý thuyết, quy tắc giải sa hình và các lỗi dễ rớt khi thi sa hình.',
     'breadcrumbs' => ['Mẹo ôn thi' => route('tips')],
 ])
 

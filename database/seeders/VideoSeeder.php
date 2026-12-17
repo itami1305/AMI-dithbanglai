@@ -21,7 +21,7 @@ class VideoSeeder extends Seeder
     ];
 
     /** @var array<int, string> */
-    private const TIP = ['Mẹo thi sa hình hạng B', 'Mẹo 120 tình huống mô phỏng'];
+    private const TIP = ['Mẹo thi sa hình hạng B'];
 
     public function run(): void
     {

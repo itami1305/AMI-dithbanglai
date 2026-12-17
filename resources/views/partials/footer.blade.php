@@ -17,6 +17,8 @@
                     <li><a href="{{ route('critical.index') }}" class="hover:text-red-400 transition">60 câu điểm liệt</a></li>
                     <li><a href="{{ route('tips') }}" class="hover:text-red-400 transition">Mẹo ôn thi &amp; Sa hình</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:text-red-400 transition">Liên hệ tư vấn</a></li>
+                    <li><a href="{{ route('privacy') }}" class="hover:text-red-400 transition">Chính sách bảo mật</a></li>
+                    <li><a href="{{ route('account-deletion') }}" class="hover:text-red-400 transition">Xóa tài khoản ứng dụng</a></li>
                 </ul>
             </div>
             <div>

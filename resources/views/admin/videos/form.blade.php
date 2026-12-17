@@ -7,8 +7,7 @@
 @unless($modal)<p><a href="{{ $kind->indexRoute() }}">← Quay lại danh sách</a></p>@endunless
 @if($errors->any())<div class="error-box" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div class="card"><form class="admin-form" method="post" action="{{ $video->exists ? route($kind->routePrefix().'update', $video) : route($kind->routePrefix().'store') }}">
-    @csrf @if($video->exists)@method('PUT')@endif
-    @if($modal)<input type="hidden" name="modal" value="1">@endif
+    @include('admin.partials.modal-field') @if($video->exists)@method('PUT')@endif
     <div class="form-grid">
         <label class="full">Tiêu đề <input name="title" value="{{ old('title', $video->title) }}" maxlength="150" required></label>
         <label class="full">Link YouTube <input name="youtube_url" value="{{ old('youtube_url', $video->youtube_url) }}" maxlength="255" placeholder="https://www.youtube.com/watch?v=..." data-video-url><small class="muted">Dán link video, link youtu.be, link Shorts hoặc mã video. Để trống thì trang chủ hiện "Sắp ra mắt".</small></label>

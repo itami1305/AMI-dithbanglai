@@ -9,8 +9,7 @@
 @unless($modal)<p><a href="{{ route('admin.settings.index') }}">← Quay lại danh sách</a></p>@endunless
 @if($errors->any())<div class="error-box" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div class="card"><form class="admin-form setting-form" method="post" enctype="multipart/form-data" action="{{ $setting->exists ? route('admin.settings.update', $setting) : route('admin.settings.store') }}">
-    @csrf @if($setting->exists)@method('PUT')@endif
-    @if($modal)<input type="hidden" name="modal" value="1">@endif
+    @include('admin.partials.modal-field') @if($setting->exists)@method('PUT')@endif
     <div class="form-grid">
         @if($setting->exists)
             <p class="full muted">Mã: <code>{{ $setting->key }}</code> · Loại: <span class="tag t-r">{{ $setting->type->label() }}</span></p>

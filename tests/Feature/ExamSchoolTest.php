@@ -37,6 +37,8 @@ class ExamSchoolTest extends TestCase
         $this->actingAs($admin, 'admin')->post(route('admin.content.schools.import'), ['file' => $file])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertDatabaseCount('exam_schools', 2);
         $this->assertDatabaseHas('exam_schools', ['code' => 'A1', 'name' => 'Trường A']);
+        $this->assertDatabaseHas('app_accounts', ['role' => 'teacher', 'phone' => '0901234567']);
+        $this->assertStringContainsString('1 trường chưa tạo được tài khoản', session('status'));
         $this->get('/?tinh=Hà Nội')->assertOk()->assertSee('Trường A')->assertDontSee('Trường B');
         $this->get('/truong-thi?tinh=Đà Nẵng')->assertOk()->assertSee('1 trường tại Đà Nẵng')->assertSee('Trường B');
         unlink($file->getRealPath());

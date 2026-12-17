@@ -3,6 +3,9 @@
 namespace App\Exceptions;
 
 use App\Support\SystemLog;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
@@ -10,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PDOException;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -49,6 +53,9 @@ class ApiException extends RuntimeException
                 headers: $e->getHeaders(),
                 previous: $e,
             ),
+            $e instanceof AuthenticationException => new self(401, 'unauthenticated', 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', previous: $e),
+            $e instanceof AuthorizationException => new self(403, 'forbidden', 'Bạn không có quyền '.$action.'.', previous: $e),
+            $e instanceof ModelNotFoundException, $e->getPrevious() instanceof ModelNotFoundException => new self(404, 'not_found', 'Không tìm thấy dữ liệu khi '.$action.'.', previous: $e),
             $e instanceof NotFoundHttpException => new self(
                 404,
                 'route_not_found',
@@ -63,6 +70,13 @@ class ApiException extends RuntimeException
                 previous: $e,
             ),
             $e instanceof PDOException => self::database($e, $action),
+            $e instanceof HttpExceptionInterface && $e->getStatusCode() < 500 => new self(
+                $e->getStatusCode(),
+                $e->getStatusCode() === 403 ? 'forbidden' : 'request_rejected',
+                'Máy chủ từ chối '.$action.' (mã '.$e->getStatusCode().').',
+                headers: $e->getHeaders(),
+                previous: $e,
+            ),
             default => new self(
                 500,
                 'internal_error',

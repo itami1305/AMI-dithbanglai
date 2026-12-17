@@ -104,7 +104,7 @@ class LeadPipelineTest extends TestCase
             'province_code' => '11', 'province' => 'Hà Nội', 'ward_id' => '267', 'ward_name' => 'Xã Minh Châu', 'address_detail' => 'Thôn 2',
         ]);
 
-        $this->actingAs($this->admin, 'admin')->post(route('admin.leads.convert', $lead))->assertSessionHasNoErrors();
+        $this->actingAs($this->admin, 'admin')->post(route('admin.leads.convert', $lead), ['name' => $lead->name, 'tuition_mode' => 'later'])->assertSessionHasNoErrors();
 
         $student = Student::sole();
         $this->assertSame($lead->id, $student->lead_id);

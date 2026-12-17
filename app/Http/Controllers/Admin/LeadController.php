@@ -3,11 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\LeadStatus;
+use App\Enums\TrainingProgram;
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
+use App\Models\AppAccount;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Lead;
+use App\Models\LicenseClass;
 use App\Models\Student;
+use App\Services\App\EnrollmentCourses;
+use App\Services\App\SchoolStudents;
+use App\Services\App\StudentTuition;
 use App\Support\VietnamAddress;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -31,7 +38,7 @@ class LeadController extends Controller
             $source = (string) $request->query('source', '');
 
             $leads = Lead::query()
-                ->with(['assignee:id,name', 'student:id,lead_id'])
+                ->with(['assignee:id,name', 'student:id,lead_id', 'latestActivities:id,lead_id,type,body,created_at'])
                 ->addSelect(['leads.*', 'duplicate_count' => Lead::query()->from('leads as d')->selectRaw('count(*)')
                     ->whereColumn('d.phone_normalized', 'leads.phone_normalized')->whereColumn('d.id', '!=', 'leads.id')])
                 ->when($term !== '', function (Builder $query) use ($term): void {
@@ -214,11 +221,27 @@ class LeadController extends Controller
         });
     }
 
-    public function convert(Request $request, Lead $lead): RedirectResponse
+    public function showConvert(Lead $lead, EnrollmentCourses $courses, StudentTuition $tuition): View|RedirectResponse
     {
-        return $this->tryAction('chuyển lead thành hồ sơ học viên', function () use ($request, $lead) {
+        return $this->tryAction('mở form tạo hồ sơ học viên', function () use ($lead, $courses, $tuition) {
+            if ($lead->isConverted()) {
+                return redirect()->route('admin.leads.show', $lead)->with('status', 'Lead đã được chuyển hồ sơ.');
+            }
+
+            return view('admin.leads.convert', [
+                'lead' => $lead,
+                'classes' => LicenseClass::query()->orderBy('sort_order')->get(['code', 'name']),
+            ] + $courses->options() + $tuition->options($lead));
+        });
+    }
+
+    public function convert(Request $request, Lead $lead, EnrollmentCourses $courses, StudentTuition $tuition): RedirectResponse
+    {
+        return $this->tryAction('chuyển lead thành hồ sơ học viên', function () use ($request, $lead, $courses, $tuition) {
             if ($lead->status !== LeadStatus::Won) {
-                return $this->back($request, $lead)->withErrors(['convert' => 'Chỉ chuyển hồ sơ khi lead ở trạng thái Đã chốt.']);
+                return redirect()->route('admin.leads.convert.form', $lead)
+                    ->withInput()
+                    ->withErrors(['convert' => 'Chỉ chuyển hồ sơ khi lead ở trạng thái Đã chốt.']);
             }
             if ($lead->isConverted()) {
                 return $this->back($request, $lead)->withErrors(['convert' => 'Lead đã được chuyển hồ sơ.']);
@@ -227,15 +250,45 @@ class LeadController extends Controller
             $existing = Student::query()->where('phone_normalized', $lead->phone_normalized)
                 ->when($lead->email, fn (Builder $query) => $query->orWhere('email', $lead->email))->first();
             if ($existing) {
-                return $this->back($request, $lead)->withErrors(['convert' => "Đã có hồ sơ học viên #{$existing->id} ({$existing->name}) trùng số điện thoại hoặc email."]);
+                return redirect()->route('admin.leads.convert.form', $lead)
+                    ->withInput()
+                    ->withErrors(['convert' => "Đã có hồ sơ học viên #{$existing->id} ({$existing->name}) trùng số điện thoại hoặc email."]);
             }
+
+            $data = $request->validate([
+                'name' => ['required', 'string', 'max:100'],
+                'birth_date' => ['nullable', 'date', 'before:today'],
+                'id_number' => ['nullable', 'regex:/^(\d{9}|\d{12})$/'],
+                'password' => ['nullable', 'string', 'min:8', 'max:100'],
+                'exam_school_id' => ['nullable', 'integer', 'exists:exam_schools,id'],
+                'license_class_code' => ['nullable', 'required_with:exam_school_id', 'exists:license_classes,code'],
+                'training_course_id' => ['nullable', 'integer'],
+                'program' => ['nullable', Rule::enum(TrainingProgram::class)],
+            ], [
+                'name.required' => 'Cần nhập họ tên.',
+                'birth_date.before' => 'Ngày sinh không hợp lệ.',
+                'id_number.regex' => 'Số CCCD/CMND phải có 12 hoặc 9 chữ số.',
+                'password.min' => 'Mật khẩu cần ít nhất 8 ký tự.',
+                'license_class_code.required_with' => 'Đã chọn trường thì cần chọn hạng. Nếu chưa ghi danh, hãy bỏ chọn trường.',
+            ]);
+
+            $enrollment = filled($data['exam_school_id'] ?? null) ? $courses->resolve([
+                'exam_school_id' => $data['exam_school_id'],
+                'license_class_code' => $data['license_class_code'],
+                'training_course_id' => $data['training_course_id'] ?? null,
+                'program' => $data['program'] ?? null,
+                'status' => array_key_first(Enrollment::STATUSES),
+            ]) : null;
+            $plan = $tuition->resolve($request->all());
 
             $admin = $request->user('admin');
             try {
-                DB::transaction(function () use ($lead, $admin): void {
+                DB::transaction(function () use ($lead, $data, $admin, $enrollment, $tuition, $plan): void {
                     $student = Student::create([
                         'lead_id' => $lead->id,
-                        'name' => $lead->name,
+                        'name' => $data['name'],
+                        'birth_date' => $data['birth_date'] ?? null,
+                        'id_number' => $data['id_number'] ?? null,
                         'phone' => $lead->phone,
                         'email' => $lead->email,
                         'province' => $lead->province,
@@ -246,10 +299,30 @@ class LeadController extends Controller
                         'license_interest' => $lead->course ?: $lead->interest,
                         'created_by_admin_id' => $admin->id,
                     ]);
-                    $lead->log('converted', 'Tạo hồ sơ học viên #'.$student->id, $admin);
+
+                    if (filled($data['password'] ?? null)) {
+                        AppAccount::query()->create([
+                            'student_id' => $student->id,
+                            'role' => AppAccount::STUDENT,
+                            'phone' => $student->phone,
+                            'password' => $data['password'],
+                        ]);
+                    }
+
+                    if ($enrollment !== null) {
+                        app(SchoolStudents::class)->announce($student->enrollment()->create($enrollment));
+                    }
+
+                    if ($plan !== null) {
+                        $tuition->create($student, $plan);
+                    }
+
+                    $lead->log('converted', 'Tạo hồ sơ học viên #'.$student->id.($plan === null ? ', chưa chốt học phí' : ', đã lập học phí'), $admin);
                 });
             } catch (UniqueConstraintViolationException) {
-                return $this->back($request, $lead)->withErrors(['convert' => 'Lead đã được chuyển hồ sơ.']);
+                return redirect()->route('admin.leads.convert.form', $lead)
+                    ->withInput()
+                    ->withErrors(['convert' => 'Lead đã được chuyển hồ sơ.']);
             }
 
             return $this->back($request, $lead)->with('status', 'Đã tạo hồ sơ học viên.');

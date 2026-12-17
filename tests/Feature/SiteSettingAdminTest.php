@@ -54,6 +54,22 @@ class SiteSettingAdminTest extends TestCase
         $this->get('/')->assertOk()->assertSee(asset($second), false);
     }
 
+    public function test_app_login_banner_is_changed_in_admin_and_returned_as_a_relative_path(): void
+    {
+        $this->getJson('/v1/app/config')->assertOk()->assertJsonPath('data.login_banner', '/images/app-login-banner.webp');
+
+        $this->actingAs($this->admin, 'admin')
+            ->put('/admin/content/site/app_login_banner', ['value' => $this->png('banner.png')])
+            ->assertRedirect('/admin/content/site');
+
+        $this->get('/admin/content/site/app_login_banner')->assertOk()->assertSee('App: banner màn đăng nhập')->assertSee('1280 × 714 px');
+        $this->get('/admin/content/site/create')->assertOk()->assertDontSee('1280 × 714 px');
+
+        $value = SiteSetting::findOrFail('app_login_banner')->value;
+        $this->assertStringStartsWith('uploads/settings/', $value);
+        $this->getJson('/v1/app/config')->assertOk()->assertJsonPath('data.login_banner', '/'.$value);
+    }
+
     public function test_saving_an_image_setting_without_a_file_keeps_the_current_image(): void
     {
         $this->actingAs($this->admin, 'admin')->put('/admin/content/site/footer_logo', [])->assertRedirect();

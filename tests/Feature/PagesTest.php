@@ -19,7 +19,7 @@ class PagesTest extends TestCase
 
     public static function pages(): array
     {
-        return [['/'], ['/khoa-hoc'], ['/khoa-hoc/hang-a1'], ['/khoa-hoc/hang-b'], ['/khoa-hoc/hang-c1-c'], ['/lich-thi'], ['/truong-thi'], ['/thi-thu'], ['/meo-thi'], ['/lien-he']];
+        return [['/'], ['/khoa-hoc'], ['/khoa-hoc/hang-a1'], ['/khoa-hoc/hang-b'], ['/khoa-hoc/hang-c1-c'], ['/lich-thi'], ['/truong-thi'], ['/thi-thu'], ['/meo-thi'], ['/lien-he'], ['/chinh-sach-bao-mat'], ['/xoa-tai-khoan']];
     }
 
     #[DataProvider('pages')]

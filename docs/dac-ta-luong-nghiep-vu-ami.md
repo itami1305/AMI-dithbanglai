@@ -630,7 +630,7 @@ sequenceDiagram
         SYS-->>HV: Báo thay đổi, tính lại mốc nhắc
     end
     S-->>A: Kết quả thi
-    loop Mỗi phần: lý thuyết, mô phỏng, sa hình, đường trường
+    loop Mỗi phần: lý thuyết, sa hình, đường trường
         A->>SYS: Nhập Đỗ / Trượt / Vắng cho lần thi
     end
     alt Còn phần trượt
@@ -1198,7 +1198,7 @@ stateDiagram-v2
     Passed --> [*]
 ```
 
-- Phần thi: lý thuyết, mô phỏng, sa hình, đường trường (tùy hạng). Kết quả lưu theo **từng phần × từng lần thi**.
+- Phần thi: lý thuyết, sa hình, đường trường (tùy hạng). Kết quả lưu theo **từng phần × từng lần thi**.
 
 ### ST-LICENSE · GPLX — **[KẾ HOẠCH · Đợt 4]**
 
@@ -1339,7 +1339,7 @@ erDiagram
     EXAM_RESULTS {
         bigint id PK
         bigint exam_registration_id FK
-        string part "ly_thuyet|mo_phong|sa_hinh|duong_truong"
+        string part "ly_thuyet|sa_hinh|duong_truong"
         int attempt
         string result "ST-EXAM-PART"
     }
@@ -2224,7 +2224,7 @@ flowchart TD
         S(("Bắt đầu")) --> T1["Gửi kết quả thi"]
     end
     subgraph AD["Admin"]
-        A1["Nhập Đỗ / Trượt / Vắng<br/>cho từng phần: lý thuyết, mô phỏng,<br/>sa hình, đường trường"]
+        A1["Nhập Đỗ / Trượt / Vắng<br/>cho từng phần: lý thuyết,<br/>sa hình, đường trường"]
     end
     subgraph HT["Hệ thống"]
         H1{"Còn phần trượt / vắng?"}

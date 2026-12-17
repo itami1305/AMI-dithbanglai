@@ -24,8 +24,8 @@ class SystemLog
     /** Trường không bao giờ ghi giá trị ra log. */
     public const REDACTED = ['password', 'password_confirmation', 'current_password', 'remember_token', 'token', '_token', 'idempotency_key', 'api_key'];
 
-    /** Trường chỉ ghi 3 ký tự cuối (số điện thoại của khách). */
-    public const MASKED = ['phone', 'phone_normalized'];
+    /** Trường chỉ ghi 3 ký tự cuối (số điện thoại, CCCD của khách). */
+    public const MASKED = ['phone', 'phone_normalized', 'id_number'];
 
     /** Độ dài tối đa của một giá trị chuỗi trong log. */
     private const MAX_STRING = 500;
@@ -126,6 +126,12 @@ class SystemLog
         $admin = Auth::guard('admin')->user();
         if ($admin) {
             return "admin#{$admin->getAuthIdentifier()} {$admin->email}";
+        }
+
+        // hasUser(): chỉ đọc tài khoản đã xác thực, không truy vấn token lại khi đang ghi lỗi.
+        $guard = Auth::guard('sanctum');
+        if ($guard->hasUser()) {
+            return $guard->user()->role.'#'.$guard->id();
         }
 
         return app()->runningInConsole() && ! app()->runningUnitTests() ? 'console' : 'guest';

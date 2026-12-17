@@ -401,7 +401,7 @@ Protek không có chức năng này. Đã chốt 15/12/2026: học viên đánh 
 | # | Ai | Việc | Nguồn | Trạng thái |
 | --- | --- | --- | --- | --- |
 | 1 | Trường | Gửi kết quả | Protek L16 (đổi) | `LÀM TAY`, `CHƯA CHỐT Q4` |
-| 2 | NV hồ sơ | Nhập Đỗ / Trượt / Vắng cho từng phần: lý thuyết, mô phỏng, sa hình, đường trường. Chỉ từ ngày thi trở đi | Protek L16.2 | `ĐỢT 4` |
+| 2 | NV hồ sơ | Nhập Đỗ / Trượt / Vắng cho từng phần: lý thuyết, sa hình, đường trường. Chỉ từ ngày thi trở đi | Protek L16.2 | `ĐỢT 4` |
 | | | – Học viên báo qua điện thoại: ghi "Báo đỗ / Báo trượt", thay khi có kết quả chính thức | Protek L16.2 | `ĐỀ XUẤT` |
 | | | – Nhập từ tệp, ghép theo CCCD, xem trước rồi mới ghi | Protek L16.2 | Ngoài MVP |
 | 3 | Hệ thống | Đỗ tất cả phần → Đỗ, chuyển sang L19 | Protek L16.3 | `ĐỢT 4` |

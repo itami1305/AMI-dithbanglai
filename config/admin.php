@@ -11,6 +11,7 @@ return [
     'seed' => [
         'email' => env('ADMIN_SEED_EMAIL'),
         'password' => env('ADMIN_SEED_PASSWORD'),
+        'app_demo' => env('APP_DEMO_PASSWORD'),
     ],
     'classes' => [
         'label' => 'Hạng bằng', 'model' => LicenseClass::class,

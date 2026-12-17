@@ -80,8 +80,11 @@ class AdminPanelTest extends TestCase
             ->assertSee('aria-current="page"', false);
         $this->actingAs($admin, 'admin')->get('/admin/content/classes')->assertOk()
             ->assertSee('aria-expanded="true" aria-controls="admin-exam-menu"', false)
-            ->assertSee('id="admin-exam-menu" class="nav-exam-children"', false)
-            ->assertSee('href="'.route('admin.content.index', 'classes').'" class="on" aria-current="page"', false);
+            ->assertSee('id="admin-exam-menu" class="nav-exam-children"', false);
+        $this->assertMatchesRegularExpression(
+            '~href="'.preg_quote(route('admin.content.index', 'classes'), '~').'"\s+class="on"\s+aria-current="page"~',
+            $this->get('/admin/content/classes')->getContent(),
+        );
     }
 
     public function test_course_packages_can_be_edited_from_course_list_without_changing_other_fields(): void

@@ -84,7 +84,7 @@ class ExamSchoolRequest extends FormRequest
             'exam_center_cert_file' => 'bản scan giấy chứng nhận sát hạch',
             'yard_area' => 'diện tích sân tập', 'yard_ownership' => 'hình thức sử dụng sân tập',
             'practice_vehicle_count' => 'số xe tập lái', 'theory_teacher_count' => 'số giáo viên lý thuyết',
-            'practice_teacher_count' => 'số giáo viên thực hành', 'simulator_count' => 'số cabin mô phỏng',
+            'practice_teacher_count' => 'số giáo viên thực hành', 'simulator_count' => 'số cabin học lái',
             'notes' => 'ghi chú', 'province_code' => 'tỉnh/thành', 'ward_id' => 'xã/phường', 'address_detail' => 'địa chỉ chi tiết',
         ];
     }

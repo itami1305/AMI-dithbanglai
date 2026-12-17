@@ -25,7 +25,7 @@
 
         <div class="card"><h2>Xử lý lead</h2>
             <form class="admin-form lead-form" method="post" action="{{ route('admin.leads.update', $lead) }}">
-                @csrf @method('PUT') @if($modal)<input type="hidden" name="modal" value="1">@endif
+                @include('admin.partials.modal-field') @method('PUT')
                 <div class="form-grid">
                     <label>Trạng thái <select name="status" required @disabled($lead->student)>@foreach(\App\Enums\LeadStatus::cases() as $case)<option value="{{ $case->value }}" @selected($statusValue === $case->value)>{{ $case->label() }}</option>@endforeach</select></label>
                     @if($lead->student)<input type="hidden" name="status" value="{{ $lead->status->value }}">@endif
@@ -45,10 +45,8 @@
             @if($lead->student)
                 <p>Đã tạo hồ sơ <strong>#{{ $lead->student->id }}</strong> ngày {{ $lead->student->created_at->format('d/m/Y') }}. <a href="{{ route('admin.students.index', ['q' => $lead->phone]) }}" @if($modal) target="_top" @endif>Xem hồ sơ →</a></p>
             @elseif($lead->status === \App\Enums\LeadStatus::Won)
-                <form method="post" action="{{ route('admin.leads.convert', $lead) }}">@csrf @if($modal)<input type="hidden" name="modal" value="1">@endif
-                    <p class="muted">Tạo hồ sơ học viên từ thông tin lead. Lead được giữ nguyên để tra cứu lịch sử tư vấn.</p>
-                    <button class="btn" type="submit">Chuyển thành hồ sơ học viên</button>
-                </form>
+                <p class="muted">Điền thông tin học viên, tạo tài khoản app và ghi danh trước khi xác nhận chuyển hồ sơ.</p>
+                <a class="btn" data-modal-url href="{{ route('admin.leads.convert.form', $lead) }}">Chuyển thành hồ sơ học viên</a>
             @else
                 <p class="muted">Chuyển trạng thái sang <strong>Đã chốt</strong> để tạo hồ sơ học viên.</p>
             @endif
@@ -57,7 +55,7 @@
 
     <div class="card"><h2>Tiến trình chăm sóc</h2>
         <form class="admin-form note-form" method="post" action="{{ route('admin.leads.notes.store', $lead) }}">
-            @csrf @if($modal)<input type="hidden" name="modal" value="1">@endif
+            @include('admin.partials.modal-field')
             <label>Ghi chú mới <textarea name="body" rows="3" maxlength="2000" required placeholder="Đã gọi, khách hẹn cuối tuần xem sân tập...">{{ old('body') }}</textarea></label>
             <div><button class="btn gh" type="submit">Thêm ghi chú</button></div>
         </form>

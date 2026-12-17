@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Lead;
 use App\Models\SiteSetting;
+use App\Services\App\TrainingRules;
 use App\Services\CriticalQuestions;
 use App\Services\QuestionBank;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(QuestionBank::class);
         $this->app->bind(CriticalQuestions::class);
+        $this->app->scoped(TrainingRules::class);
     }
 
     public function boot(): void
@@ -64,6 +67,26 @@ class AppServiceProvider extends ServiceProvider
 
         // Lỗi 429 của /v1/* được định dạng trong App\Exceptions\ApiException.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(config('api.requests_per_minute'))->by('api|'.$request->ip()));
+
+        RateLimiter::for('app', fn (Request $request) => Limit::perMinute(180)->by('app|'.($request->user('sanctum')?->id ?? $request->ip())));
+        RateLimiter::for('app-logs', fn (Request $request) => Limit::perMinute(20)->by('app-logs|'.$request->ip()));
+        // Giới hạn dò mật khẩu theo số điện thoại và theo IP.
+        RateLimiter::for('app-login', fn (Request $request) => [
+            Limit::perMinute(5)->by('app-login|'.Lead::normalizePhone((string) $request->string('phone')).'|'.$request->ip()),
+            Limit::perMinute(30)->by('app-login-ip|'.$request->ip()),
+        ]);
+
+        RateLimiter::for('app-delete', fn (Request $request) => Limit::perMinute(5)->by('app-delete|'.$request->user('sanctum')?->id));
+
+        // Khách trên app: cùng mức với trang thi thử để bộ câu hỏi không bị chép hàng loạt.
+        RateLimiter::for('app-guest', fn (Request $request) => [
+            Limit::perMinute(config('quiz.limits.requests_per_ip_per_minute'))->by('app-guest-m|'.$request->ip()),
+            Limit::perDay(config('quiz.limits.requests_per_ip_per_day'))->by('app-guest-d|'.$request->ip()),
+        ]);
+        RateLimiter::for('app-guest-exam', fn (Request $request) => [
+            Limit::perMinute(config('quiz.limits.start_per_minute'))->by('app-guest-exam-m|'.$request->ip()),
+            Limit::perDay(config('quiz.limits.start_per_day'))->by('app-guest-exam-d|'.$request->ip()),
+        ]);
 
         RateLimiter::for('lead', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
     }
