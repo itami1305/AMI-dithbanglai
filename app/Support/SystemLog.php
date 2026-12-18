@@ -68,9 +68,8 @@ class SystemLog
             'code' => $e->getCode(),
             'file' => $e->getFile().':'.$e->getLine(),
             'previous' => self::previous($e),
-            'input' => self::input(),
             'trace' => $e->getTraceAsString(),
-        ] + self::requestContext());
+        ] + self::collect('input', fn (): array => ['input' => self::input()]) + self::requestContext());
 
         return $requestId;
     }
@@ -123,15 +122,23 @@ class SystemLog
      */
     public static function actor(): string
     {
+        // Tuyến qua auth:teacher: giáo viên là người thao tác, kể cả khi trình duyệt đang đăng nhập cả trang admin.
+        if (Auth::getDefaultDriver() === 'teacher' && Auth::guard('teacher')->hasUser()) {
+            return 'teacher#'.Auth::guard('teacher')->id();
+        }
+
         $admin = Auth::guard('admin')->user();
         if ($admin) {
             return "admin#{$admin->getAuthIdentifier()} {$admin->email}";
         }
 
         // hasUser(): chỉ đọc tài khoản đã xác thực, không truy vấn token lại khi đang ghi lỗi.
-        $guard = Auth::guard('sanctum');
-        if ($guard->hasUser()) {
-            return $guard->user()->role.'#'.$guard->id();
+        // Guard này do gói laravel/sanctum tự đăng ký, có thể chưa có khi chạy migrate lúc deploy.
+        if (config('auth.guards.sanctum') !== null) {
+            $guard = Auth::guard('sanctum');
+            if ($guard->hasUser()) {
+                return $guard->user()->role.'#'.$guard->id();
+            }
         }
 
         return app()->runningInConsole() && ! app()->runningUnitTests() ? 'console' : 'guest';
@@ -142,21 +149,39 @@ class SystemLog
      */
     private static function requestContext(): array
     {
-        $context = ['request_id' => self::requestId(), 'actor' => self::actor()];
+        $context = ['request_id' => self::requestId()] + self::collect('actor', fn (): array => ['actor' => self::actor()]);
 
         $hasHttpRequest = app()->bound('request') && (! app()->runningInConsole() || app()->runningUnitTests());
         if ($hasHttpRequest) {
-            $request = request();
-            $context += [
-                'method' => $request->method(),
-                'url' => $request->fullUrl(),
-                'route' => $request->route()?->getName(),
-                'ip' => $request->ip(),
-                'user_agent' => Str::limit((string) $request->userAgent(), 200),
-            ];
+            $context += self::collect('request', function (): array {
+                $request = request();
+
+                return [
+                    'method' => $request->method(),
+                    'url' => $request->fullUrl(),
+                    'route' => $request->route()?->getName(),
+                    'ip' => $request->ip(),
+                    'user_agent' => Str::limit((string) $request->userAgent(), 200),
+                ];
+            });
         }
 
         return $context;
+    }
+
+    /**
+     * Lấy một phần thông tin kèm log; không lấy được thì ghi lý do vào "<tên>_failure" thay vì ném lỗi ra nghiệp vụ.
+     *
+     * @param  \Closure(): array<string, mixed>  $callback
+     * @return array<string, mixed>
+     */
+    private static function collect(string $name, \Closure $callback): array
+    {
+        try {
+            return $callback();
+        } catch (Throwable $e) {
+            return ["{$name}_failure" => $e::class.': '.$e->getMessage()];
+        }
     }
 
     /**

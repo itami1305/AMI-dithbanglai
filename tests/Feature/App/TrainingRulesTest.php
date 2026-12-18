@@ -60,6 +60,23 @@ class TrainingRulesTest extends AppTestCase
         $this->assertFalse($old->covers(TrainingProgram::DToCE));
     }
 
+    public function test_cabin_label_is_renamed_in_rules_and_student_records(): void
+    {
+        $migration = require glob(database_path('migrations/*_rename_cabin_training_label.php'))[0];
+        $enrollment = $this->enroll($this->student, $this->course('2026-12-20'));
+        $targets = $this->targets($enrollment);
+        $labels = fn (): array => [
+            array_column(app(TrainingRules::class)->current()->fresh()->metrics, 'label', 'key')['cabin_hours'],
+            array_column($enrollment->fresh()->requirements, 'label', 'key')['cabin_hours'],
+        ];
+        $migration->down();
+        $this->assertSame(['Cabin mô phỏng', 'Cabin mô phỏng'], $labels());
+
+        $migration->up();
+        $this->assertSame(['Cabin học lái', 'Cabin học lái'], $labels());
+        $this->assertEquals($targets, $this->targets($enrollment->fresh()));
+    }
+
     public function test_new_law_applies_to_new_students_and_keeps_old_ones(): void
     {
         $old = $this->enroll($this->student, $this->course('2026-12-20'));

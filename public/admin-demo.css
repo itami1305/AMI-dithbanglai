@@ -1079,10 +1079,16 @@ dialog::backdrop {
     overflow: hidden
 }
 
+.frame-dialog[open] {
+    display: flex;
+    flex-direction: column
+}
+
 .frame-dialog iframe {
     border: 0;
     width: 100%;
-    height: calc(100% - 68px);
+    flex: 1;
+    min-height: 0;
     display: block
 }
 
@@ -2012,3 +2018,28 @@ td {
 [data-tuition] input[readonly] { background: var(--bg); color: var(--mu) }
 .tuition-total { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-block: 1px solid var(--bd) }
 .tuition-total b { font-size: 18px }
+
+/* Trang quản trị của giáo viên */
+.side .side-flat { padding: 0; margin: 0; border: 0 }
+a.stat:hover { border-color: var(--p) }
+.login-help { margin: 18px 0 0 }
+.login-card .login-help { margin-bottom: 0 }
+.task-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--bd) }
+.task-row .btn { flex: none }
+.task-row + p.muted, .empty + p.muted { margin-top: 14px }
+.app-table.school-courses th:nth-child(1), .app-table.school-people th:nth-child(1) { width: 34% }
+.app-table.school-courses th:last-child, .app-table.school-people th:nth-child(4) { width: 96px }
+.app-table.school-courses .tag { margin-top: 4px }
+.form-foot { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: flex-end; padding: 12px 0; background: var(--bg) }
+.modal-page .form-foot { bottom: 0; margin: 0 -22px -22px; padding: 12px 22px; background: var(--card); border-top: 1px solid var(--bd) }
+.meter { height: 6px; border-radius: 3px; background: var(--bd); overflow: hidden; margin-top: 6px }
+.meter > i { display: block; height: 100%; background: var(--p) }
+.part-row { padding: 10px 0; border-bottom: 1px solid var(--bd) }
+.part-row:last-child { border: 0 }
+.part-row > div:first-child { display: flex; justify-content: space-between; gap: 12px }
+@media(max-width:760px) { .task-row { flex-direction: column; align-items: flex-start } }
+.form-note { margin-bottom: 14px }
+.narrow-card { max-width: 520px }
+.user-grid > .card + .card { margin-top: 0 }
+.user-grid + .card { margin-top: 18px }
+@media(max-width:760px) { .modal-page .top { flex-wrap: wrap; gap: 8px } .modal-page .top:has(> .tag) > div:first-child { flex: 1 1 100% } }

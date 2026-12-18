@@ -17,6 +17,7 @@ require __DIR__.'/admin-content.php';
 require __DIR__.'/admin-operations.php';
 require __DIR__.'/admin-app.php';
 require __DIR__.'/admin-finance.php';
+require __DIR__.'/teacher.php';
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/khoa-hoc', [CourseController::class, 'index'])->name('courses.index');

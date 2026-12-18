@@ -18,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class]);
-        $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));
+        $middleware->redirectGuestsTo(fn (Request $request) => route($request->is('giao-vien', 'giao-vien/*') ? 'teacher.login' : 'admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Lỗi thoát ra ngoài try/catch của controller (middleware, binding, lệnh artisan...) vẫn được ghi chi tiết.

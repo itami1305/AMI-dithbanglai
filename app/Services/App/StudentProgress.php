@@ -20,7 +20,7 @@ class StudentProgress
     /** Mốc học: nhóm chỉ tiêu trong hồ sơ (phần đầu của key) và các ngày của khóa thuộc mốc đó, ngày => chữ đứng trước ngày. */
     private const STEPS = [
         'theory' => ['label' => 'Học lý thuyết', 'dates' => []],
-        'cabin' => ['label' => 'Học cabin mô phỏng', 'dates' => []],
+        'cabin' => ['label' => 'Học lái trên cabin', 'dates' => []],
         'practice' => ['label' => 'Học thực hành', 'dates' => []],
         'yard' => ['label' => 'Thực hành sân tập, sa hình', 'dates' => ['basic_yard_on' => 'Sân thô từ', 'figure_yard_on' => 'Sa hình từ']],
         'road' => ['label' => 'Chạy đường trường (DAT)', 'dates' => ['dat_starts_on' => 'Từ']],

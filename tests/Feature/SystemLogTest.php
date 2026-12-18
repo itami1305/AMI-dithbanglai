@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\AdminUser;
 use App\Models\Lead;
+use App\Support\SystemLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Monolog\Handler\TestHandler;
 use Monolog\LogRecord;
@@ -106,6 +108,37 @@ class SystemLogTest extends TestCase
         $this->actingAs($this->admin, 'admin')->post('/admin/leads', ['name' => ''])->assertSessionHasErrors(['name', 'phone']);
 
         $this->assertSame([], $this->records('errors_test'));
+    }
+
+    public function test_data_changes_are_saved_and_audited_when_sanctum_guard_is_missing(): void
+    {
+        config()->set('auth.guards.sanctum', null);
+        Auth::forgetGuards();
+
+        $this->admin->update(['name' => 'Tên mới']);
+
+        $this->assertDatabaseHas('admin_users', ['id' => $this->admin->id, 'name' => 'Tên mới']);
+        $updated = $this->first($this->records('audit_test'), 'data.updated');
+        $this->assertSame('guest', $updated->context['actor']);
+        $this->assertArrayNotHasKey('actor_failure', $updated->context);
+    }
+
+    public function test_failure_to_resolve_actor_does_not_break_logging(): void
+    {
+        config()->set('auth.guards.admin', null);
+        Auth::forgetGuards();
+
+        $this->admin->update(['name' => 'Tên mới']);
+        SystemLog::exception(new RuntimeException('Lỗi gốc'));
+
+        $this->assertDatabaseHas('admin_users', ['id' => $this->admin->id, 'name' => 'Tên mới']);
+        $updated = $this->first($this->records('audit_test'), 'data.updated');
+        $this->assertStringContainsString('Auth guard [admin] is not defined', $updated->context['actor_failure']);
+        $this->assertNotEmpty($updated->context['request_id']);
+
+        $error = $this->records('errors_test')[0];
+        $this->assertSame('Lỗi gốc', $error->context['message']);
+        $this->assertArrayHasKey('actor_failure', $error->context);
     }
 
     /**

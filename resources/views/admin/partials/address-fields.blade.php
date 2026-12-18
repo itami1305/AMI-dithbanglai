@@ -1,10 +1,10 @@
-{{-- Province → ward cascade backed by assets/data. Optional: $provinces, $record (model using HasAddress), $required. --}}
+{{-- Province → ward cascade backed by assets/data. Optional: $provinces, $record (model using HasAddress), $required, $wardUrl. --}}
 @php($provinces ??= \App\Support\VietnamAddress::provinces())
 @php($required ??= false)
 @php($provinceCode = (string) old('province_code', $record?->province_code))
 @php($wardId = (string) old('ward_id', $record?->ward_id))
 <label>Tỉnh/thành
-    <select name="province_code" @required($required) data-select-filter="Tìm tỉnh/thành" data-ward-target="ward_id" data-ward-url="{{ route('admin.address.wards') }}">
+    <select name="province_code" @required($required) data-select-filter="Tìm tỉnh/thành" data-ward-target="ward_id" data-ward-url="{{ $wardUrl ?? route('admin.address.wards') }}">
         <option value="">Chưa chọn</option>
         @foreach($provinces as $code => $name)<option value="{{ $code }}" @selected($provinceCode === (string) $code)>{{ $name }}</option>@endforeach
     </select>

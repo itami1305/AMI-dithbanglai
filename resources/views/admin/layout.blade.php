@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
-    <title>@yield('title', 'Tổng quan') - AMI Admin</title>
+    <title>@yield('title', 'Tổng quan') - @yield('brand', 'AMI Admin')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('admin-demo.css') }}?v={{ filemtime(public_path('admin-demo.css')) }}">
 </head>
 <body @class(['modal-page' => request()->boolean('modal')])>
-    @unless(request()->boolean('modal'))<x-admin.sidebar />@endunless
+    @unless(request()->boolean('modal'))@hasSection('sidebar') @yield('sidebar') @else <x-admin.sidebar /> @endif @endunless
     <main>
         @unless(request()->boolean('modal'))<button class="btn icon-btn mobile-menu" type="button" aria-label="Mở menu quản trị" aria-expanded="false"><x-admin.icon name="menu" /></button>@endunless
         @if(session('status'))<div class="notice" role="status">{{ session('status') }}</div>@endif
