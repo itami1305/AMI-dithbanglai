@@ -22,6 +22,18 @@ class ExamRegistration extends Model
         return ['results' => 'array'];
     }
 
+    /** passed khi đỗ mọi phần, failed khi trượt một phần, còn lại là waiting. */
+    public function outcome(): string
+    {
+        $results = array_intersect_key($this->results ?? [], self::PARTS);
+
+        return match (true) {
+            in_array('failed', $results, true) => 'failed',
+            count(array_keys($results, 'passed', true)) === count(self::PARTS) => 'passed',
+            default => 'waiting',
+        };
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(ExamEvent::class, 'exam_event_id');

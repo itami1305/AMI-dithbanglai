@@ -508,16 +508,18 @@ Mỗi nhân viên chỉ thấy việc thuộc quyền của mình. Việc đã x
 
 ## 5. Phần của Protek AMI không làm
 
+Từ 18/12/2026, giáo viên điều hành tự quản lý xe tập lái (L1.6), lớp trong khóa (L8), chạy chip (L14) và thi tốt nghiệp (L13) của trường mình trên trang `/giao-vien`. AMI vẫn không vận hành các việc này; dữ liệu chỉ để trường theo dõi.
+
 | Luồng Protek | Lý do |
 | --- | --- |
-| L1.6 Xe tập lái | Xe là tài sản của trường |
+| L1.6 Xe tập lái | Xe là tài sản của trường. Trường tự khai trên `/giao-vien` |
 | L4b Nhập hàng loạt từ ảnh CCCD | Ngoài MVP. Xem lại khi số hồ sơ lớn |
 | L7 Gửi hồ sơ lên Sở | Trường nộp. AMI chỉ bàn giao cho trường (L8) |
 | L8 Mở khóa, lớp | Trường mở khóa. AMI chỉ ghi khóa của trường khi ghi danh |
 | L9 Bài giảng lý thuyết trên cổng | AMI đã có ôn tập và thi thử trên website; theo dõi "đã học" chưa có kế hoạch |
 | L10 Cabin, L12 Sa hình, L14 Chạy chip | Trường tổ chức. Nếu giáo viên khai ca loại này trên AMI thì dùng chung L14 |
 | L11b Đồng bộ DAT | Ngoài MVP. DAT là dữ liệu của trường |
-| L13 Thi tốt nghiệp | Trường tổ chức. AMI nhận kết quả qua L16 |
+| L13 Thi tốt nghiệp | Trường tổ chức và tự ghi trên `/giao-vien`. AMI nhận kết quả sát hạch qua L16 |
 | L17.5 Ngân hàng tự duyệt phiếu | Ngoài MVP |
 | L19 Cấp đổi GPLX | Chưa có trong kế hoạch. Có thể là dịch vụ thêm sau |
 | L24 Nhiều chi nhánh | Ngoài MVP |

@@ -84,6 +84,12 @@ class TrainingCourse extends Model
         return $this->belongsTo(ExamSchool::class, 'exam_school_id');
     }
 
+    /** Lớp trong khóa. */
+    public function groups(): HasMany
+    {
+        return $this->hasMany(TrainingGroup::class)->orderBy('name');
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

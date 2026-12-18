@@ -19,7 +19,7 @@ class TrainingSession extends Model
     /** @use HasFactory<TrainingSessionFactory> */
     use Auditable, HasFactory;
 
-    protected $fillable = ['teacher_id', 'type', 'content', 'location', 'starts_at', 'ends_at', 'capacity', 'cancel_hours', 'finished_at', 'cancelled_at'];
+    protected $fillable = ['teacher_id', 'training_vehicle_id', 'type', 'content', 'location', 'starts_at', 'ends_at', 'capacity', 'cancel_hours', 'finished_at', 'cancelled_at'];
 
     protected function casts(): array
     {
@@ -29,6 +29,12 @@ class TrainingSession extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(Teacher::class);
+    }
+
+    /** Xe gắn với ca; không gắn thì dùng xe khai trong hồ sơ giáo viên. */
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(TrainingVehicle::class, 'training_vehicle_id');
     }
 
     public function bookings(): HasMany

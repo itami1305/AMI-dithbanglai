@@ -114,6 +114,26 @@ class ExamSchoolSeeder extends Seeder
                     .'Các trang ghi số điện thoại khác nhau (0927 783 666, 0904 387 678, 0828 636 666) nên chưa nhập. '
                     .'Chưa có số giấy phép đào tạo, số giấy chứng nhận sát hạch: cần đối chiếu giấy tờ gốc.',
             ],
+            // Trường dùng để thử, dữ liệu kèm theo nằm ở SchoolDemoSeeder. Bản chụp giấy phép không đưa vào seed.
+            [
+                'name' => SchoolDemoSeeder::SCHOOL,
+                'type' => SchoolType::Both,
+                'status' => SchoolStatus::Active,
+                'province_code' => '11',
+                'ward_id' => '14859',
+                'address_detail' => '235 Cầu Giấy',
+                'phone' => '0908545415',
+                'representative' => 'ChươngNV AMI',
+                'email' => 'it.ami1305@gmail.com',
+                'training_license_no' => '19001000',
+                'exam_center_cert_no' => '055555656465',
+                'exam_center_grade' => 1,
+                'exam_center_cert_issued_at' => '2026-05-23',
+                'exam_center_cert_expires_at' => '2030-05-23',
+                'classes' => ['A1', 'B1', 'B', 'C1', 'C', 'D', 'BE'],
+                'manager' => ['name' => 'gv quản lý test', 'phone' => '0123456789'],
+                'notes' => 'Trường để test, không phải đối tác thật.',
+            ],
         ];
     }
 }

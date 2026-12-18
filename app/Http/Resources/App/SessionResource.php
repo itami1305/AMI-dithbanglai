@@ -4,6 +4,7 @@ namespace App\Http\Resources\App;
 
 use App\Models\SessionBooking;
 use App\Models\TrainingSession;
+use App\Models\TrainingVehicle;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -30,8 +31,8 @@ class SessionResource extends JsonResource
                 'id' => $this->teacher->id,
                 'name' => $this->teacher->name,
                 'phone' => $this->teacher->phone,
-                'vehicle_plate' => $this->teacher->vehicle_plate,
-                'vehicle_type' => $this->teacher->vehicle_type,
+                'vehicle_plate' => $this->vehicle?->plate ?? $this->teacher->vehicle_plate,
+                'vehicle_type' => $this->vehicle ? TrainingVehicle::TRANSMISSIONS[$this->vehicle->transmission] : $this->teacher->vehicle_type,
                 'rating' => $this->teacher->getAttribute('rating'),
             ]),
             'bookings' => $this->whenLoaded('bookings', fn () => $this->bookings->map(

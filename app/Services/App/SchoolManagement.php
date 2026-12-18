@@ -14,6 +14,7 @@ use App\Models\Teacher;
 use App\Models\TrainingCourse;
 use App\Support\ValidationMessages;
 use App\Support\VietnamAddress;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -73,7 +74,17 @@ class SchoolManagement
         }
         $data = $this->courseInput($input, $school);
 
-        return $this->uniqueCode(fn () => $school->trainingCourses()->create($data + ['created_by_teacher_id' => $manager->id]));
+        return $this->uniqueCode(fn () => DB::transaction(function () use ($manager, $school, $data): TrainingCourse {
+            // Khóa dòng trường để hai người tạo cùng lúc không nhận trùng số thứ tự.
+            $school = ExamSchool::query()->lockForUpdate()->findOrFail($school->id);
+            $repeated = $school->trainingCourses()->where('name', $data['name'])->where('program', $data['program'])
+                ->whereDate('starts_on', $data['starts_on'])->where('created_at', '>', now()->subMinute())->first();
+            if ($repeated !== null) {
+                throw new ApiException(409, 'course_repeated', "Khóa này vừa được tạo với mã {$repeated->code}.");
+            }
+
+            return $school->trainingCourses()->create(['code' => $this->nextCourseCode($school, Carbon::parse($data['starts_on'])), 'created_by_teacher_id' => $manager->id] + $data);
+        }));
     }
 
     /** @param  array<string, mixed>  $input */
@@ -187,22 +198,36 @@ class SchoolManagement
         ], TrainingProgram::forClasses($this->classes($school)));
     }
 
-    /** Mã khóa kế tiếp trong năm; trường chưa có mã cơ sở 5 số thì để trống cho người dùng nhập. */
-    public function nextCourseCode(ExamSchool $school): ?string
+    /** Năm số đầu của mã khóa: mã cơ sở của trường; chưa khai thì tạm dùng số thứ tự trường trong hệ thống. */
+    public function coursePrefix(ExamSchool $school): string
+    {
+        return $this->registryCode($school) ?? sprintf('%05d', $school->id);
+    }
+
+    /** Mã cơ sở đúng dạng 5 số, chưa có thì null. */
+    public function registryCode(ExamSchool $school): ?string
     {
         $registry = trim((string) $school->registry_code);
-        if (preg_match('/^\d{5}$/', $registry) !== 1) {
-            return null;
-        }
-        $prefix = $registry.'K'.today()->format('y');
+
+        return preg_match('/^\d{5}$/', $registry) === 1 ? $registry : null;
+    }
+
+    /** Mã khóa kế tiếp của trường trong năm khai giảng. */
+    private function nextCourseCode(ExamSchool $school, CarbonInterface $startsOn): string
+    {
+        $prefix = $this->coursePrefix($school).'K'.$startsOn->format('y');
         $last = $school->trainingCourses()->where('code', 'like', "{$prefix}%")->pluck('code')
             ->filter(fn (string $code): bool => preg_match(TrainingCourse::CODE_PATTERN, $code) === 1)
             ->max(fn (string $code): int => (int) substr($code, -4)) ?? 0;
+        if ($last >= 9999) {
+            throw new ApiException(409, 'course_code_exhausted', "Trường đã dùng hết số thứ tự khóa của năm {$startsOn->format('Y')}.");
+        }
 
-        return $last < 9999 ? $prefix.str_pad((string) ($last + 1), 4, '0', STR_PAD_LEFT) : null;
+        return $prefix.str_pad((string) ($last + 1), 4, '0', STR_PAD_LEFT);
     }
 
     /**
+     * Khóa mới không nhận mã từ người dùng, máy chủ tự cấp khi lưu.
      * Thông tin khóa theo Báo cáo đăng ký khóa (Mẫu số 01), Kế hoạch đào tạo (Mẫu số 03) của Thông tư 14/2025/TT-BXD và lịch hiện cho học viên.
      *
      * @param  array<string, mixed>  $input
@@ -213,7 +238,7 @@ class SchoolManagement
         $allowed = [...array_column($this->programs($school), 'value'), ...array_filter([$course?->program?->value])];
         $count = ['required', 'integer', 'min:0', 'max:9999'];
         $data = $this->validate($input, [
-            'code' => ['required', 'string', 'max:30'],
+            ...($course === null ? [] : ['code' => ['required', 'string', 'max:30']]),
             'name' => ['required', 'string', 'max:150'],
             'status' => ['required', Rule::enum(TrainingCourseStatus::class)],
             'program' => ['required', 'string', Rule::in($allowed)],
@@ -238,11 +263,11 @@ class SchoolManagement
         $program = TrainingProgram::from($data['program']);
         $set = $this->rules->on(Carbon::parse($data['starts_on']));
         $maxDays = $set->maxDays($program);
-        $data = ['code' => TrainingCourse::normalizeCode($data['code']), 'license_class_code' => $program->licenseClass()] + $data;
+        $data = ['license_class_code' => $program->licenseClass()] + ($course === null ? [] : ['code' => TrainingCourse::normalizeCode($data['code'])]) + $data;
         $days = (int) Carbon::parse($data['starts_on'])->diffInDays(Carbon::parse($data['ends_on'])) + 1;
         $errors = array_filter([
             // Khóa khai trước khi có quy tắc vẫn giữ được mã cũ.
-            'code' => $data['code'] === $course?->code ? null : $this->codeIssue($data['code'], $data['starts_on'], $school),
+            'code' => $course === null || $data['code'] === $course->code ? null : $this->codeIssue($data['code'], $data['starts_on'], $school),
             'ends_on' => $days > $maxDays ? "Khóa {$program->label()} không quá {$maxDays} ngày, đang là {$days} ngày." : null,
             'program' => $set->covers($program) ? null : "{$set->document_no} chưa có định mức cho {$program->label()}.",
             'class_theory_students' => $data['class_theory_students'] + $data['remote_theory_students'] < 1 ? 'Khóa cần ít nhất 1 học viên.' : null,
@@ -278,13 +303,13 @@ class SchoolManagement
 
     private function codeIssue(string $code, string $startsOn, ExamSchool $school): ?string
     {
-        $registry = trim((string) $school->registry_code);
+        $registry = $this->registryCode($school);
         $year = substr($startsOn, 2, 2);
 
         return match (true) {
             preg_match(TrainingCourse::CODE_PATTERN, $code, $match) !== 1 => "Mã khóa gồm 5 số mã cơ sở, chữ K, 2 số cuối của năm và 4 số thứ tự, ví dụ 01003K{$year}0001.",
             $match[1] !== $year => "Hai số sau chữ K phải là năm khai giảng ({$year}).",
-            preg_match('/^\d{5}$/', $registry) === 1 && ! str_starts_with($code, $registry) => "Mã khóa phải bắt đầu bằng mã cơ sở của trường ({$registry}).",
+            $registry !== null && ! str_starts_with($code, $registry) => "Mã khóa phải bắt đầu bằng mã cơ sở của trường ({$registry}).",
             default => null,
         };
     }

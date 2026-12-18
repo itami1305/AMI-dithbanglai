@@ -86,6 +86,11 @@ class ExamSchool extends Model
         return $this->hasMany(Teacher::class)->where('position', TeacherPosition::Manager);
     }
 
+    public function vehicles(): HasMany
+    {
+        return $this->hasMany(TrainingVehicle::class);
+    }
+
     public function trainingCourses(): HasMany
     {
         return $this->hasMany(TrainingCourse::class);

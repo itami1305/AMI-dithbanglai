@@ -152,7 +152,7 @@ class ExamSchoolEligibilityTest extends TestCase
         $this->seed(ExamSchoolSeeder::class);
         $this->seed(ExamSchoolSeeder::class);
 
-        $this->assertSame(2, ExamSchool::count());
+        $this->assertSame(3, ExamSchool::count());
         $vietDuc = ExamSchool::where('tax_code', '0801242963')->sole();
         $this->assertSame('Hải Phòng', $vietDuc->province);
         $this->assertSame(['A1', 'B1', 'B', 'C'], $vietDuc->licenseClasses->pluck('code')->sortBy(fn ($code) => array_search($code, ['A1', 'B1', 'B', 'C']))->values()->all());

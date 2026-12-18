@@ -85,7 +85,7 @@ class TeacherWebTest extends AppTestCase
     public function test_instructor_only_reads_the_school_and_students_of_own_classes(): void
     {
         [$other] = $this->makeStudent(['license_class_code' => 'C1']);
-        $this->login(false)->get('/giao-vien')->assertRedirect(route('teacher.school'));
+        $this->login(false)->get('/giao-vien')->assertOk()->assertSee('Ca dạy của tôi hôm nay')->assertDontSee('Giáo viên chờ duyệt');
         $this->get('/giao-vien/truong')->assertOk()->assertSee($this->school->name)->assertDontSee('Sửa thông tin');
         $this->get('/giao-vien/hoc-vien')->assertOk()->assertSee($this->student->name)->assertDontSee($this->student->phone)->assertDontSee($other->name);
         // Không xem được số thì cũng không dò số qua ô tìm kiếm.
@@ -111,12 +111,12 @@ class TeacherWebTest extends AppTestCase
     public function test_manager_manages_courses_of_own_school_only(): void
     {
         $this->school->update(['registry_code' => '01003']);
-        $this->login()->get('/giao-vien/khoa/tao')->assertOk()->assertSee('01003K'.today()->format('y').'0001');
+        $this->login()->get('/giao-vien/khoa/tao')->assertOk()->assertSee('Tự tạo khi lưu')->assertDontSee('name="code"', false);
         $this->post('/giao-vien/khoa', self::COURSE)->assertSessionHasNoErrors();
         $course = $this->school->trainingCourses()->sole();
-        $this->assertSame([$this->teacher->id, 'B'], [$course->created_by_teacher_id, $course->license_class_code]);
-        $this->post('/giao-vien/khoa', self::COURSE)->assertSessionHasErrors(['app' => 'Trường đã có khóa dùng mã này.']);
-        $this->post('/giao-vien/khoa', ['code' => '01003K270031', 'ends_on' => '2027-12-01'] + self::COURSE)->assertSessionHasErrors('ends_on');
+        $this->assertSame([$this->teacher->id, 'B', '01003K270001'], [$course->created_by_teacher_id, $course->license_class_code, $course->code]);
+        $this->post('/giao-vien/khoa', self::COURSE)->assertSessionHasErrors(['app' => 'Khóa này vừa được tạo với mã 01003K270001.']);
+        $this->post('/giao-vien/khoa', ['ends_on' => '2027-12-01'] + self::COURSE)->assertSessionHasErrors('ends_on');
 
         $this->put("/giao-vien/khoa/{$course->id}", ['name' => 'Tên mới', 'is_open' => '0'] + self::COURSE)->assertSessionHasNoErrors();
         $this->assertSame(['Tên mới', false], [$course->fresh()->name, $course->fresh()->is_open]);

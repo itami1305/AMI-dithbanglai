@@ -7,8 +7,8 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Resources\App\SessionResource;
 use App\Http\Resources\App\TeacherResource;
 use App\Models\Student;
-use App\Models\Teacher;
 use App\Services\App\StudentProgress;
+use App\Services\App\TeacherProfiles;
 use App\Services\App\TeacherReviews;
 use App\Services\App\TeacherTasks;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 
 class TeacherController extends ApiController
 {
-    public function __construct(private TeacherReviews $reviews, private StudentProgress $progress) {}
+    public function __construct(private TeacherReviews $reviews, private StudentProgress $progress, private TeacherProfiles $profiles) {}
 
     public function dashboard(Request $request, TeacherTasks $tasks): JsonResponse
     {
@@ -28,7 +28,7 @@ class TeacherController extends ApiController
 
             return $this->success([
                 'teacher' => new TeacherResource($teacher),
-                'stats' => $this->stats($teacher) + [
+                'stats' => $this->profiles->stats($teacher) + [
                     'today_done' => $today->filter(fn ($session): bool => $session->state() === 'finished')->count(),
                     'today_total' => $today->count(),
                 ],
@@ -45,23 +45,17 @@ class TeacherController extends ApiController
         return $this->attempt('tải hồ sơ giáo viên', function () use ($request) {
             $teacher = $this->teacher($request);
 
-            return $this->success(['teacher' => new TeacherResource($teacher), 'stats' => $this->stats($teacher), 'rating' => $this->reviews->score($teacher)]);
+            return $this->success(['teacher' => new TeacherResource($teacher), 'stats' => $this->profiles->stats($teacher), 'rating' => $this->reviews->score($teacher)]);
         });
     }
 
     public function updateProfile(Request $request): JsonResponse
     {
         return $this->attempt('lưu hồ sơ giáo viên', function () use ($request) {
-            $input = $this->input($request, [
-                'email' => ['nullable', 'email', 'max:150'],
-                'vehicle_plate' => ['nullable', 'string', 'max:20'],
-                'vehicle_type' => ['nullable', 'string', 'max:50'],
-                'training_ground' => ['nullable', 'string', 'max:150'],
-            ], ['email' => 'email', 'vehicle_plate' => 'biển số', 'vehicle_type' => 'loại xe', 'training_ground' => 'bãi tập']);
             $teacher = $this->teacher($request);
-            $teacher->update($input);
+            $this->profiles->update($teacher, $request->all());
 
-            return $this->success(['teacher' => new TeacherResource($teacher), 'stats' => $this->stats($teacher), 'rating' => $this->reviews->score($teacher)], 'Đã lưu thông tin.');
+            return $this->success(['teacher' => new TeacherResource($teacher), 'stats' => $this->profiles->stats($teacher), 'rating' => $this->reviews->score($teacher)], 'Đã lưu thông tin.');
         });
     }
 
@@ -70,7 +64,7 @@ class TeacherController extends ApiController
     {
         return $this->attempt('tải danh sách học viên', function () use ($request) {
             $input = $this->input($request, ['q' => ['nullable', 'string', 'max:100']], ['q' => 'từ khóa']);
-            $students = $this->myStudents($this->teacher($request))->with('enrollment')
+            $students = $this->profiles->students($this->teacher($request))->with('enrollment')
                 ->when($input['q'] ?? null, fn (Builder $query, string $term) => $query->where(fn (Builder $query) => $query
                     ->where('name', 'like', "%{$term}%")->orWhereHas('enrollment', fn (Builder $query) => $query->where('course_code', 'like', "%{$term}%"))))
                 ->orderBy('name')->limit(200)->get();
@@ -97,30 +91,9 @@ class TeacherController extends ApiController
     public function reportReview(Request $request, int $review): JsonResponse
     {
         return $this->attempt('báo AMI về đánh giá', function () use ($request, $review) {
-            $input = $this->input($request, ['reason' => ['required', 'string', 'max:500']], ['reason' => 'lý do']);
-            $this->teacher($request)->reviews()->findOrFail($review)->update(['report_reason' => $input['reason'], 'reported_at' => now()]);
+            $this->profiles->reportReview($this->teacher($request), $review, $request->all());
 
             return $this->success(message: 'Đã gửi AMI xem xét đánh giá này.');
         });
-    }
-
-    /** @return array{month_sessions: int, month_hours: float, active_students: int} */
-    private function stats(Teacher $teacher): array
-    {
-        $month = $teacher->sessions()->notCancelled()->whereBetween('starts_at', [now()->startOfMonth(), now()])
-            ->whereHas('bookings', fn ($query) => $query->where('status', BookingStatus::Completed))->get();
-
-        return [
-            'month_sessions' => $month->count(),
-            'month_hours' => round($month->sum(fn ($session): float => $session->hours()), 1),
-            'active_students' => $this->myStudents($teacher)->whereHas('enrollment', fn ($query) => $query->where('status', 'studying'))->count(),
-        ];
-    }
-
-    /** @return Builder<Student> */
-    private function myStudents(Teacher $teacher): Builder
-    {
-        return Student::query()->whereHas('bookings', fn ($query) => $query->whereIn('status', BookingStatus::HOLDING)
-            ->whereHas('session', fn ($query) => $query->where('teacher_id', $teacher->id)));
     }
 }

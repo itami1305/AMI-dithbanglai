@@ -28,7 +28,7 @@ class CourseController extends TeacherWebController
                 'term' => $term,
                 'status' => $status,
                 'counts' => $school->trainingCourses()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
-                'courses' => $school->trainingCourses()->withCount('enrollments')
+                'courses' => $school->trainingCourses()->withCount(['enrollments', 'groups'])
                     ->when($status, fn (Builder $query) => $query->where('status', $status))
                     ->when($term !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query->where('code', 'like', "%{$term}%")->orWhere('name', 'like', "%{$term}%")))
                     ->orderByDesc('is_open')->orderByDesc('starts_on')->paginate(20)->withQueryString(),
@@ -38,7 +38,7 @@ class CourseController extends TeacherWebController
 
     public function create(): View
     {
-        return $this->tryAction('mở form tạo khóa', fn () => $this->form(new TrainingCourse(['code' => $this->management->nextCourseCode($this->teacher()->school)])));
+        return $this->tryAction('mở form tạo khóa', fn () => $this->form(new TrainingCourse));
     }
 
     public function edit(int $course): View
@@ -71,6 +71,8 @@ class CourseController extends TeacherWebController
         return view('teacher.course-form', [
             'course' => $course,
             'school' => $school,
+            'registryCode' => $this->management->registryCode($school),
+            'coursePrefix' => $this->management->coursePrefix($school),
             'programs' => $this->management->programs($school),
             'reportDue' => $course->exists && $course->program ? app(TrainingRules::class)->on($course->starts_on)->reportDueOn($course->program, $course->starts_on) : null,
         ]);

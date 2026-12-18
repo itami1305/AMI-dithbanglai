@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
 /** Học viên xem ca trống, đặt, hủy và đánh giá buổi học. */
 class BookingController extends ApiController
 {
-    private const RELATIONS = ['session.teacher', 'latestResult', 'review'];
+    private const RELATIONS = ['session.teacher', 'session.vehicle', 'latestResult', 'review'];
 
     public function __construct(private BookingService $bookings, private TeacherReviews $reviews) {}
 
@@ -39,7 +39,7 @@ class BookingController extends ApiController
             $sessions = TrainingSession::query()->notCancelled()
                 ->where('starts_at', '>', now())->where('starts_at', '>=', $from)->where('starts_at', '<', $to)
                 ->whereHas('teacher', fn ($query) => $query->where('exam_school_id', $enrollment->exam_school_id)->where('status', TeacherStatus::Approved))
-                ->with('teacher')->withCount('holdingBookings')->orderBy('starts_at')->get();
+                ->with(['teacher', 'vehicle'])->withCount('holdingBookings')->orderBy('starts_at')->get();
             $ratings = $sessions->pluck('teacher')->keyBy('id')->map(fn (Teacher $teacher): array => $this->reviews->score($teacher));
             $sessions->each(fn (TrainingSession $session) => $session->teacher->setAttribute('rating', $ratings[$session->teacher_id]));
 

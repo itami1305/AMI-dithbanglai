@@ -79,9 +79,12 @@ class SchoolManagerTest extends AppTestCase
 
     public function test_manager_creates_and_edits_courses_of_own_school_only(): void
     {
-        $id = $this->asManager()->postJson('/v1/app/teacher/school/courses', self::COURSE)->assertCreated()->assertJsonPath('data.code', '01003K270030')
+        $this->school->update(['registry_code' => '01003']);
+        $id = $this->asManager()->postJson('/v1/app/teacher/school/courses', self::COURSE)->assertCreated()->assertJsonPath('data.code', '01003K270001')
             ->assertJsonPath('data.license_class', 'B')->assertJsonPath('data.program_label', 'B số cơ khí')->assertJsonPath('data.report_due_on', '2027-01-19')->json('data.id');
-        $this->postJson('/v1/app/teacher/school/courses', ['code' => '01003K270030'] + self::COURSE)->assertConflict()->assertJsonPath('error.code', 'course_code_taken');
+        $this->postJson('/v1/app/teacher/school/courses', self::COURSE)->assertConflict()->assertJsonPath('error.code', 'course_repeated');
+        TrainingCourse::factory()->for($this->school, 'school')->create(['code' => '01003K270077']);
+        $this->putJson("/v1/app/teacher/school/courses/{$id}", ['code' => '01003K270077'] + self::COURSE)->assertConflict()->assertJsonPath('error.code', 'course_code_taken');
 
         $this->student->enrollment->update(['training_course_id' => $id, 'course_code' => '01003K270030']);
         $this->putJson("/v1/app/teacher/school/courses/{$id}", ['program' => 'B-AT'] + self::COURSE)->assertConflict()->assertJsonPath('error.code', 'course_in_use');
@@ -90,10 +93,30 @@ class SchoolManagerTest extends AppTestCase
 
         $other = TrainingCourse::factory()->create();
         $this->putJson("/v1/app/teacher/school/courses/{$other->id}", self::COURSE)->assertNotFound();
-        $this->getJson('/v1/app/teacher/school/courses')->assertJsonCount(1, 'data');
+        $this->getJson('/v1/app/teacher/school/courses')->assertJsonCount(2, 'data');
 
         $this->school->update(['type' => 'exam_center']);
         $this->asTeacher()->postJson('/v1/app/teacher/school/courses', ['code' => '01003K270040'] + self::COURSE)->assertConflict()->assertJsonPath('error.code', 'school_not_training');
+    }
+
+    public function test_server_numbers_new_courses_by_school_and_opening_year(): void
+    {
+        $url = '/v1/app/teacher/school/courses';
+        $create = fn (string $name, array $change = []) => $this->postJson($url, ['code' => '99999K279999', 'name' => $name] + $change + self::COURSE)->assertCreated()->json('data.code');
+        $this->asManager();
+
+        $temporary = sprintf('%05d', $this->school->id);
+        $this->assertSame("{$temporary}K270001", $create('Chưa có mã cơ sở'));
+
+        $this->school->update(['registry_code' => '01003']);
+        TrainingCourse::factory()->create(['code' => '01003K270500']);
+        TrainingCourse::factory()->for($this->school, 'school')->create(['code' => 'K01']);
+        TrainingCourse::factory()->for($this->school, 'school')->create(['code' => '01003K270007']);
+        $this->assertSame(['01003K270008', '01003K270009'], [$create('Một'), $create('Hai')]);
+        $this->assertSame('01003K280001', $create('Năm sau', ['starts_on' => '2028-01-10', 'ends_on' => '2028-03-30']));
+
+        TrainingCourse::factory()->for($this->school, 'school')->create(['code' => '01003K279999']);
+        $this->postJson($url, ['name' => 'Hết số'] + self::COURSE)->assertConflict()->assertJsonPath('error.code', 'course_code_exhausted');
     }
 
     public function test_course_follows_the_registration_report_rules(): void
@@ -102,7 +125,6 @@ class SchoolManagerTest extends AppTestCase
         $this->asManager();
         $url = '/v1/app/teacher/school/courses';
         $cases = [
-            'code' => [['code' => 'B-K30'], ['code' => '01003K260030'], ['code' => '01004K270030'], ['code' => '01003K270000']],
             'program' => [['program' => 'B'], ['program' => null]],
             'ends_on' => [['ends_on' => null], ['ends_on' => '2027-01-10'], ['ends_on' => '2027-04-10'], ['program' => 'B>C', 'ends_on' => '2027-03-11'], ['program' => 'A1', 'ends_on' => '2027-01-20']],
             'class_theory_students' => [['class_theory_students' => 0, 'remote_theory_students' => 0]],
@@ -122,6 +144,10 @@ class SchoolManagerTest extends AppTestCase
             foreach ($changes as $change) {
                 $this->assertSame([$field], array_keys($this->postJson($url, $change + self::COURSE)->assertUnprocessable()->json('error.details')), json_encode($change));
             }
+        }
+        $course = TrainingCourse::factory()->for($this->school, 'school')->create(['code' => '01003K270001']);
+        foreach (['', 'B-K30', '01003K260030', '01004K270030', '01003K270000'] as $code) {
+            $this->assertSame(['code'], array_keys($this->putJson("{$url}/{$course->id}", ['code' => $code] + self::COURSE)->assertUnprocessable()->json('error.details')), $code);
         }
         $this->postJson($url, ['program' => 'B>C', 'ends_on' => '2027-03-10', 'report_no' => '12/BC', 'reported_on' => '2027-01-11'] + self::COURSE)
             ->assertCreated()->assertJsonPath('data.license_class', 'C')->assertJsonPath('data.is_upgrade', true)->assertJsonPath('data.reported_on', '2027-01-11');

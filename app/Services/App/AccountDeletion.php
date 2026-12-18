@@ -72,6 +72,8 @@ class AccountDeletion
             $this->bookings->cancelSession($session, self::REASON);
         }
 
+        $teacher->sessionTemplates()->get()->each->delete();
+        $teacher->daysOff()->get()->each->delete();
         $hasRecords = $teacher->sessions()->whereHas('bookings')->exists()
             || $teacher->reviews()->exists()
             || ExamEvent::query()->where('created_by_teacher_id', $teacher->id)->exists()
@@ -85,7 +87,7 @@ class AccountDeletion
 
         // Bỏ vai trò điều hành để trường được cấp tài khoản điều hành mới.
         $teacher->update([
-            'phone' => '', 'email' => null, 'vehicle_plate' => null, 'vehicle_type' => null, 'training_ground' => null,
+            'phone' => '', 'email' => null, 'vehicle_plate' => null, 'vehicle_type' => null, 'training_ground' => null, 'teaching_permit_no' => null, 'teaching_permit_expires_on' => null,
             'position' => TeacherPosition::Instructor, 'status' => TeacherStatus::Rejected, 'status_note' => 'Đã xóa tài khoản app',
             'approved_at' => null, 'approved_by_admin_id' => null, 'reviewed_by_teacher_id' => null,
         ]);

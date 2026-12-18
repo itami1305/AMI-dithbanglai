@@ -19,7 +19,17 @@ class Enrollment extends Model
 
     public const STATUSES = ['studying' => 'Đang học', 'paused' => 'Bảo lưu', 'completed' => 'Hoàn thành khóa', 'stopped' => 'Ngừng học'];
 
-    protected $fillable = ['student_id', 'exam_school_id', 'license_class_code', 'program', 'training_rule_set_id', 'requirements', 'official', 'official_checked_on', 'official_source', 'rule_move_reason', 'training_course_id', 'course_code', 'status', 'session_quota', 'completed_at'];
+    protected $fillable = ['student_id', 'exam_school_id', 'license_class_code', 'program', 'training_rule_set_id', 'requirements', 'official', 'official_checked_on', 'official_source', 'rule_move_reason', 'training_course_id', 'training_group_id', 'course_code', 'status', 'session_quota', 'completed_at'];
+
+    protected static function booted(): void
+    {
+        // Lớp thuộc về khóa, đổi khóa thì rời lớp cũ.
+        static::updating(function (Enrollment $enrollment): void {
+            if ($enrollment->isDirty('training_course_id') && ! $enrollment->isDirty('training_group_id')) {
+                $enrollment->training_group_id = null;
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -34,6 +44,11 @@ class Enrollment extends Model
     public function trainingCourse(): BelongsTo
     {
         return $this->belongsTo(TrainingCourse::class);
+    }
+
+    public function trainingGroup(): BelongsTo
+    {
+        return $this->belongsTo(TrainingGroup::class);
     }
 
     public function ruleSet(): BelongsTo

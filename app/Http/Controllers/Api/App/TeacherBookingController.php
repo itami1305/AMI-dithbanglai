@@ -38,22 +38,9 @@ class TeacherBookingController extends ApiController
     public function record(Request $request, int $booking): JsonResponse
     {
         return $this->attempt('lưu kết quả', function () use ($request, $booking) {
-            $input = $this->input($request, [
-                'present' => ['required', 'boolean'],
-                'hours' => ['nullable', 'required_if_accepted:present', 'numeric', 'gt:0', 'max:24'],
-                'km' => ['nullable', 'numeric', 'min:0', 'max:2000'],
-                'comment' => ['nullable', 'string', 'max:1000'],
-                'edit_reason' => ['nullable', 'string', 'max:255'],
-                'confirm_abnormal' => ['nullable', 'boolean'],
-            ], ['present' => 'điểm danh', 'hours' => 'giờ học', 'km' => 'số km', 'comment' => 'nhận xét', 'edit_reason' => 'lý do sửa']);
-            $model = $this->find($request, $booking);
-            $result = $this->bookings->record($model, $input);
+            $result = $this->bookings->recordFrom($this->find($request, $booking), $request->all());
 
-            return $this->respond($this->find($request, $booking), match (true) {
-                $result->version > 1 => 'Đã lưu bản sửa, bản cũ vẫn được giữ.',
-                $result->present => 'Đã lưu. Học viên được mời đánh giá buổi học.',
-                default => 'Đã lưu: học viên vắng mặt.',
-            });
+            return $this->respond($this->find($request, $booking), $result->savedMessage());
         });
     }
 

@@ -2015,7 +2015,7 @@ td {
 .tuition-rows { display: grid; gap: 10px }
 .tuition-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 8px; align-items: end }
 .tuition-row input { width: 100%; min-width: 0 }
-[data-tuition] input[readonly] { background: var(--bg); color: var(--mu) }
+[data-tuition] input[readonly], .admin-form input:disabled { background: var(--bg); color: var(--mu) }
 .tuition-total { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-block: 1px solid var(--bd) }
 .tuition-total b { font-size: 18px }
 
@@ -2043,3 +2043,43 @@ a.stat:hover { border-color: var(--p) }
 .user-grid > .card + .card { margin-top: 0 }
 .user-grid + .card { margin-top: 18px }
 @media(max-width:760px) { .modal-page .top { flex-wrap: wrap; gap: 8px } .modal-page .top:has(> .tag) > div:first-child { flex: 1 1 100% } }
+
+/* Lịch tuần và các trang quản lý của giáo viên */
+.side .nav-group { padding: 16px 12px 6px }
+.week-head { flex-wrap: wrap; gap: 10px }
+.week-nav { display: flex; flex-wrap: wrap; gap: 8px }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px }
+.week-day { min-width: 0; padding: 10px 8px; border: 1px solid var(--bd); border-radius: 8px }
+.week-day.today { border-color: var(--p) }
+.week-day h3 { font-size: 13px; margin-bottom: 8px }
+.week-day h3 small { font-weight: 400; color: var(--mu) }
+.week-day.today h3 { color: var(--p) }
+.week-slot { display: block; padding: 8px; margin-bottom: 8px; border-radius: 6px; background: var(--bg); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere }
+.week-slot:hover { outline: 1px solid var(--p) }
+.week-slot > * { display: block }
+.week-slot > .tag { display: inline-block; max-width: 100%; margin-top: 4px; white-space: normal }
+.app-money.people li { flex-wrap: wrap }
+.app-money.people li > span:first-child { flex: 1 1 180px }
+.app-money li > .tag, .app-money li > form { flex: none }
+.detail-list.one { grid-template-columns: minmax(0, 1fr) }
+.check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 10px 0 16px }
+.app-table td > form { margin-top: 6px }
+.app-table td > .btn + .btn { margin-top: 6px }
+.app-table.result-table th:last-child { width: 170px }
+.app-table.report-table th:not(:first-child), .app-table.report-table td:not(:first-child) { text-align: right }
+.app-table.report-table th:first-child { width: 28% }
+.warn-box ul { padding-left: 18px }
+@media(max-width:1100px) { .week { grid-template-columns: minmax(0, 1fr) } .week-day.blank { display: flex; justify-content: space-between; gap: 12px } .week-day.blank h3 { margin: 0 } }
+@media(max-width:760px) {
+    .app-table td > .btn + .btn { margin: 0 0 0 6px }
+    .app-table td > form { display: inline-block; margin: 0 0 0 6px }
+    .app-table.report-table td:not(:first-child) { display: flex; justify-content: space-between; gap: 12px; text-align: left }
+    .app-table.report-table td[data-label]:not(:first-child)::before { content: attr(data-label); color: var(--mu) }
+}
+.app-money small.issue { color: var(--warn) }
+.check-list .app-check small { display: block }
+.app-money.people li select { width: auto; min-width: 130px }
+.card + p.muted { margin-top: 12px }
+.top + p:has(> a) { margin-bottom: 12px }
+.app-add summary::after { content: '▾'; margin-left: 6px; color: var(--mu) }
+.app-add[open] summary::after { content: '▴' }

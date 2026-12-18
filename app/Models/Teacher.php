@@ -17,13 +17,13 @@ class Teacher extends Model
     /** @use HasFactory<TeacherFactory> */
     use Auditable, HasFactory;
 
-    protected $fillable = ['exam_school_id', 'position', 'name', 'phone', 'email', 'license_classes', 'vehicle_plate', 'vehicle_type', 'training_ground', 'status', 'status_note', 'approved_at', 'approved_by_admin_id', 'reviewed_by_teacher_id'];
+    protected $fillable = ['exam_school_id', 'position', 'name', 'phone', 'email', 'license_classes', 'vehicle_plate', 'vehicle_type', 'training_ground', 'teaching_permit_no', 'teaching_permit_expires_on', 'status', 'status_note', 'approved_at', 'approved_by_admin_id', 'reviewed_by_teacher_id'];
 
     protected $attributes = ['status' => 'pending', 'position' => 'instructor'];
 
     protected function casts(): array
     {
-        return ['license_classes' => 'array', 'status' => TeacherStatus::class, 'position' => TeacherPosition::class, 'approved_at' => 'datetime'];
+        return ['license_classes' => 'array', 'status' => TeacherStatus::class, 'position' => TeacherPosition::class, 'approved_at' => 'datetime', 'teaching_permit_expires_on' => 'date'];
     }
 
     public function school(): BelongsTo
@@ -39,6 +39,17 @@ class Teacher extends Model
     public function sessions(): HasMany
     {
         return $this->hasMany(TrainingSession::class);
+    }
+
+    /** Ca mẫu hằng tuần, theo thứ rồi giờ. */
+    public function sessionTemplates(): HasMany
+    {
+        return $this->hasMany(SessionTemplate::class)->orderBy('weekday')->orderBy('start');
+    }
+
+    public function daysOff(): HasMany
+    {
+        return $this->hasMany(TeacherDayOff::class)->orderBy('day');
     }
 
     public function reviews(): HasMany

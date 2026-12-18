@@ -12,7 +12,11 @@
 <form class="admin-form school-form" method="post" action="{{ $course->exists ? route('teacher.courses.update', $course->id) : route('teacher.courses.store') }}">
     @include('admin.partials.modal-field') @if($course->exists)@method('PUT')@endif
     <div class="card"><fieldset><legend>Thông tin khóa</legend><div class="form-grid">
+        @if($course->exists)
         <label>Mã khóa <input name="code" value="{{ $value('code') }}" maxlength="30" required><small class="muted">5 số mã cơ sở, chữ K, 2 số cuối của năm khai giảng, 4 số thứ tự</small></label>
+        @else
+        <label>Mã khóa <input value="Tự tạo khi lưu" disabled><small class="muted">{{ $registryCode ? "Bắt đầu bằng mã cơ sở {$registryCode}, theo năm khai giảng và số thứ tự." : "Trường chưa có mã cơ sở nên tạm dùng {$coursePrefix}. Khi AMI bổ sung mã cơ sở, hãy sửa lại mã khóa." }}</small></label>
+        @endif
         <label>Tên khóa <input name="name" value="{{ $value('name') }}" maxlength="150" required></label>
         <label>Hạng đào tạo <select name="program" required><option value="">Chọn hạng</option>@foreach($programs as $item)<option value="{{ $item['value'] }}" @selected($program === $item['value'])>{{ $item['label'] }} (tối đa {{ $item['max_days'] }} ngày)</option>@endforeach</select>@if($locked)<small class="muted">Khóa đã có học viên nên không đổi được hạng</small>@endif</label>
         <label>Trạng thái <select name="status" required>@foreach(\App\Enums\TrainingCourseStatus::cases() as $case)<option value="{{ $case->value }}" @selected(old('status', $course->status?->value) === $case->value)>{{ $case->label() }}</option>@endforeach</select></label>

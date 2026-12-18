@@ -11,7 +11,9 @@ use App\Models\SessionBooking;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\TrainingSession;
+use App\Support\ValidationMessages;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Đặt ca, xác nhận, hủy và ghi kết quả. Mọi thao tác tranh chấp khóa dòng trong transaction.
@@ -125,6 +127,23 @@ class BookingService
 
             return $bookings->count();
         });
+    }
+
+    /**
+     * Điểm danh cả lớp từ dữ liệu form, cùng luật nhập cho app và trang web.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function attendFrom(TrainingSession $session, array $input): int
+    {
+        $data = Validator::make($input, [
+            'hours' => ['required', 'numeric', 'gt:0', 'max:24'],
+            'absent' => ['present', 'array'],
+            'absent.*' => ['integer'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ], ValidationMessages::ALL, ['hours' => 'giờ học', 'absent' => 'học viên vắng', 'absent.*' => 'học viên vắng', 'comment' => 'nhận xét'])->validate();
+
+        return $this->attendance($session, (float) $data['hours'], array_map(intval(...), $data['absent']), $data['comment'] ?? null);
     }
 
     public function cancelByStudent(SessionBooking $booking): SessionBooking
@@ -241,6 +260,23 @@ class BookingService
 
             return $result;
         });
+    }
+
+    /**
+     * Ghi kết quả từ dữ liệu form, cùng luật nhập cho app và trang web.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function recordFrom(SessionBooking $booking, array $input): BookingResult
+    {
+        return $this->record($booking, Validator::make($input, [
+            'present' => ['required', 'boolean'],
+            'hours' => ['nullable', 'required_if_accepted:present', 'numeric', 'gt:0', 'max:24'],
+            'km' => ['nullable', 'numeric', 'min:0', 'max:2000'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+            'edit_reason' => ['nullable', 'string', 'max:255'],
+            'confirm_abnormal' => ['nullable', 'boolean'],
+        ], ValidationMessages::ALL, ['present' => 'điểm danh', 'hours' => 'giờ học', 'km' => 'số km', 'comment' => 'nhận xét', 'edit_reason' => 'lý do sửa'])->validate());
     }
 
     /** Ca của giáo viên trùng giờ với khoảng đã cho. */
