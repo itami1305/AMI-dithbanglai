@@ -77,6 +77,33 @@ class SiteSettingAdminTest extends TestCase
         $this->assertSame('images/logo-ami.webp', SiteSetting::findOrFail('footer_logo')->value);
     }
 
+    public function test_rejected_image_returns_to_the_dialog_form_and_shows_the_reason(): void
+    {
+        $form = '/admin/content/site/header_logo?modal=1';
+        $tooLarge = UploadedFile::fake()->image('logo.png')->size(SettingType::MAX_FILE_KB + 1);
+        $failed = new UploadedFile(__FILE__, 'logo.png', 'image/png', UPLOAD_ERR_INI_SIZE, true);
+
+        $this->actingAs($this->admin, 'admin');
+        foreach ([[$tooLarge, 'Ảnh không được vượt quá 5 MB.'], [$failed, 'Không tải được ảnh lên máy chủ.']] as [$file, $message]) {
+            $this->from($form)->put('/admin/content/site/header_logo', ['modal' => 1, 'value' => $file])->assertRedirect($form);
+            $this->get($form)->assertOk()->assertSee($message);
+        }
+
+        $this->assertSame('images/logo-ami.webp', SiteSetting::findOrFail('header_logo')->value);
+    }
+
+    public function test_request_over_the_server_limit_shows_a_readable_error_page(): void
+    {
+        $form = url('/admin/content/site/header_logo?modal=1');
+
+        $this->withServerVariables(['CONTENT_LENGTH' => PHP_INT_MAX])->withHeader('referer', $form)
+            ->put('/admin/content/site/header_logo')
+            ->assertStatus(413)
+            ->assertSee('vượt giới hạn của máy chủ')
+            ->assertSee($form, false)
+            ->assertDontSee('admin-frame-dialog', false);
+    }
+
     public function test_values_are_validated_by_type(): void
     {
         $this->actingAs($this->admin, 'admin');

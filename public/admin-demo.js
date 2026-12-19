@@ -427,8 +427,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const zone = box.querySelector('.uploadfile-zone');
         if (!input || !text || !zone) return;
         const initial = text.textContent;
+        const error = box.querySelector('[data-uploadfile-error]');
+        const maxKb = Number(box.dataset.maxKb) || 0;
+        const check = () => {
+            const file = input.disabled ? null : input.files?.[0];
+            const tooLarge = Boolean(file && maxKb && file.size > maxKb * 1024);
+            if (error) {
+                error.hidden = !tooLarge;
+                error.textContent = tooLarge ? `File nặng ${(file.size / 1048576).toFixed(1)} MB, vượt mức tối đa ${maxKb / 1024} MB. Vui lòng chọn file nhỏ hơn.` : '';
+            }
+            return !tooLarge;
+        };
         const show = () => {
             const file = input.files?.[0];
+            check();
             text.textContent = file ? `${file.name} (${(file.size / 1048576).toFixed(file.size < 1048576 ? 2 : 1)} MB)` : initial;
             box.classList.toggle('has-file', Boolean(file));
         };
@@ -436,6 +448,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ['dragenter', 'dragover'].forEach(name => zone.addEventListener(name, () => box.classList.add('is-dragging')));
         ['dragleave', 'drop'].forEach(name => zone.addEventListener(name, () => box.classList.remove('is-dragging')));
         input.form?.addEventListener('reset', () => setTimeout(show));
+        input.form?.addEventListener('submit', event => {
+            if (check()) return;
+            event.preventDefault();
+            box.scrollIntoView({ block: 'center' });
+        });
     });
     // Package benefits: add/remove benefit groups from a <template>; at least one group always stays.
     document.querySelectorAll('[data-benefit-groups]').forEach(box => {
@@ -534,6 +551,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (url.searchParams.has('saved')) dialog.dataset.changed = 'true';
                 return;
             }
+            // An error page (413, 419, 500...) also has no "modal" in its URL: keep it open so the error can be read.
+            if (!frame.contentDocument.querySelector('#admin-frame-dialog, .login-page')) return;
             dialog.dataset.changed = 'true';
             dialog.close();
         } catch {

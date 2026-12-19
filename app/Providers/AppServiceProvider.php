@@ -10,6 +10,7 @@ use App\Services\QuestionBank;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -26,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Admin và /giao-vien dùng chung một mẫu; trang công khai (Tailwind) tự chỉ định mẫu khi gọi links().
+        Paginator::defaultView('admin.partials.pagination');
+
         view()->composer('*', function ($view): void {
             if (request()->is('admin*') || request()->is('v1/*') || request()->attributes->get('site_settings_loaded')) {
                 return;

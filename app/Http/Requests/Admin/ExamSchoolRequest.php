@@ -94,6 +94,13 @@ class ExamSchoolRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['tax_code.regex' => 'Mã số thuế gồm 10 chữ số, chi nhánh thêm "-" và 3 chữ số.'];
+        $messages = ['tax_code.regex' => 'Mã số thuế gồm 10 chữ số, chi nhánh thêm "-" và 3 chữ số.'];
+        foreach (self::FILES as $file) {
+            $messages["{$file}.uploaded"] = 'Không tải được :attribute lên máy chủ. File có thể vượt giới hạn dung lượng của máy chủ, vui lòng chọn file nhỏ hơn rồi thử lại.';
+            $messages["{$file}.mimes"] = 'File :attribute phải là PDF, JPG hoặc PNG.';
+            $messages["{$file}.max"] = 'File :attribute không được vượt quá 10 MB.';
+        }
+
+        return $messages;
     }
 }

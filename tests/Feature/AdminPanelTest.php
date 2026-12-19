@@ -254,4 +254,24 @@ class AdminPanelTest extends TestCase
             ->assertSee('98% Tỉ lệ đậu')
             ->assertDontSee(str_repeat('Mô tả dài ', 40));
     }
+
+    public function test_admin_lists_use_the_shared_pagination_and_public_pages_keep_their_own(): void
+    {
+        $admin = AdminUser::create(['name' => 'Quản trị', 'email' => 'admin@example.test', 'password' => 'long-secret-password', 'is_active' => true]);
+        foreach (range(1, 41) as $number) {
+            AdminUser::create(['name' => "Biên tập {$number}", 'email' => "editor{$number}@example.test", 'password' => 'long-secret-password', 'is_active' => true]);
+        }
+
+        $total = AdminUser::count();
+        $this->actingAs($admin, 'admin')->get('/admin/users?page=2')->assertOk()
+            ->assertSee('class="pagination"', false)
+            ->assertSee("Hiển thị 21–40 trong {$total} mục")
+            ->assertSee('aria-current="page">2<', false)
+            ->assertSee('page=3" rel="next"', false);
+
+        foreach (range(1, 13) as $number) {
+            ExamSchool::factory()->create();
+        }
+        $this->get(route('schools'))->assertOk()->assertSee('page=2', false)->assertDontSee('class="pagination"', false);
+    }
 }

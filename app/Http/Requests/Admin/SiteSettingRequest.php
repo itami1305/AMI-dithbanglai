@@ -66,6 +66,10 @@ class SiteSettingRequest extends FormRequest
             'value.regex' => 'Màu phải có dạng #RRGGBB, ví dụ #ad0909.',
             'value.image' => 'File tải lên phải là ảnh.',
             'value.mimes' => 'Ảnh phải là JPG, PNG, WEBP hoặc GIF.',
-        ];
+            'value.uploaded' => 'Không tải được ảnh lên máy chủ. Ảnh có thể vượt giới hạn dung lượng của máy chủ, vui lòng chọn ảnh nhỏ hơn rồi thử lại.',
+        ] + ($this->settingType() === SettingType::File ? [
+            'value.required' => 'Vui lòng chọn ảnh.',
+            'value.max' => 'Ảnh không được vượt quá '.(SettingType::MAX_FILE_KB / 1024).' MB.',
+        ] : []);
     }
 }

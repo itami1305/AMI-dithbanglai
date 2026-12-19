@@ -16,10 +16,12 @@ services:
       - "${HTTPS_PORT:-443}:443/udp"
     volumes:
       - app-data:/app/storage/app   # danh sách đăng ký tư vấn
+      - session-data:/app/storage/framework/sessions   # phiên đăng nhập, giữ lại khi triển khai bản mới
       - caddy-data:/data            # chứng chỉ HTTPS
       - caddy-config:/config
 
 volumes:
   app-data:
+  session-data:
   caddy-data:
   caddy-config:

@@ -52,7 +52,7 @@
                 <p class="md:col-span-2 lg:col-span-3 rounded-2xl bg-white p-6 text-gray-600">Chưa có trường phù hợp. Hãy chọn tỉnh/thành khác hoặc <a href="{{ route('contact') }}" class="font-semibold text-red-700">gửi yêu cầu tư vấn</a>.</p>
             @endforelse
         </div>
-        <div class="mt-6">{{ $schools->links() }}</div>
+        <div class="mt-6">{{ $schools->links('pagination::tailwind') }}</div>
         <p class="mt-4 text-xs text-gray-500">Thông tin trường mang tính tham khảo; vui lòng xác nhận lịch và địa điểm với tư vấn viên. <a href="{{ route('schedule') }}" class="text-red-700 font-semibold">Xem lịch thi</a></p>
     </div>
 </section>

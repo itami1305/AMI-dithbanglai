@@ -11,7 +11,8 @@ RUN npm run build
 FROM dunglas/frankenphp:1-php8.4-alpine AS base
 WORKDIR /app
 RUN install-php-extensions opcache zip pdo_mysql \
-    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf 'upload_max_filesize=12M\npost_max_size=40M\n' > "$PHP_INI_DIR/conf.d/uploads.ini"
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Chạy test: docker build --target test .

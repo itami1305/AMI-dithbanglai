@@ -1062,14 +1062,64 @@ dialog::backdrop {
 
 .pagination {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
     flex-wrap: wrap;
     margin-top: 18px
 }
 
-.pagination a,
-.pagination span {
-    padding: 6px 10px
+.pagination-info,
+.pagination-gap,
+.pagination-current {
+    color: var(--mu);
+    font-size: 13px
+}
+
+.pagination-pages {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.pagination-number {
+    min-width: 34px
+}
+
+.pagination-current {
+    display: none
+}
+
+.pagination .btn[aria-disabled] {
+    opacity: .5;
+    cursor: not-allowed
+}
+
+@media(max-width:760px) {
+    .pagination,
+    .pagination-pages {
+        justify-content: center
+    }
+
+    .pagination-pages {
+        width: 100%;
+        gap: 12px
+    }
+
+    .pagination-number,
+    .pagination-gap {
+        display: none
+    }
+
+    .pagination-current {
+        display: inline
+    }
+
+    .pagination .btn {
+        min-height: 40px;
+        padding-inline: 16px
+    }
 }
 
 .frame-dialog {
@@ -1176,10 +1226,6 @@ td {
 
 .table-wrap .btn {
     white-space: normal
-}
-
-.card .pagination {
-    margin-top: 18px
 }
 
 .schedules-table th:last-child {
@@ -1695,6 +1741,12 @@ td {
 
 .uploadfile.has-file .uploadfile-text {
     color: var(--p)
+}
+
+.uploadfile-error {
+    color: var(--p);
+    font-size: 14px;
+    font-weight: 500
 }
 
 .uploadfile-current {
